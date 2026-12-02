@@ -1,36 +1,78 @@
 # Overview
 
-**Smart home control hub app** is a software package created by EVE Screen Designer (ESD), specifically designed for the IDM2040-21R platform.
+**Smart home control hub app** is a C source export for **EVE Screen Designer (ESD) 5.5**, targeting the IDM2040-21R platform.
 
 # Folder introduction
-```
-📂 smart_home_control_hub_app
-    ├───Esd_Core                       | The application core files
-    ├───FT_Esd_Framework               | The application framework files
-    ├───FT_Esd_Widgets                 | The widget files
-    ├───FT_Eve_Hal                     | Hardware Abstraction layer for interfacing the RP2040 platform with EVE control support
-    ├───sample_binary                  | A pre-compiled binary of this application for reference
-    ├───SmartHomeControlHub            | The application specific source code
-    ├───ThirdPartyLib                  | Third party library
-    ├───CMakeLists.txt                 | Cmake file
-    ├───pico_sdk_import.cmake          | SDK import file from pico_sdk_import
-```
+
+The current `smart_home_control_hub_app` export contains the following folders and files:
+
+| Folder or file | Purpose |
+| --- | --- |
+| [SmartHomeControlHub/](SmartHomeControlHub/) | Application startup, screens, custom behavior, themes, generated UI code, and bitmap descriptors/payloads. |
+| [Esd_Core/](Esd_Core/) | ESD runtime, update/render scheduling, resource loading, and graphics memory management. |
+| [EVE_Extras/](EVE_Extras/) | GPU memory allocators, LittleFS integration, and resource probe/query helpers. |
+| [FT_Esd_Framework/](FT_Esd_Framework/) | Widget lifecycle, layouts, themes, touch handling, and rendering helpers. |
+| [FT_Esd_Widgets/](FT_Esd_Widgets/) | Reusable UI widget implementations and their generated code. |
+| [FT_Eve_Hal/](FT_Eve_Hal/) | EVE commands and configuration, HAL backends, and RP2040 board/SPI support. |
+| [ThirdPartyLib/](ThirdPartyLib/) | FatFs R0.14a, the Pico SD-over-SPI driver, filesystem support, and RTC/debug utilities. |
+| [Data/](Data/) | Exported UI bitmap `.bin` payloads. |
+| [sample_binary/](sample_binary/) | Reference application firmware: `SmartHomeControlHub.uf2`. |
+| [docs/](docs/) | Developer guides for architecture, target configuration, assets, changes, troubleshooting, and validation. |
+| [CMakeLists.txt](CMakeLists.txt) | RP2040 executable source list, target definitions, and linked Pico SDK libraries. |
+| [pico_sdk_import.cmake](pico_sdk_import.cmake) | Locates and imports the Raspberry Pi Pico SDK. |
+| [pico_build.cmd](pico_build.cmd) | Windows CMake/NMake build helper with optional asset conversion. |
+| [README.md](README.md) | Project overview, folder map, build/programming instructions, and hardware notes. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Development, review, and re-export procedures. |
+| [AGENTS.md](AGENTS.md) | Project instructions and task-specific guidance for coding agents. |
+| [CLAUDE.md](CLAUDE.md) | Claude Code entry point that imports `AGENTS.md`. |
+
 # Usage
 
+Use **ESD 5.5** when modifying or re-exporting the original GUI design. This folder contains the exported C sources, rather than the original ESD design project.
+
 ### Build with Visual Studio
-1. Install cmake 3.19.x, Visual Studio 2019 community (must select C++), GNU Arm Embedded Toolchain for window.
-2. Pico-SDK version 1.5.1 is required
-3. Launch the *Developer Command Prompt for VS* in Visual Studio
-```sh
-set PICO_SDK_PATH=[path to pico-sdk]
-set PICO_TOOLCHAIN_PATH=[path to GNU Arm Embedded Toolchain\10 2020-q4-major\bin]
-cd smart_home_control_hub_app
-mkdir build
-cd build
-[path to cmake] -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Debug ..
-nmake
+
+Use **Visual Studio Community 2022** with the **Desktop development with C++** workload. Visual Studio supplies the developer command prompt and NMake; the RP2040 firmware is compiled with GNU Arm Embedded GCC.
+
+The following versions and paths match the ESD 5.5 Pico environment shown in the configuration dialog and the installed tools:
+
+| Tool | Version |
+| --- | --- |
+| Raspberry Pi Pico SDK | 2.0.0 |
+| GNU Arm Embedded Toolchain | 10.3-2021.10 |
+| CMake | 3.25.0 |
+| Python | 3.14.8 in the current installation |
+| Picotool | ESD-bundled package 2.3.0 |
+
+Adjust the paths if your tools or source folder are installed elsewhere. The SDK folder must contain `pico_sdk_init.cmake` and its required submodules.
+
+1. Open **Developer Command Prompt for VS 2022** from the Start menu.
+2. Set the Pico SDK, Arm compiler, CMake, and Python paths:
+
+```bat
+set "PICO_SDK_PATH=C:\pico-sdk-2.0.0\pico-sdk"
+set "PICO_TOOLCHAIN_PATH=C:\Program Files (x86)\GNU Arm Embedded Toolchain\10 2021.10\bin"
+set "PATH=C:\Program Files\CMake\bin;%PICO_TOOLCHAIN_PATH%;%LOCALAPPDATA%\Python\bin;%PATH%"
 ```
-4. SmartHomeControlHub.uf2 file will be generated in build folder
+
+3. Change to the exported source folder, configure a fresh build directory, and build target `SmartHomeControlHub`:
+
+```bat
+cd /d "%USERPROFILE%\Desktop\Source Code\SmartHome\source\smart_home_control_hub_app"
+
+cmake -S . -B build-esd55 -G "NMake Makefiles" ^
+  -DCMAKE_BUILD_TYPE=Release ^
+  "-DPython3_EXECUTABLE=%LOCALAPPDATA%\Python\bin\python.exe" ^
+  "-Dpicotool_DIR=%PUBLIC%\Documents\EVE Screen Designer\Picotool"
+
+cmake --build build-esd55 --target SmartHomeControlHub
+```
+
+The explicit Python path selects the configured interpreter. `picotool_DIR` points to the ESD-supplied CMake package used to generate the UF2. Use a new build directory when changing the SDK, compiler, or CMake generator.
+
+The generated firmware belongs in `build-esd55\SmartHomeControlHub.uf2`.
+
+**Export packaging note:** The current [CMakeLists.txt](CMakeLists.txt) still copies `SmartHomeControlHub.uf2` from the source folder into source-folder `Bin/`. For this build layout, that final copy can fail after compilation and UF2 generation, or copy an older source-folder UF2. Its source path and destination-directory creation need correcting before a clean build can finish. See the UF2 copy-path section in [Troubleshooting](docs/troubleshooting.md).
 
 ### Program board
 1. While holding the **BOOTSEL** button(SW1), connect the board to computer via the USB cable, or alternatively, press the **RESET** button(SW2) while holding the **BOOTSEL** button(SW1), then release the **RESET** button(SW2).
@@ -63,16 +105,15 @@ B_______         ______
 
 A counter parameter, 'encoder', is introduced similarly to the 'button'. In the ESD loop, the encoder status is read by comparing the current 'encoder' value with the previous cycle’s value to determine if a turn has occurred.
 
-# Enhancing ESD performance
-As per the ESD design, it runs a loop to check for updates and render the screen. Regardless of whether there are any changes or not, the render function is called in every loop cycle. This means that even if there are no screen changes requested, the render function still executes, and the screen is refreshed with the same content. This can result in resource waste, especially when display changes are infrequent, and it can also delay the detection of external change requests, such as button presses and rotary encoder inputs in this project.
+# Rendering in ESD 5.5
 
-To address this, we introduced a new parameter called *HW_updated*, which indicates whether any changes have been requested. If a change is detected, ESD will render the screen with the updates.
+This export enables event-driven rendering with the following definitions in [CMakeLists.txt](CMakeLists.txt):
 
-![image](https://github.com/user-attachments/assets/8dc37c13-df1e-44f9-a56f-4f3e2ccdf098)
+```c
+ESD_EVENT_DRIVEN_RENDERING
+ESD_RENDER_INTERVAL_MS=0
+```
 
-This flag is used in two main areas of the project:
+The generated [application startup](SmartHomeControlHub/App__Generated.c) enables this mode. The update loop continues to process inputs, while render requests cause the framework to generate a new display list. Touch activity, page/widget changes, and timer callbacks request redraws. Logo and spinner states can also require rendering.
 
-1. **ESD internal logic**: This is responsible for screen flushing due to active screen page changes. Inputs from the rotary encoder and button trigger a signal to update the main screen, and other changes, like time updates, also require a screen redraw.
-2. **External screen touch**: When the user touches the screen, EVE collects the touch data and sends it to ESD, which then redraws the screen based on the touch activity.
-
-For details on the code changes made to enhance performance, please refer to https://github.com/Bridgetek/IDM2040-21R/commit/cb94438e794029126e3ab87ee84cf3e2b4ad7f20
+`ESD_RENDER_INTERVAL_MS=0` disables periodic fallback redraws. Custom code that changes visible state can call `Esd_RequestRender()` to request a frame. The request API is defined in [Esd_Context.h](Esd_Core/Esd_Context.h), and the update/render loop is implemented in [Esd_Context.c](Esd_Core/Esd_Context.c).
