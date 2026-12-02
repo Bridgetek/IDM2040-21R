@@ -31,7 +31,7 @@ Header
 #define Ft_Esd_CircularGradient_CLASSID 0x29DDB537
 ESD_SYMBOL(Ft_Esd_CircularGradient_CLASSID, Type = esd_classid_t)
 
-ESD_WIDGET(Ft_Esd_CircularGradient, Include = "Ft_Esd_CircularGradient.h", Callback, DisplayName = "ESD Circular Gradient", Category = EsdBasicWidgets, Icon = ":/icons/gradient.png", X = 173, Y = 75, Width = 320, Height = 315)
+ESD_WIDGET(Ft_Esd_CircularGradient, Include = "Ft_Esd_CircularGradient.h", Callback, DisplayName = "ESD Circular Gradient", Category = EsdBasicWidgets, Icon = ":/icons/gradient.png", X = 657, Y = 462, Width = 320, Height = 315)
 typedef struct
 {
 	union
@@ -43,11 +43,18 @@ typedef struct
 	ft_argb32_t(* Outer_color)(void *context);
 	ESD_INPUT(Inner_color, DisplayName = "Inner color", Type = ft_argb32_t, Default = #f8ef86)
 	ft_argb32_t(* Inner_color)(void *context);
+	ft_uint8_t Check_Gradient_Type_Changed__0;
 	ESD_INPUT(Gradient_Type, DisplayName = "Gradient Type", Type = Esd_CircularGradientType, Default = ESD_PYTHAGOREAN)
 	ft_uint8_t(* Gradient_Type)(void *context);
 } Ft_Esd_CircularGradient;
 
 void Ft_Esd_CircularGradient__Initializer(Ft_Esd_CircularGradient *context);
+
+ESD_SLOT(Start)
+void Ft_Esd_CircularGradient_Start(Ft_Esd_CircularGradient *context);
+
+ESD_SLOT(Update)
+void Ft_Esd_CircularGradient_Update(Ft_Esd_CircularGradient *context);
 
 ESD_SLOT(Render)
 void Ft_Esd_CircularGradient_Render(Ft_Esd_CircularGradient *context);

@@ -1,33 +1,33 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * MIT License
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
+
+/*
+Optional pooled backend for the esd_malloc/esd_free macros (Esd_Base.h).
+Only compiled when ESD_MEMORYPOOL_ALLOCATOR is defined; the default build
+uses plain malloc/free. A first-fit chunk allocator over one or more
+malloc-backed regions, with optional auto-extension up to a maximum size.
+*/
 
 #ifndef ESD_MEMORYPOOL___H
 #define ESD_MEMORYPOOL___H
@@ -37,7 +37,6 @@
 #ifdef ESD_MEMORYPOOL_ALLOCATOR
 
 #include <stdlib.h>
-//#include <string.h>
 
 typedef size_t mem_size_t;
 #define KB (mem_size_t)(1 << 10)
@@ -73,18 +72,6 @@ typedef struct _mp_mem_pool
 	struct _mp_mem_pool_list *mlist;
 } Esd_MemoryPool;
 
-// below 3 are debug functions, get information only
-#if 0
-void esd_get_memory_list_count(Esd_MemoryPool *mp, mem_size_t *mlist_len);
-
-void esd_get_memory_info(Esd_MemoryPool *mp,
-    Esd_MpMemory *mm,
-    mem_size_t *free_list_len,
-    mem_size_t *alloc_list_len);
-
-int esd_get_memory_id(Esd_MpMemory *mm);
-#endif
-
 Esd_MemoryPool *Esd_MemoryPool_Init(mem_size_t maxmempoolsize, mem_size_t mempoolsize);
 void *Esd_MemoryPool_Alloc(Esd_MemoryPool *mp, mem_size_t wantsize);
 int Esd_MemoryPool_Free(Esd_MemoryPool *mp, void *p);
@@ -94,13 +81,11 @@ int Esd_MemoryPool_Destroy(Esd_MemoryPool *mp);
 mem_size_t Esd_MemoryPool_GetTotal(Esd_MemoryPool *mp);
 
 mem_size_t Esd_MemoryPool_GetTotalUsed(Esd_MemoryPool *mp);
-// float Esd_MemoryPool_GetFactorUsed(Esd_MemoryPool *mp);
 
 mem_size_t Esd_MemoryPool_GetTotalProg(Esd_MemoryPool *mp);
-// float Esd_MemoryPool_GetFactorProg(Esd_MemoryPool *mp);
 
-#endif /* #ifdef ESD_MEMORYPOOL_ALLOCATOR*/
+#endif /* #ifdef ESD_MEMORYPOOL_ALLOCATOR */
 
-#endif /* #ifndef ESD_MEMORYPOOL__H */
+#endif /* #ifndef ESD_MEMORYPOOL___H */
 
 /* end of file */

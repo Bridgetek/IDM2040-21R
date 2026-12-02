@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 
 #include "Esd_Render.h"
 #include "Esd_Context.h"
@@ -154,6 +178,73 @@ ESD_CORE_EXPORT void Esd_Render_Rect_Stroke(
 	/* ---- */
 
 	EVE_CoDl_end(phost);
+}
+
+// Rectangle with a single radius and per-corner on/off toggle.
+// Draws a fully rounded rectangle, then squares off any corner whose flag is false
+// by overdrawing a filled rectangle of the same color on that corner.
+ESD_CORE_EXPORT void Esd_Render_MultiRadiusRect(
+    int32_t x, int32_t y, int32_t width, int32_t height,
+    int32_t radius,
+    bool roundTopLeft, bool roundTopRight,
+    bool roundBottomRight, bool roundBottomLeft,
+    esd_argb32_t color)
+{
+	// Clamp radius to be non-negative and within half the rectangle dimensions
+	if (radius < 0) radius = 0;
+	if (radius > (width  >> 1)) radius = width  >> 1;
+	if (radius > (height >> 1)) radius = height >> 1;
+
+	// Step 1: Draw a fully rounded rectangle (all four corners use radius)
+	Esd_Render_RectF(x << 4, y << 4, width << 4, height << 4, radius << 4, color);
+
+	// Top-left corner
+	if (!roundTopLeft)
+	{
+		Esd_Render_RectF(
+		    (esd_int32_f4_t)(x << 4),
+		    (esd_int32_f4_t)(y << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    10,
+		    color);
+	}
+
+	// Top-right corner
+	if (!roundTopRight)
+	{
+		Esd_Render_RectF(
+		    (esd_int32_f4_t)((x + width - radius) << 4),
+		    (esd_int32_f4_t)(y << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    10,
+		    color);
+	}
+
+	// Bottom-right corner
+	if (!roundBottomRight)
+	{
+		Esd_Render_RectF(
+		    (esd_int32_f4_t)((x + width  - radius) << 4),
+		    (esd_int32_f4_t)((y + height - radius) << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    10,
+		    color);
+	}
+
+	// Bottom-left corner
+	if (!roundBottomLeft)
+	{
+		Esd_Render_RectF(
+		    (esd_int32_f4_t)(x << 4),
+		    (esd_int32_f4_t)((y + height - radius) << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    (esd_int32_f4_t)(radius << 4),
+		    10,
+		    color);
+	}
 }
 
 /* end of file */

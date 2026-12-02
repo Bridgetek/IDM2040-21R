@@ -40,7 +40,7 @@ typedef struct
 		Ft_Esd_Widget Widget;
 	};
 	/* corner's radius */
-	ESD_INPUT(radius, Type = int, Default = 36)
+	ESD_INPUT(radius, Type = int, Max = 255, Default = 36)
 	int(* radius)(void *context);
 	ESD_INPUT(color, Type = ft_argb32_t, Default = #fafafa)
 	ft_argb32_t(* color)(void *context);

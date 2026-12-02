@@ -9,6 +9,7 @@ Header
 #define Ft_Esd_MultiGradientRounded__H
 
 #include "Esd_Base.h"
+#include "Esd_Render.h"
 #include "Ft_Esd.h"
 #include "Ft_Esd_Math.h"
 #include "Ft_Esd_Widget.h"
@@ -31,7 +32,7 @@ Header
 #define Ft_Esd_MultiGradientRounded_CLASSID 0xD30CD4BE
 ESD_SYMBOL(Ft_Esd_MultiGradientRounded_CLASSID, Type = esd_classid_t)
 
-ESD_WIDGET(Ft_Esd_MultiGradientRounded, Include = "Ft_Esd_MultiGradientRounded.h", Callback, DisplayName = "ESD Multi Gradient (Rounded)", Category = EsdBasicWidgets, Icon = ":/icons/gradient.png", X = 0, Y = 0, Width = 230, Height = 200)
+ESD_WIDGET(Ft_Esd_MultiGradientRounded, Include = "Ft_Esd_MultiGradientRounded.h", Callback, DisplayName = "ESD Multi Gradient (Rounded)", Category = EsdBasicWidgets, Icon = ":/icons/gradient.png", X = 0, Y = 0, Width = 400, Height = 300)
 typedef struct
 {
 	union
@@ -41,16 +42,23 @@ typedef struct
 	};
 	ESD_VARIABLE(Alpha, Type = ft_uint8_t, Min = 0, Max = 255, SingleStep = 1, Default = 255, Public)
 	ft_uint8_t Alpha;
-	ESD_VARIABLE(Radius, Type = ft_int32_f4_t, Min = 1, Default = 4, Public)
+	ESD_VARIABLE(Radius, Type = ft_int32_f4_t, Min = 1, Max = 255, Default = 4, Public)
 	ft_int32_f4_t Radius;
-	ESD_VARIABLE(TopLeft, DisplayName = "Top Left", Type = ft_rgb32_t, Default = #ff0012, Public)
-	ft_rgb32_t TopLeft;
-	ESD_VARIABLE(TopRight, DisplayName = "Top Right", Type = ft_rgb32_t, Default = #31ff00, Public)
-	ft_rgb32_t TopRight;
-	ESD_VARIABLE(BottomLeft, DisplayName = "Bottom Left", Type = ft_rgb32_t, Default = #6700ff, Public)
-	ft_rgb32_t BottomLeft;
-	ESD_VARIABLE(BottomRight, DisplayName = "Bottom Right", Type = ft_rgb32_t, Default = #00d1ff, Public)
-	ft_rgb32_t BottomRight;
+	/* Spectrum places the four colors at edge centers. Four Corner places them at corners in clockwise order, starting at Top Left. */
+	ESD_VARIABLE(GradientType, DisplayName = "Gradient Type", Type = Esd_MultiGradientType, Default = ESD_FOUR_CORNER, Public)
+	ft_uint8_t GradientType;
+	/* Spectrum: Center Top. Four Corner: Top Left. */
+	ESD_VARIABLE(Color1, DisplayName = "Color 1", Type = ft_rgb32_t, Default = #ff0000, Public)
+	ft_rgb32_t Color1;
+	/* Spectrum: Center Right. Four Corner: Top Right. */
+	ESD_VARIABLE(Color2, DisplayName = "Color 2", Type = ft_rgb32_t, Default = #00ff00, Public)
+	ft_rgb32_t Color2;
+	/* Spectrum: Center Bottom. Four Corner: Bottom Right. */
+	ESD_VARIABLE(Color3, DisplayName = "Color 3", Type = ft_rgb32_t, Default = #00ffff, Public)
+	ft_rgb32_t Color3;
+	/* Spectrum: Center Left. Four Corner: Bottom Left. */
+	ESD_VARIABLE(Color4, DisplayName = "Color 4", Type = ft_rgb32_t, Default = #0000ff, Public)
+	ft_rgb32_t Color4;
 } Ft_Esd_MultiGradientRounded;
 
 void Ft_Esd_MultiGradientRounded__Initializer(Ft_Esd_MultiGradientRounded *context);

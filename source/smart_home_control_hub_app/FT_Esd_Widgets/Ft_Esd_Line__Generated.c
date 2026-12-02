@@ -18,8 +18,9 @@ Line width and line color can be changed.
 #include "Ft_Esd_Primitives.h"
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
-int Ft_Esd_Line_linewidth__Default(void *context) { return 16L; }
 ft_argb32_t Ft_Esd_Line_color__Default(void *context) { return 0xfffafafaUL; }
+int Ft_Esd_Line_linewidth__Default(void *context) { return 16L; }
+ft_uint8_t Ft_Esd_Line_LineDirection__Default(void *context) { return ESD_LINE_SLANT_RIGHT_LEFT; }
 
 
 static Ft_Esd_WidgetSlots s_Ft_Esd_Line__Slots = {
@@ -39,12 +40,13 @@ void Ft_Esd_Line__Initializer(Ft_Esd_Line *context)
 	Ft_Esd_Widget__Initializer((Ft_Esd_Widget *)context);
 	context->Widget.ClassId = Ft_Esd_Line_CLASSID;
 	context->Widget.Slots = &s_Ft_Esd_Line__Slots;
-	context->Widget.LocalX = 0;
-	context->Widget.LocalY = 0;
-	context->Widget.LocalWidth = 400;
+	context->Widget.LocalX = 71;
+	context->Widget.LocalY = 48;
+	context->Widget.LocalWidth = 273;
 	context->Widget.LocalHeight = 300;
-	context->linewidth = Ft_Esd_Line_linewidth__Default;
 	context->color = Ft_Esd_Line_color__Default;
+	context->linewidth = Ft_Esd_Line_linewidth__Default;
+	context->LineDirection = Ft_Esd_Line_LineDirection__Default;
 }
 
 
@@ -52,13 +54,62 @@ void Ft_Esd_Line_Render(Ft_Esd_Line *context)
 {
 	void *owner = context->Owner;
 	ft_int16_t x0 = context->Widget.GlobalX;
-	ft_int16_t y0 = context->Widget.GlobalY;
-	ft_int16_t left = context->Widget.GlobalX;
-	ft_int16_t right = context->Widget.GlobalWidth;
-	int x1 = left + right;
-	ft_int16_t left_1 = context->Widget.GlobalY;
-	ft_int16_t right_1 = context->Widget.GlobalHeight;
-	int y1 = left_1 + right_1;
+	ft_uint8_t value = context->LineDirection(owner);
+	int y0;
+	switch (value)
+	{
+		case 2L:
+		{
+			ft_int16_t left = context->Widget.GlobalHeight;
+			ft_int16_t right = context->Widget.GlobalY;
+			y0 = left + right;
+			break;
+		}
+		default:
+		{
+			y0 = context->Widget.GlobalY;
+			break;
+		}
+	}
+	ft_uint8_t value_1 = context->LineDirection(owner);
+	int x1;
+	switch (value_1)
+	{
+		case 1L:
+		{
+			x1 = context->Widget.GlobalX;
+			break;
+		}
+		default:
+		{
+			ft_int16_t left_1 = context->Widget.GlobalWidth;
+			ft_int16_t right_1 = context->Widget.GlobalX;
+			x1 = left_1 + right_1;
+			break;
+		}
+	}
+	ft_uint8_t value_2 = context->LineDirection(owner);
+	int y1;
+	switch (value_2)
+	{
+		case 0L:
+		{
+			y1 = context->Widget.GlobalY;
+			break;
+		}
+		case 2L:
+		{
+			y1 = context->Widget.GlobalY;
+			break;
+		}
+		default:
+		{
+			ft_int16_t left_2 = context->Widget.GlobalHeight;
+			ft_int16_t right_2 = context->Widget.GlobalY;
+			y1 = left_2 + right_2;
+			break;
+		}
+	}
 	int width = context->linewidth(owner);
 	ft_argb32_t color_1 = context->color(owner);
 	Ft_Esd_Render_Line(x0, y0, x1, y1, width, color_1);

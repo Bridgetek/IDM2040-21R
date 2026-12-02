@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 /*
 ESD Core
 Copyright (C) 2018-2020  Bridgetek Pte Lte
@@ -15,6 +39,7 @@ Author: Jan Boon <jan.boon@kaetemi.be>
 extern "C" {
 #endif
 
+
 // Handle allocation state
 typedef struct
 {
@@ -23,20 +48,31 @@ typedef struct
 	Esd_GpuHandle GpuHandle[ESD_BITMAPHANDLE_CAP];
 	uint8_t Use[ESD_BITMAPHANDLE_CAP];
 
-	bool Resized[ESD_BITMAPHANDLE_CAP];
-	uint8_t Page[ESD_BITMAPHANDLE_CAP];
+	bool Resized[ESD_BITMAPHANDLE_CAP]; /* FIXME: Paging and resized bitmaps are not yet handled in render targets */
+	uint8_t Page[ESD_BITMAPHANDLE_CAP]; /* FIXME: Solution will be to require resetting these to the expected 'start of frame' state at the end of render target display lists */
+	/* FIXME: Might also be possible to inject state resets before the current display list, since we copied it anyway */
+
 
 } Esd_HandleState;
+
+#define ESD_BHFLAGS_SIZE_SET (1 << 1)
+#define ESD_BHFLAGS_EXPECTS_DEFAULT_SIZE (1 << 2)
+#define ESD_BHFLAGS_PAGE_SET (1 << 3)
+#define ESD_BHFLAGS_EXPECTS_INITIAL_PAGE (1 << 4)
 
 /// Initialize bitmap handle tracking globally
 void Esd_BitmapHandle_Initialize();
 
 /// Call at start of frame to start tracking handle usage for the new frame for the current context
-ESD_CORE_EXPORT void Esd_BitmapHandle_FrameStart(Esd_HandleState *state);
+ESD_CORE_EXPORT void Esd_BitmapHandle_FrameStart(Esd_HandleState *handleState);
 
 /// Reset the bitmap handle state
-ESD_CORE_EXPORT void Esd_BitmapHandle_Reset(Esd_HandleState *state);
+ESD_CORE_EXPORT void Esd_BitmapHandle_Reset(Esd_HandleState *handleState);
 
+/// Flag pending bitmap info writes for this display list as rendered. Restore expected initial state before restoring a saved display list based on flags
+ESD_CORE_EXPORT void Esd_BitmapHandle_OnSwap(uint8_t *handleFlags, uint8_t *handleInitialPage);
+
+/// Metrics for bitmap handle usage, excludes the scratch handle
 ESD_CORE_EXPORT uint32_t Esd_BitmapHandle_GetTotalUsed();
 ESD_CORE_EXPORT uint32_t Esd_BitmapHandle_GetTotal();
 

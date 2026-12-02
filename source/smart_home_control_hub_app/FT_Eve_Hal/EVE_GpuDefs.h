@@ -1,45 +1,40 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * @file EVE_GpuDefs.h
+ * @brief Defines EVE hardware values
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * This header is separated and included last
+ * in case of conflicts with other libraries.
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * Expects BT_82X_ENABLE, BT_81XA_ENABLE, BT_81X_ENABLE, BT_88X_ENABLE,
+ * FT_81X_ENABLE, or FT_80X_ENABLE to be defined. If not, multi target
+ * compilation is assumed.
+ *
+ * @author Bridgetek
+ *
+ * @date 2018
+ *
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
-
-/*
-
-Defines EVE hardware values.
-
-This header is separated and included last
-in case of conflicts with other libraries.
-
-Expects BT_81XA_ENABLE, BT_81X_ENABLE, BT_88X_ENABLE, FT_81X_ENABLE, or FT_80X_ENABLE
-to be defined. If not, multi target compilation is assumed.
-
-*/
 
 #ifndef EVE_GPU_DEFS__H
 #define EVE_GPU_DEFS__H
@@ -51,12 +46,17 @@ to be defined. If not, multi target compilation is assumed.
 
 
 /* Definitions used for FT800 coprocessor command buffer */
-#define EVE_DL_SIZE (8 * 1024UL) /* 8kB Display List buffer size */
-#define EVE_DL_COUNT (2 * 1024UL)
-#define EVE_CMD_FIFO_SIZE ((4) * 1024UL) /* 4kB coprocessor FIFO size */
-#define EVE_CMD_FIFO_COUNT (1024UL)
+#define EVE_DL_COUNT (EVE_CHIPID >= EVE_BT820 ? 4096UL : 2048UL)
+#define EVE_DL_SIZE (4 * EVE_DL_COUNT) /* 8kB/16kB Display List buffer size */
+#define EVE_CMD_FIFO_COUNT (EVE_CHIPID >= EVE_BT820 ? 4096UL : 1024UL)
+#define EVE_CMD_FIFO_SIZE (4 * EVE_CMD_FIFO_COUNT) /* 4kB/16kB coprocessor FIFO size */
 #define EVE_CMD_FIFO_MASK (EVE_CMD_FIFO_SIZE - 1)
 #define EVE_CMD_FIFO_ALIGNMENT_MASK (EVE_CMD_FIFO_SIZE - ((4) - 1))
+
+#define EVE_DL_COUNT_MAX (2048UL)
+#define EVE_CMD_FIFO_COUNT_MAX (1024UL)
+#define EVE_DL_SIZE_MAX (4 * EVE_DL_COUNT_MAX) /* 8kB/16kB Display List buffer size */
+#define EVE_CMD_FIFO_SIZE_MAX (4 * EVE_CMD_FIFO_COUNT_MAX) /* 4kB/16kB coprocessor FIFO size */
 
 #define EVE_CMD_FAULT(rp) (rp & 0x3)
 
@@ -65,18 +65,66 @@ to be defined. If not, multi target compilation is assumed.
 #define EVE_FLASH_READ_ALIGN (64)
 #define EVE_FLASH_FIRMWARE_SIZE (4096)
 
+typedef uint8_t eve_tag_t; /* 8-bit display list TAG */
+#define EVE_TAG_MASK (0xFFUL) /* 8-bit TAG mask */
+
 /**************
 ** Addresses **
 **************/
 
 #define RAM_G 0UL
 #define ROM_CHIPID 786432UL
-#define RAM_ERR_REPORT 0x309800UL
+#define RAM_ERR_REPORT (EVE_CHIPID >= EVE_BT820 ? 2130724864UL : 0x309800UL)
+
+/* Coprocessor scratch address where the FT81X / BT88X / BT81X PNG decoder
+ * writes the emitted EVE bitmap format value after each PNG CMD_LOADIMAGE.
+ * Reset manually to 0xFFFFFFFFu prior to CMD_LOADIMAGE to detect whether
+ * a JPEG or PNG image file was loaded. */
+#define EVE_PNG_FORMAT_SCRATCH \
+    ((EVE_CHIPID >= EVE_BT880 && EVE_CHIPID < EVE_BT815) ? 0x3097E4UL : 0x3097E8UL)
+
+/* PNG-decoder scratch reservation: the EVE2/3/4 PNG decoder writes scratch
+ * data to the top 0xA800 (42 KB) of RAM_G on every PNG CMD_LOADIMAGE,
+ * regardless of the load's destination. Anything allocated in that range
+ * gets trashed. Walling it off at the back of RAM_G is the only safe option
+ * for callers that don't manually steer their allocations clear. Defaults
+ * on; set to 0 if you're confident no PNG loads will run on this build (or
+ * if you're managing the addresses by hand). */
+#ifndef EVE_PNG_DECODER_SCRATCH_RESERVE
+#define EVE_PNG_DECODER_SCRATCH_RESERVE 1
+#endif
+
+#if EVE_PNG_DECODER_SCRATCH_RESERVE
+#define EVE_PNG_DECODER_SCRATCH_BYTES 0xA800UL
+#else
+#define EVE_PNG_DECODER_SCRATCH_BYTES 0UL
+#endif
+
+/* Bytes at the BACK of RAM_G that the host allocator must not hand out:
+ *   BT820+: 0x280000 (2.5 MB) firmware system-reserved area.
+ *   FT81X / BT88X / BT81X / BT81XA (EVE2 / EVE3 / EVE4): the PNG-decoder
+ *       scratch at the top of RAM_G (see EVE_PNG_DECODER_SCRATCH_BYTES).
+ *       On the 1 MB chips that's 0xF5800..0xFFFFF; on BT88X's 256 KB
+ *       RAM_G it's 0x35800..0x3FFFF.
+ *   FT80X: no PNG decoder, no reservation needed. */
+#define RAM_G_RESERVED ( \
+    EVE_CHIPID >= EVE_BT820 ? 0x280000UL : \
+    EVE_CHIPID >= EVE_FT810 ? EVE_PNG_DECODER_SCRATCH_BYTES : \
+    0UL)
 
 
 
-#define RAM_G_SIZE (256 * 1024L)
+#define RAM_G_SIZE_MAX (256 * 1024L)
+#define RAM_G_SIZE RAM_G_SIZE_MAX
+#define RAM_G_AVAILABLE RAM_G_SIZE_MAX
 
+
+
+
+#define PALETTE_ADDR_MASK 4194303UL
+#define TAG_DL_MASK (255UL)
+#define BITMAP_HANDLE_MASK (31UL)
+#define BITMAP_LAYOUT_H_STRIDE_MASK (3UL)
 
 
 
@@ -87,7 +135,7 @@ to be defined. If not, multi target compilation is assumed.
 #define EVE_HAL_REG_TOUCH_TRANSFORM_A 1058076UL
 #define EVE_HAL_REG_CRC 1058152UL
 #define EVE_HAL_REG_TRIM 1058156UL
-#define EVE_HAL_REG_TOUCH_DIRECT_XY 1058164UL
+#define EVE_HAL_REG_CTOUCH_TOUCH2_XY 1058164UL
 #define EVE_HAL_REG_DATESTAMP 1058108UL
 #define EVE_HAL_REG_CMDB_SPACE 0
 #define EVE_HAL_REG_TRACKER 1085440UL
@@ -95,7 +143,7 @@ to be defined. If not, multi target compilation is assumed.
 #define RAM_DL 1048576UL
 #define ROMFONT_TABLEADDRESS 1048572UL
 
-#define LOW_FREQ_BOUND 47040000L // 98% of 48Mhz
+#define LOW_FREQ_BOUND 47040000L /* 98% of 48Mhz */
 
 #define BITMAP_ADDR_MASK 1048575UL
 #define SCISSOR_XY_SHIFT 9
@@ -105,12 +153,40 @@ to be defined. If not, multi target compilation is assumed.
 
 
 
+#define EVE_HAL_REG_HCYCLE (EVE_HAL_REG_CPURESET + 12UL)
+#define EVE_HAL_REG_PCLK_POL (EVE_HAL_REG_CPURESET + 76UL)
+#define EVE_HAL_REG_TAG_X (EVE_HAL_REG_CPURESET + 84UL)
+#define EVE_HAL_REG_VOL_SOUND (EVE_HAL_REG_CPURESET + 100UL)
+#define EVE_HAL_REG_J1_COLD (EVE_HAL_REG_CPURESET + 128UL)
+#define EVE_HAL_REG_INT_FLAGS (EVE_HAL_REG_J1_INT + 4UL)
+#define EVE_HAL_REG_CTOUCH_TOUCH0_XY (EVE_HAL_REG_CMD_READ + 44UL)
+#define EVE_HAL_REG_CTOUCH_TOUCH1_XY (EVE_HAL_REG_CMD_READ + 36UL)
+#define EVE_HAL_REG_CTOUCH_TOUCH3_XY (EVE_HAL_REG_CTOUCH_TOUCH2_XY + 4UL)
+#define EVE_HAL_REG_TOUCH_TAG_XY (EVE_HAL_REG_CMD_READ + 48UL)
+#define EVE_HAL_REG_EJPG_READY (EVE_HAL_REG_CTOUCH_TOUCH2_XY + 8UL)
+#define EVE_HAL_REG_EJPG_DEBUG (EVE_HAL_REG_CTOUCH_TOUCH2_XY + 976UL)
+#define EVE_HAL_REG_CMDB_WRITE (EVE_HAL_REG_CMDB_SPACE + 4UL)
+#define EVE_HAL_REG_ESPIM_DUMMY (EVE_HAL_REG_CMDB_SPACE + 112UL)
+#define EVE_HAL_REG_FLASH_DTR (EVE_HAL_REG_CMDB_SPACE + 168UL)
+#define EVE_HAL_REG_PLAY_CONTROL (EVE_HAL_REG_TRACKER + 40UL)
+
+
+
+/** When nothing is touched, the touch tag will report zero. */
+#define EVE_TAG_RELEASED (0)
+
+/** This tag is conventionally used for rendering anything that doesn't have a touch tag,
+ * to distinguish nothing being touched from background touch.
+ * @note Kept at 255 for compatbility with BT81X, even though BT82X range is 24-bit.
+ */
+#define EVE_TAG_NONE (255)
+
 #define RAM_PAL (RAM_DL + 8192UL)
 #define RAM_TOP (RAM_DL + 16384UL)
-#define RAM_CMD (RAM_DL + 32768UL)
-#define RAM_J1RAM (RAM_DL + 36864UL)
-#define RAM_ROMSUB (EVE_CHIPID == EVE_FT800 ? 1884160UL : (RAM_DL + 40960UL))
-#define RAM_JTBOOT (RAM_DL + 45056UL)
+#define RAM_CMD (EVE_CHIPID >= EVE_BT820 ? 2130706432UL : (RAM_DL + 32768UL))
+#define RAM_J1RAM (EVE_CHIPID >= EVE_BT820 ? 2130722816UL : (RAM_DL + 36864UL))
+#define RAM_ROMSUB (EVE_CHIPID >= EVE_BT820 ? 2130868224UL : (EVE_CHIPID == EVE_FT800 ? 1884160UL : (RAM_DL + 40960UL)))
+#define RAM_JTBOOT (EVE_CHIPID >= EVE_BT820 ? 2130726912UL : (RAM_DL + 45056UL))
 #define RAM_BIST (RAM_DL + 524288UL)
 #define RAM_COMPOSITE (RAM_DL + 794624UL)
 
@@ -127,57 +203,63 @@ to be defined. If not, multi target compilation is assumed.
 #define REG_CPURESET (EVE_HAL_REG_CPURESET + 0UL)
 #define REG_TAP_CRC (REG_CPURESET + 4UL)
 #define REG_TAP_MASK (REG_CPURESET + 8UL)
-#define REG_HCYCLE (REG_CPURESET + 12UL)
-#define REG_HOFFSET (REG_CPURESET + 16UL)
-#define REG_HSIZE (REG_CPURESET + 20UL)
-#define REG_HSYNC0 (REG_CPURESET + 24UL)
-#define REG_HSYNC1 (REG_CPURESET + 28UL)
-#define REG_VCYCLE (REG_CPURESET + 32UL)
-#define REG_VOFFSET (REG_CPURESET + 36UL)
-#define REG_VSIZE (REG_CPURESET + 40UL)
-#define REG_VSYNC0 (REG_CPURESET + 44UL)
-#define REG_VSYNC1 (REG_CPURESET + 48UL)
-#define REG_DLSWAP (REG_CPURESET + 52UL)
-#define REG_ROTATE (REG_CPURESET + 56UL)
-#define REG_OUTBITS (REG_CPURESET + 60UL)
-#define REG_DITHER (REG_CPURESET + 64UL)
-#define REG_SWIZZLE (REG_CPURESET + 68UL)
-#define REG_CSPREAD (REG_CPURESET + 72UL)
-#define REG_PCLK_POL (REG_CPURESET + 76UL)
-#define REG_PCLK (REG_CPURESET + 80UL)
-#define REG_TAG_X (REG_CPURESET + 84UL)
-#define REG_TAG_Y (REG_CPURESET + 88UL)
-#define REG_TAG (REG_CPURESET + 92UL)
-#define REG_VOL_PB (REG_CPURESET + 96UL)
-#define REG_VOL_SOUND (REG_CPURESET + 100UL)
-#define REG_SOUND (REG_CPURESET + 104UL)
-#define REG_PLAY (REG_CPURESET + 108UL)
-#define REG_GPIO_DIR (REG_CPURESET + 112UL)
-#define REG_GPIO (REG_CPURESET + 116UL)
-#define REG_GPIOX_DIR (REG_CPURESET + 120UL)
-#define REG_GPIOX (REG_CPURESET + 124UL)
-#define REG_J1_COLD (REG_CPURESET + 128UL)
+
+#define REG_HCYCLE (EVE_HAL_REG_HCYCLE + 0UL)
+#define REG_HOFFSET (REG_HCYCLE + 4UL)
+#define REG_HSIZE (REG_HCYCLE + 8UL)
+#define REG_HSYNC0 (REG_HCYCLE + 12UL)
+#define REG_HSYNC1 (REG_HCYCLE + 16UL)
+#define REG_VCYCLE (REG_HCYCLE + 20UL)
+#define REG_VOFFSET (REG_HCYCLE + 24UL)
+#define REG_VSIZE (REG_HCYCLE + 28UL)
+#define REG_VSYNC0 (REG_HCYCLE + 32UL)
+#define REG_VSYNC1 (REG_HCYCLE + 36UL)
+#define REG_DLSWAP (REG_HCYCLE + 40UL)
+#define REG_ROTATE (REG_HCYCLE + 44UL)
+#define REG_OUTBITS (REG_HCYCLE + 48UL)
+#define REG_DITHER (REG_HCYCLE + 52UL)
+#define REG_SWIZZLE (REG_HCYCLE + 56UL)
+#define REG_CSPREAD (REG_HCYCLE + 60UL)
+
+#define REG_PCLK_POL (EVE_HAL_REG_PCLK_POL + 0UL)
+#define REG_PCLK (REG_PCLK_POL + 4UL)
+
+#define REG_TAG_X (EVE_HAL_REG_TAG_X + 0UL)
+#define REG_TAG_Y (REG_TAG_X + 4UL)
+#define REG_TAG (REG_TAG_X + 8UL)
+#define REG_VOL_PB (REG_TAG_X + 12UL)
+
+#define REG_VOL_SOUND (EVE_HAL_REG_VOL_SOUND + 0UL)
+#define REG_SOUND (REG_VOL_SOUND + 4UL)
+#define REG_PLAY (REG_VOL_SOUND + 8UL)
+#define REG_GPIO_DIR (REG_VOL_SOUND + 12UL)
+#define REG_GPIO (REG_VOL_SOUND + 16UL)
+#define REG_GPIOX_DIR (REG_VOL_SOUND + 20UL)
+#define REG_GPIOX (REG_VOL_SOUND + 24UL)
+
+#define REG_J1_COLD (EVE_HAL_REG_J1_COLD + 0UL)
 
 #define REG_J1_INT (EVE_HAL_REG_J1_INT + 0UL)
-#define REG_INT_FLAGS (REG_J1_INT + 4UL)
-#define REG_INT_EN (REG_J1_INT + 8UL)
-#define REG_INT_MASK (REG_J1_INT + 12UL)
-#define REG_PLAYBACK_START (REG_J1_INT + 16UL)
-#define REG_PLAYBACK_LENGTH (REG_J1_INT + 20UL)
-#define REG_PLAYBACK_READPTR (REG_J1_INT + 24UL)
-#define REG_PLAYBACK_FREQ (REG_J1_INT + 28UL)
-#define REG_PLAYBACK_FORMAT (REG_J1_INT + 32UL)
-#define REG_PLAYBACK_LOOP (REG_J1_INT + 36UL)
-#define REG_PLAYBACK_PLAY (REG_J1_INT + 40UL)
-#define REG_PWM_HZ (REG_J1_INT + 44UL)
-#define REG_PWM_DUTY (REG_J1_INT + 48UL)
-#define REG_MACRO_0 (REG_J1_INT + 52UL)
-#define REG_MACRO_1 (REG_J1_INT + 56UL)
-#define REG_CYA0 (REG_J1_INT + 60UL)
-#define REG_CYA1 (REG_J1_INT + 64UL)
-#define REG_BUSYBITS (REG_J1_INT + 68UL)
-#define REG_ROMSUB_SEL (REG_J1_INT + 76UL)
-#define REG_RAM_FOLD (REG_J1_INT + 80UL)
+
+#define REG_INT_FLAGS (EVE_HAL_REG_INT_FLAGS + 0UL)
+#define REG_INT_EN (REG_INT_FLAGS + 4UL)
+#define REG_INT_MASK (REG_INT_FLAGS + 8UL)
+#define REG_PLAYBACK_START (REG_INT_FLAGS + 12UL)
+#define REG_PLAYBACK_LENGTH (REG_INT_FLAGS + 16UL)
+#define REG_PLAYBACK_READPTR (REG_INT_FLAGS + 20UL)
+#define REG_PLAYBACK_FREQ (REG_INT_FLAGS + 24UL)
+#define REG_PLAYBACK_FORMAT (REG_INT_FLAGS + 28UL)
+#define REG_PLAYBACK_LOOP (REG_INT_FLAGS + 32UL)
+#define REG_PLAYBACK_PLAY (REG_INT_FLAGS + 36UL)
+#define REG_PWM_HZ (REG_INT_FLAGS + 40UL)
+#define REG_PWM_DUTY (REG_INT_FLAGS + 44UL)
+#define REG_MACRO_0 (REG_INT_FLAGS + 48UL)
+#define REG_MACRO_1 (REG_INT_FLAGS + 52UL)
+#define REG_CYA0 (REG_INT_FLAGS + 56UL)
+#define REG_CYA1 (REG_INT_FLAGS + 60UL)
+#define REG_BUSYBITS (REG_INT_FLAGS + 64UL)
+#define REG_ROMSUB_SEL (REG_INT_FLAGS + 72UL)
+#define REG_RAM_FOLD (REG_INT_FLAGS + 76UL)
 
 #define REG_CMD_READ (EVE_HAL_REG_CMD_READ + 0UL)
 #define REG_CMD_WRITE (REG_CMD_READ + 4UL)
@@ -192,23 +274,47 @@ to be defined. If not, multi target compilation is assumed.
 #define REG_TOUCH_OVERSAMPLE (REG_CMD_READ + 28UL)
 #define REG_EHOST_TOUCH_Y (REG_CMD_READ + 32UL)
 #define REG_TOUCH_RZTHRESH (REG_CMD_READ + 32UL)
-#define REG_CTOUCH_TOUCH1_XY (REG_CMD_READ + 36UL)
-#define REG_TOUCH_RAW_XY (REG_CMD_READ + 36UL)
-#define REG_CTOUCH_IDS (REG_CMD_READ + 40UL)
-#define REG_CTOUCH_TOUCH4_Y (REG_CMD_READ + 40UL)
-#define REG_TOUCH_RZ (REG_CMD_READ + 40UL)
-#define REG_CTOUCH_TOUCH0_XY (REG_CMD_READ + 44UL)
-#define REG_TOUCH_SCREEN_XY (REG_CMD_READ + 44UL)
-#define REG_TOUCH_TAG_XY (REG_CMD_READ + 48UL)
-#define REG_TOUCH_TAG (REG_CMD_READ + 52UL)
-#define REG_TOUCH_TAG1_XY (REG_CMD_READ + 56UL)
-#define REG_TOUCH_TAG1 (REG_CMD_READ + 60UL)
-#define REG_TOUCH_TAG2_XY (REG_CMD_READ + 64UL)
-#define REG_TOUCH_TAG2 (REG_CMD_READ + 68UL)
-#define REG_TOUCH_TAG3_XY (REG_CMD_READ + 72UL)
-#define REG_TOUCH_TAG3 (REG_CMD_READ + 76UL)
-#define REG_TOUCH_TAG4_XY (REG_CMD_READ + 80UL)
-#define REG_TOUCH_TAG4 (REG_CMD_READ + 84UL)
+
+#define REG_CTOUCH_TOUCH0_XY (EVE_HAL_REG_CTOUCH_TOUCH0_XY + 0UL)
+#define REG_TOUCH_SCREEN_XY (REG_CTOUCH_TOUCH0_XY + 0UL)
+
+#define REG_CTOUCH_TOUCH1_XY (EVE_HAL_REG_CTOUCH_TOUCH1_XY + 0UL)
+#define REG_TOUCH_RAW_XY (REG_CTOUCH_TOUCH1_XY + 0UL)
+#define REG_CTOUCH_TOUCHA_XY (REG_CTOUCH_TOUCH1_XY + 0UL)
+
+#define REG_CTOUCH_TOUCH2_XY (EVE_HAL_REG_CTOUCH_TOUCH2_XY + 0UL)
+#define REG_TOUCH_DIRECT_XY (REG_CTOUCH_TOUCH2_XY + 0UL)
+#define REG_CTOUCH_TOUCHB_XY (REG_CTOUCH_TOUCH2_XY + 0UL)
+
+#define REG_CTOUCH_TOUCH3_XY (EVE_HAL_REG_CTOUCH_TOUCH3_XY + 0UL)
+#define REG_TOUCH_DIRECT_Z1Z2 (REG_CTOUCH_TOUCH3_XY + 0UL)
+#define REG_CTOUCH_TOUCHC_XY (REG_CTOUCH_TOUCH3_XY + 0UL)
+
+#define REG_TOUCH_TAG_XY (EVE_HAL_REG_TOUCH_TAG_XY + 0UL)
+#define REG_TOUCH_TAG (REG_TOUCH_TAG_XY + 4UL)
+#define REG_TOUCH_TAG1_XY (REG_TOUCH_TAG_XY + 8UL)
+#define REG_TOUCH_TAG1 (REG_TOUCH_TAG_XY + 12UL)
+#define REG_TOUCH_TAG2_XY (REG_TOUCH_TAG_XY + 16UL)
+#define REG_TOUCH_TAG2 (REG_TOUCH_TAG_XY + 20UL)
+#define REG_TOUCH_TAG3_XY (REG_TOUCH_TAG_XY + 24UL)
+#define REG_TOUCH_TAG3 (REG_TOUCH_TAG_XY + 28UL)
+#define REG_TOUCH_TAG4_XY (REG_TOUCH_TAG_XY + 32UL)
+#define REG_TOUCH_TAG4 (REG_TOUCH_TAG_XY + 36UL)
+
+#define REG_CTOUCH_TOUCH4_Y (REG_TOUCH_TAG_XY - 8UL)
+#define REG_CTOUCH_IDS (REG_TOUCH_TAG_XY - 8UL)
+#define REG_TOUCH_RZ (REG_TOUCH_TAG_XY - 8UL)
+
+#define REG_TOUCH_TAG_XY (EVE_HAL_REG_TOUCH_TAG_XY + 0UL)
+#define REG_TOUCH_TAG (REG_TOUCH_TAG_XY + 4UL)
+#define REG_TOUCH_TAG1_XY (REG_TOUCH_TAG_XY + 8UL)
+#define REG_TOUCH_TAG1 (REG_TOUCH_TAG_XY + 12UL)
+#define REG_TOUCH_TAG2_XY (REG_TOUCH_TAG_XY + 16UL)
+#define REG_TOUCH_TAG2 (REG_TOUCH_TAG_XY + 20UL)
+#define REG_TOUCH_TAG3_XY (REG_TOUCH_TAG_XY + 24UL)
+#define REG_TOUCH_TAG3 (REG_TOUCH_TAG_XY + 28UL)
+#define REG_TOUCH_TAG4_XY (REG_TOUCH_TAG_XY + 32UL)
+#define REG_TOUCH_TAG4 (REG_TOUCH_TAG_XY + 36UL)
 
 #define REG_TOUCH_TRANSFORM_A (EVE_HAL_REG_TOUCH_TRANSFORM_A + 0UL)
 #define REG_TOUCH_TRANSFORM_B (REG_TOUCH_TRANSFORM_A + 4UL)
@@ -224,7 +330,7 @@ to be defined. If not, multi target compilation is assumed.
 #define REG_EHOST_TOUCH_ACK (REG_TOUCH_TRANSFORM_A + 32UL)
 #define REG_PATCHED_ANALOG (REG_TOUCH_TRANSFORM_A + 32UL)
 #define REG_TOUCH_FAULT (REG_TOUCH_TRANSFORM_A + 32UL)
-#define REG_BIST_EN (EVE_CHIPID == EVE_FT800 ? 1058132UL : (REG_TOUCH_TRANSFORM_A + 36UL))
+#define REG_BIST_EN (EVE_CHIPID == EVE_FT800 ? 1058132UL : (REG_TOUCH_TRANSFORM_A + 36UL)) /* REVIEW: Why does thsi not follow the existing table? */
 
 #define REG_CRC (EVE_HAL_REG_CRC + 0UL)
 #define REG_SPI_EARLY_TX (REG_CRC + 4UL)
@@ -233,33 +339,31 @@ to be defined. If not, multi target compilation is assumed.
 #define REG_ANA_COMP (REG_TRIM + 4UL)
 #define REG_SPI_WIDTH (REG_TRIM + 8UL)
 
-#define REG_CTOUCH_TOUCH2_XY (EVE_HAL_REG_TOUCH_DIRECT_XY + 0UL)
-#define REG_TOUCH_DIRECT_XY (REG_CTOUCH_TOUCH2_XY + 0UL)
-#define REG_CTOUCH_TOUCH3_XY (REG_CTOUCH_TOUCH2_XY + 4UL)
-#define REG_TOUCH_DIRECT_Z1Z2 (REG_CTOUCH_TOUCH2_XY + 4UL)
-#define REG_EJPG_READY (REG_CTOUCH_TOUCH2_XY + 8UL)
-#define REG_EJPG_BUSY (REG_CTOUCH_TOUCH2_XY + 12UL)
-#define REG_EJPG_DAT (REG_CTOUCH_TOUCH2_XY + 16UL)
-#define REG_EJPG_OPTIONS (REG_CTOUCH_TOUCH2_XY + 20UL)
-#define REG_EJPG_DST (REG_CTOUCH_TOUCH2_XY + 24UL)
-#define REG_EJPG_W (REG_CTOUCH_TOUCH2_XY + 28UL)
-#define REG_EJPG_H (REG_CTOUCH_TOUCH2_XY + 32UL)
-#define REG_EJPG_FORMAT (REG_CTOUCH_TOUCH2_XY + 36UL)
-#define REG_EJPG_RI (REG_CTOUCH_TOUCH2_XY + 40UL)
-#define REG_EJPG_TQ (REG_CTOUCH_TOUCH2_XY + 44UL)
-#define REG_EJPG_TDA (REG_CTOUCH_TOUCH2_XY + 48UL)
-#define REG_EJPG_Q (REG_CTOUCH_TOUCH2_XY + 52UL)
-#define REG_EJPG_HT (REG_CTOUCH_TOUCH2_XY + 180UL)
-#define REG_EJPG_DCC (REG_CTOUCH_TOUCH2_XY + 436UL)
-#define REG_EJPG_ACC (REG_CTOUCH_TOUCH2_XY + 460UL)
-#define REG_EJPG_SCALE (REG_CTOUCH_TOUCH2_XY + 972UL)
-#define REG_EJPG_DEBUG (REG_CTOUCH_TOUCH2_XY + 976UL)
-#define REG_RASTERY (REG_CTOUCH_TOUCH2_XY + 980UL)
+#define REG_EJPG_READY (EVE_HAL_REG_EJPG_READY + 0UL)
+#define REG_EJPG_BUSY (REG_EJPG_READY + 4UL)
+#define REG_EJPG_DAT (REG_EJPG_READY + 8UL)
+#define REG_EJPG_OPTIONS (REG_EJPG_READY + 12UL)
+#define REG_EJPG_DST (REG_EJPG_READY + 16UL)
+#define REG_EJPG_W (REG_EJPG_READY + 20UL)
+#define REG_EJPG_H (REG_EJPG_READY + 24UL)
+#define REG_EJPG_FORMAT (REG_EJPG_READY + 28UL)
+#define REG_EJPG_RI (REG_EJPG_READY + 32UL)
+#define REG_EJPG_TQ (REG_EJPG_READY + 36UL)
+#define REG_EJPG_TDA (REG_EJPG_READY + 40UL)
+#define REG_EJPG_Q (REG_EJPG_READY + 44UL)
+#define REG_EJPG_HT (REG_EJPG_READY + 172UL)
+#define REG_EJPG_DCC (REG_EJPG_READY + 428UL)
+#define REG_EJPG_ACC (REG_EJPG_READY + 452UL)
+#define REG_EJPG_SCALE (REG_EJPG_READY + 964UL)
+
+#define REG_EJPG_DEBUG (EVE_HAL_REG_EJPG_DEBUG + 0UL)
+#define REG_RASTERY (REG_EJPG_DEBUG + 4UL)
 
 #define REG_DATESTAMP (EVE_HAL_REG_DATESTAMP + 0UL)
 
+#define REG_CMDB_WRITE (EVE_HAL_REG_CMDB_WRITE + 0UL)
+
 #define REG_CMDB_SPACE (EVE_HAL_REG_CMDB_SPACE + 0UL)
-#define REG_CMDB_WRITE (REG_CMDB_SPACE + 4UL)
 #define REG_ADAPTIVE_FRAMERATE (REG_CMDB_SPACE + 8UL)
 #define REG_SPIM_DIR (REG_CMDB_SPACE + 12UL)
 #define REG_SPIM (REG_CMDB_SPACE + 16UL)
@@ -268,12 +372,14 @@ to be defined. If not, multi target compilation is assumed.
 #define REG_ESPIM_ADD (REG_CMDB_SPACE + 40UL)
 #define REG_ESPIM_COUNT (REG_CMDB_SPACE + 44UL)
 #define REG_ESPIM_WINDOW (REG_CMDB_SPACE + 48UL)
-#define REG_ESPIM_DUMMY (REG_CMDB_SPACE + 112UL)
-#define REG_ESPIM_TRIG (REG_CMDB_SPACE + 116UL)
-#define REG_PLAYBACK_PAUSE (REG_CMDB_SPACE + 120UL)
-#define REG_FLASH_STATUS (REG_CMDB_SPACE + 124UL)
-#define REG_FULLBUSYBITS (REG_CMDB_SPACE + 128UL)
-#define REG_SHA1KEY (REG_CMDB_SPACE + 144UL)
+
+#define REG_ESPIM_DUMMY (EVE_HAL_REG_ESPIM_DUMMY + 0UL)
+#define REG_ESPIM_TRIG (REG_ESPIM_DUMMY + 4UL)
+#define REG_PLAYBACK_PAUSE (REG_ESPIM_DUMMY + 8UL)
+#define REG_FLASH_STATUS (REG_ESPIM_DUMMY + 12UL)
+#define REG_FULLBUSYBITS (REG_ESPIM_DUMMY + 16UL)
+#define REG_SHA1KEY (REG_ESPIM_DUMMY + 32UL)
+
 
 
 #define REG_TRACKER (EVE_HAL_REG_TRACKER + 0UL)
@@ -288,109 +394,135 @@ to be defined. If not, multi target compilation is assumed.
 #define REG_FLASH_SIZE (REG_TRACKER + 36UL)
 #define REG_ANIM_ACTIVE (REG_TRACKER + 44UL)
 #define REG_DF_TUNED (REG_TRACKER + 48UL)
-#define REG_PLAY_CONTROL (REG_TRACKER + 334UL)
 
-#define REG_CTOUCH_TOUCHA_XY REG_CTOUCH_TOUCH1_XY
-#define REG_CTOUCH_TOUCHB_XY REG_CTOUCH_TOUCH2_XY
-#define REG_CTOUCH_TOUCHC_XY REG_CTOUCH_TOUCH3_XY
+#define REG_PLAY_CONTROL (EVE_HAL_REG_PLAY_CONTROL + 0UL)
+
 #define REG_CTOUCH_TOUCHD_X REG_CTOUCH_TOUCH4_X
 #define REG_CTOUCH_TOUCHD_Y REG_CTOUCH_TOUCH4_Y
 
-#define EVE_GPUDEFS_IMPLEMENT REG_ID,                \
-	                          REG_CPURESET,          \
-	                          REG_J1_INT,            \
-	                          REG_CMD_READ,          \
-	                          REG_TOUCH_TRANSFORM_A, \
-	                          REG_CRC,               \
-	                          REG_TRIM,              \
-	                          REG_TOUCH_DIRECT_XY,   \
-	                          REG_DATESTAMP,         \
-	                          REG_CMDB_SPACE,        \
-	                          REG_TRACKER,           \
-	                          RAM_DL,                \
-	                          ROMFONT_TABLEADDRESS,  \
-	                          RAM_G_SIZE,            \
-	                          LOW_FREQ_BOUND,        \
-	                          BITMAP_ADDR_MASK,      \
-	                          SCISSOR_SIZE_SHIFT
+
+/* Default clock frequencies as configured by HAL */
+#define EVE_FREQUENCY_DEFAULT (48000000UL)
+
+
+#define EVE_GPUDEFS_IMPLEMENT EVE_HAL_REG_ID,                \
+	                          EVE_HAL_REG_CPURESET,          \
+	                          EVE_HAL_REG_HCYCLE,            \
+	                          EVE_HAL_REG_PCLK_POL,          \
+	                          EVE_HAL_REG_TAG_X,             \
+	                          EVE_HAL_REG_VOL_SOUND,         \
+	                          EVE_HAL_REG_J1_COLD,           \
+	                          EVE_HAL_REG_J1_INT,            \
+	                          EVE_HAL_REG_INT_FLAGS,         \
+	                          EVE_HAL_REG_CMD_READ,          \
+	                          EVE_HAL_REG_CTOUCH_TOUCH0_XY,  \
+	                          EVE_HAL_REG_CTOUCH_TOUCH1_XY,  \
+	                          EVE_HAL_REG_CTOUCH_TOUCH2_XY,  \
+	                          EVE_HAL_REG_CTOUCH_TOUCH3_XY,  \
+	                          EVE_HAL_REG_TOUCH_TAG_XY,      \
+	                          EVE_HAL_REG_TOUCH_TRANSFORM_A, \
+	                          EVE_HAL_REG_CRC,               \
+	                          EVE_HAL_REG_TRIM,              \
+	                          EVE_HAL_REG_EJPG_READY,        \
+	                          EVE_HAL_REG_EJPG_DEBUG,        \
+	                          EVE_HAL_REG_DATESTAMP,         \
+	                          EVE_HAL_REG_CMDB_WRITE,        \
+	                          EVE_HAL_REG_CMDB_SPACE,        \
+	                          EVE_HAL_REG_ESPIM_DUMMY,       \
+	                          EVE_HAL_REG_FLASH_DTR,         \
+	                          EVE_HAL_REG_TRACKER,           \
+	                          EVE_HAL_REG_PLAY_CONTROL,      \
+	                          RAM_DL,                        \
+	                          ROMFONT_TABLEADDRESS,          \
+	                          RAM_G_SIZE_MAX,                \
+	                          LOW_FREQ_BOUND,                \
+	                          BITMAP_ADDR_MASK,              \
+	                          PALETTE_ADDR_MASK,             \
+	                          SCISSOR_SIZE_SHIFT,            \
+	                          TAG_DL_MASK,                   \
+	                          BITMAP_HANDLE_MASK,            \
+	                          BITMAP_LAYOUT_H_STRIDE_MASK
+
 
 /*************
 ** Commands **
 *************/
 
-// clang-format off
+/* FT800 */
+#define CMD_DLSTART 4294967040UL
+#define CMD_SWAP 4294967041UL
+#define CMD_INTERRUPT 4294967042UL
+#define CMD_BGCOLOR (EVE_CHIPID >= EVE_BT820 ? 4294967047UL : 4294967049UL)
+#define CMD_FGCOLOR (EVE_CHIPID >= EVE_BT820 ? 4294967048UL : 4294967050UL)
+#define CMD_GRADIENT (EVE_CHIPID >= EVE_BT820 ? 4294967049UL : 4294967051UL)
+#define CMD_TEXT (EVE_CHIPID >= EVE_BT820 ? 4294967050UL : 4294967052UL)
+#define CMD_BUTTON (EVE_CHIPID >= EVE_BT820 ? 4294967051UL : 4294967053UL)
+#define CMD_KEYS (EVE_CHIPID >= EVE_BT820 ? 4294967052UL : 4294967054UL)
+#define CMD_PROGRESS (EVE_CHIPID >= EVE_BT820 ? 4294967053UL : 4294967055UL)
+#define CMD_SLIDER (EVE_CHIPID >= EVE_BT820 ? 4294967054UL : 4294967056UL)
+#define CMD_SCROLLBAR (EVE_CHIPID >= EVE_BT820 ? 4294967055UL : 4294967057UL)
+#define CMD_TOGGLE (EVE_CHIPID >= EVE_BT820 ? 4294967056UL : 4294967058UL)
+#define CMD_GAUGE (EVE_CHIPID >= EVE_BT820 ? 4294967057UL : 4294967059UL)
+#define CMD_CLOCK (EVE_CHIPID >= EVE_BT820 ? 4294967058UL : 4294967060UL)
+#define CMD_CALIBRATE (EVE_CHIPID >= EVE_BT820 ? 4294967059UL : 4294967061UL)
+#define CMD_SPINNER (EVE_CHIPID >= EVE_BT820 ? 4294967060UL : 4294967062UL)
+#define CMD_STOP (EVE_CHIPID >= EVE_BT820 ? 4294967061UL : 4294967063UL)
+#define CMD_MEMCRC (EVE_CHIPID >= EVE_BT820 ? 4294967062UL : 4294967064UL)
+#define CMD_REGREAD (EVE_CHIPID >= EVE_BT820 ? 4294967063UL : 4294967065UL)
+#define CMD_MEMWRITE (EVE_CHIPID >= EVE_BT820 ? 4294967064UL : 4294967066UL)
+#define CMD_MEMSET (EVE_CHIPID >= EVE_BT820 ? 4294967065UL : 4294967067UL)
+#define CMD_MEMZERO (EVE_CHIPID >= EVE_BT820 ? 4294967066UL : 4294967068UL)
+#define CMD_MEMCPY (EVE_CHIPID >= EVE_BT820 ? 4294967067UL : 4294967069UL)
+#define CMD_APPEND (EVE_CHIPID >= EVE_BT820 ? 4294967068UL : 4294967070UL)
+#define CMD_SNAPSHOT (EVE_CHIPID >= EVE_BT820 ? 4294967069UL : 4294967071UL)
+#define CMD_BITMAP_TRANSFORM (EVE_CHIPID >= EVE_BT820 ? 4294967071UL : 4294967073UL)
+#define CMD_INFLATE_COMPATIBILITY 4294967074UL /* Retains BT81X CMD_INFLATE behavior, removed on BT820 single target builds */
+#define CMD_INFLATE (EVE_CHIPID >= EVE_BT820 ? 4294967114UL : 4294967074UL) /* NOTE: On BT820 CMD_INFLATE takes an additional `opt` parameter, matching BT81X CMD_INFLATE2 behaviour */
+#define CMD_GETPTR (EVE_CHIPID >= EVE_BT820 ? 4294967072UL : 4294967075UL)
+#define CMD_LOADIMAGE (EVE_CHIPID >= EVE_BT820 ? 4294967073UL : 4294967076UL)
+#define CMD_GETPROPS (EVE_CHIPID >= EVE_BT820 ? 4294967074UL : 4294967077UL)
+#define CMD_LOADIDENTITY (EVE_CHIPID >= EVE_BT820 ? 4294967075UL : 4294967078UL)
+#define CMD_TRANSLATE (EVE_CHIPID >= EVE_BT820 ? 4294967076UL : 4294967079UL)
+#define CMD_SCALE (EVE_CHIPID >= EVE_BT820 ? 4294967077UL : 4294967080UL)
+#define CMD_ROTATE (EVE_CHIPID >= EVE_BT820 ? 4294967078UL : 4294967081UL)
+#define CMD_SETMATRIX (EVE_CHIPID >= EVE_BT820 ? 4294967079UL : 4294967082UL)
+#define CMD_SETFONT_COMPATIBILITY 4294967083UL /* Retains BT81X CMD_SETFONT behavior, removed on BT820 single target builds */
+#define CMD_SETFONT (EVE_CHIPID >= EVE_BT820 ? 4294967094UL : 4294967083UL) /* NOTE: On BT820 CMD_SETFONT takes an additional 'firstChar' parameter, matching BT81X CMD_SETFONT2 behaviour */
+#define CMD_TRACK (EVE_CHIPID >= EVE_BT820 ? 4294967080UL : 4294967084UL)
+#define CMD_DIAL (EVE_CHIPID >= EVE_BT820 ? 4294967081UL : 4294967085UL)
+#define CMD_NUMBER (EVE_CHIPID >= EVE_BT820 ? 4294967082UL : 4294967086UL)
+#define CMD_SCREENSAVER (EVE_CHIPID >= EVE_BT820 ? 4294967083UL : 4294967087UL)
+#define CMD_SKETCH (EVE_CHIPID >= EVE_BT820 ? 4294967084UL : 4294967088UL)
+#define CMD_LOGO (EVE_CHIPID >= EVE_BT820 ? 4294967085UL : 4294967089UL)
+#define CMD_COLDSTART (EVE_CHIPID >= EVE_BT820 ? 4294967086UL : 4294967090UL)
+#define CMD_GETMATRIX (EVE_CHIPID >= EVE_BT820 ? 4294967087UL : 4294967091UL)
+#define CMD_GRADCOLOR (EVE_CHIPID >= EVE_BT820 ? 4294967088UL : 4294967092UL)
 
-// FT800
-#define CMD_DLSTART          4294967040UL
-#define CMD_SWAP             4294967041UL
-#define CMD_INTERRUPT        4294967042UL
-#define CMD_BGCOLOR          4294967049UL
-#define CMD_FGCOLOR          4294967050UL
-#define CMD_GRADIENT         4294967051UL
-#define CMD_TEXT             4294967052UL
-#define CMD_BUTTON           4294967053UL
-#define CMD_KEYS             4294967054UL
-#define CMD_PROGRESS         4294967055UL
-#define CMD_SLIDER           4294967056UL
-#define CMD_SCROLLBAR        4294967057UL
-#define CMD_TOGGLE           4294967058UL
-#define CMD_GAUGE            4294967059UL
-#define CMD_CLOCK            4294967060UL
-#define CMD_CALIBRATE        4294967061UL
-#define CMD_SPINNER          4294967062UL
-#define CMD_STOP             4294967063UL
-#define CMD_MEMCRC           4294967064UL
-#define CMD_REGREAD          4294967065UL
-#define CMD_MEMWRITE         4294967066UL
-#define CMD_MEMSET           4294967067UL
-#define CMD_MEMZERO          4294967068UL
-#define CMD_MEMCPY           4294967069UL
-#define CMD_APPEND           4294967070UL
-#define CMD_SNAPSHOT         4294967071UL
-#define CMD_BITMAP_TRANSFORM 4294967073UL
-#define CMD_INFLATE          4294967074UL
-#define CMD_GETPTR           4294967075UL
-#define CMD_LOADIMAGE        4294967076UL
-#define CMD_GETPROPS         4294967077UL
-#define CMD_LOADIDENTITY     4294967078UL
-#define CMD_TRANSLATE        4294967079UL
-#define CMD_SCALE            4294967080UL
-#define CMD_ROTATE           4294967081UL
-#define CMD_SETMATRIX        4294967082UL
-#define CMD_SETFONT          4294967083UL
-#define CMD_TRACK            4294967084UL
-#define CMD_DIAL             4294967085UL
-#define CMD_NUMBER           4294967086UL
-#define CMD_SCREENSAVER      4294967087UL
-#define CMD_SKETCH           4294967088UL
-#define CMD_LOGO             4294967089UL
-#define CMD_COLDSTART        4294967090UL
-#define CMD_GETMATRIX        4294967091UL
-#define CMD_GRADCOLOR        4294967092UL
+/* FT801 */
+#define CMD_CSKETCH 4294967093UL
 
-// FT801
-#define CMD_CSKETCH          4294967093UL
+/* FT810 */
 
-// FT810
+/* BT815 */
 
-// BT815
+/* BT817 */
 
-// BT817
-
-// clang-format on
+/* BT820 */
 
 /*****************
 ** Display List **
 *****************/
 
+/** @name Setting Graphics State */
+/** @{ */
 #define VERTEX2F(x, y) ((1UL << 30) | (((x)&32767UL) << 15) | (((y)&32767UL) << 0))
 #define VERTEX2II(x, y, handle, cell) ((2UL << 30) | (((x)&511UL) << 21) | (((y)&511UL) << 12) | (((handle)&31UL) << 7) | (((cell)&127UL) << 0))
 #define BITMAP_SOURCE(addr) ((1UL << 24) | ((addr) < 0 ? (((addr) & (BITMAP_ADDR_MASK >> 1))) : ((addr)&BITMAP_ADDR_MASK)))
 #define BITMAP_SOURCE2(flash_or_ram, addr) ((1UL << 24) | ((flash_or_ram) << 23) | (((addr) & (BITMAP_ADDR_MASK >> 1)) << 0))
 #define CLEAR_COLOR_RGB(red, green, blue) ((2UL << 24) | (((red)&255UL) << 16) | (((green)&255UL) << 8) | (((blue)&255UL) << 0))
-#define TAG(s) ((3UL << 24) | (((s)&255UL) << 0))
+#define TAG(s) ((3UL << 24) | (((s)&TAG_DL_MASK) << 0))
 #define COLOR_RGB(red, green, blue) ((4UL << 24) | (((red)&255UL) << 16) | (((green)&255UL) << 8) | (((blue)&255UL) << 0))
-#define BITMAP_HANDLE(handle) ((5UL << 24) | (((handle)&31UL) << 0))
+#define BITMAP_HANDLE(handle) ((5UL << 24) | (((handle)&BITMAP_HANDLE_MASK) << 0))
 #define CELL(cell) ((6UL << 24) | (((cell)&127UL) << 0))
 #define BITMAP_LAYOUT(format, linestride, height) ((7UL << 24) | (((format)&31UL) << 19) | (((linestride)&1023UL) << 9) | (((height)&511UL) << 0))
 #define BITMAP_SIZE(filter, wrapx, wrapy, width, height) ((8UL << 24) | (((filter)&1UL) << 20) | (((wrapx)&1UL) << 19) | (((wrapy)&1UL) << 18) | (((width)&511UL) << 9) | (((height)&511UL) << 0))
@@ -403,7 +535,7 @@ to be defined. If not, multi target compilation is assumed.
 #define CLEAR_COLOR_A(alpha) ((15UL << 24) | (((alpha)&255UL) << 0))
 #define COLOR_A(alpha) ((16UL << 24) | (((alpha)&255UL) << 0))
 #define CLEAR_STENCIL(s) ((17UL << 24) | (((s)&255UL) << 0))
-#define CLEAR_TAG(s) ((18UL << 24) | (((s)&255UL) << 0))
+#define CLEAR_TAG(s) ((18UL << 24) | (((s)&TAG_DL_MASK) << 0))
 #define STENCIL_MASK(mask) ((19UL << 24) | (((mask)&255UL) << 0))
 #define TAG_MASK(mask) ((20UL << 24) | (((mask)&1UL) << 0))
 #define BITMAP_TRANSFORM_C(c) ((23UL << 24) | (((c)&16777215UL) << 0))
@@ -424,21 +556,30 @@ to be defined. If not, multi target compilation is assumed.
 #define COLOR_MASK(r, g, b, a) ((32UL << 24) | (((r)&1UL) << 3) | (((g)&1UL) << 2) | (((b)&1UL) << 1) | (((a)&1UL) << 0))
 #define CLEAR(c, s, t) ((38UL << 24) | (((c)&1UL) << 2) | (((s)&1UL) << 1) | (((t)&1UL) << 0))
 #define VERTEX_FORMAT(frac) ((39UL << 24) | (((frac)&7UL) << 0))
-#define BITMAP_LAYOUT_H(linestride, height) ((40UL << 24) | (((linestride)&3UL) << 2) | (((height)&3UL) << 0))
+#define BITMAP_LAYOUT_H(linestride, height) ((40UL << 24) | (((linestride)&BITMAP_LAYOUT_H_STRIDE_MASK) << 2) | (((height)&3UL) << 0))
 #define BITMAP_SIZE_H(width, height) ((41UL << 24) | (((width)&3UL) << 2) | (((height)&3UL) << 0))
-#define PALETTE_SOURCE(addr) ((42UL << 24) | (((addr)&4194303UL) << 0))
+#define PALETTE_SOURCE(addr) ((42UL << 24) | (((addr)&PALETTE_ADDR_MASK) << 0))
 #define VERTEX_TRANSLATE_X(x) ((43UL << 24) | (((x)&131071UL) << 0))
 #define VERTEX_TRANSLATE_Y(y) ((44UL << 24) | (((y)&131071UL) << 0))
 #define NOP() ((45UL << 24))
 #define BITMAP_EXT_FORMAT(format) ((46UL << 24) | (((format)&65535UL) << 0))
 #define BITMAP_SWIZZLE(r, g, b, a) ((47UL << 24) | (((r)&7UL) << 9) | (((g)&7UL) << 6) | (((b)&7UL) << 3) | (((a)&7UL) << 0))
 #define INT_FRR() ((48UL << 24))
+#define INT_PALDAT() ((48UL << 24))
+#define BITMAP_SOURCEH(addr) ((49UL << 24) | (((addr)&255UL) << 0))
+#define PALETTE_SOURCEH(addr) ((50UL << 24) | (((addr)&255UL) << 0))
+#define BITMAP_ZORDER(o) ((51UL << 24) | (((o)&255UL) << 0))
+#define REGION(y, h, dest) ((52UL << 24) | (((y)&63UL) << 18) | (((h)&63UL) << 12) | (((dest)&4095UL) << 0))
+#define SYS_PSEUDO_BASE(p) ((53UL << 24) | (((p)&2047UL) << 0))
 #define END() ((33UL << 24))
 #define SAVE_CONTEXT() ((34UL << 24))
 #define RESTORE_CONTEXT() ((35UL << 24))
 #define RETURN() ((36UL << 24))
 #define MACRO(m) ((37UL << 24) | (((m)&1UL) << 0))
 #define DISPLAY() ((0UL << 24))
+#define BITMAP_SOURCE_H(addr) BITMAP_SOURCEH(addr)
+#define PALETTE_SOURCE_H(addr) PALETTE_SOURCEH(addr)
+/** @} */
 
 /************
 ** Options **
@@ -448,11 +589,19 @@ to be defined. If not, multi target compilation is assumed.
 #undef POINTS
 #endif
 
+/**< @name for REG_DLSWAP */
+/** @{ */
 #define DLSWAP_DONE 0UL
 #define DLSWAP_LINE 1UL
 #define DLSWAP_FRAME 2UL
+/** @} */
 
+/** @name Options */
+/** @{ */
 ESD_ENUM(Ft_CoPro_Opt, Type = uint16_t, Include = "EVE_Hal.h", Flags)
+
+#define OPT_3D 0UL
+#define OPT_RGB565 0UL
 #define OPT_MONO 1UL
 #define OPT_NODL 2UL
 #define OPT_NOTEAR 4UL
@@ -476,11 +625,52 @@ ESD_ENUM(Ft_CoPro_Opt, Type = uint16_t, Include = "EVE_Hal.h", Flags)
 #define OPT_NOHANDS 49152UL
 #define OPT_NOTICKS 8192UL
 #define OPT_RIGHTX 2048UL
-ESD_END()
 
+/* BT820 */
+#define OPT_4BIT 2UL
+#define OPT_BASELINE 32768UL
+#define OPT_CASESENSITIVE 2UL
+#define OPT_COMPLETEREG 4096UL
+#define OPT_DIRECT 2048UL
+#define OPT_DIRSEP_UNIX 8UL
+#define OPT_DIRSEP_WIN 4UL
+#define OPT_FS 8192UL
+#define OPT_HALFSPEED 4UL
+#define OPT_IS_MMC 16UL
+#define OPT_IS_SD 32UL
+#define OPT_NOKERN 16384UL
+#define OPT_QUARTERSPEED 8UL
+#define OPT_SFNLOWER 1UL
+#define OPT_SIMULATION 1UL
+#define OPT_TRUECOLOR 512UL
+#define OPT_YCBCR 1024UL
+#define OTP_CFG 2139097348UL
+#define OTP_CTL 2139097344UL
+#define OTP_LOCK 2139097356UL
+#define OTP_PRG_TIMING0 2139097360UL
+#define OTP_PRG_TIMING1 2139097364UL
+#define OTP_PRG_TIMING2 2139097368UL
+#define OTP_PRG_TIMING3 2139097372UL
+#define OTP_RBUFFER0 2139097408UL
+#define OTP_RBUFFER1 2139097412UL
+#define OTP_RBUFFER2 2139097416UL
+#define OTP_RBUFFER3 2139097420UL
+#define OTP_RD_TIMING 2139097376UL
+#define OTP_STATUS 2139097352UL
+#define OTP_WBUFFER0 2139097392UL
+#define OTP_WBUFFER1 2139097396UL
+#define OTP_WBUFFER2 2139097400UL
+#define OTP_WBUFFER3 2139097404UL
+
+ESD_END()
+/** @} */
+
+/** @name for CMD_ANIMSTART */
+/** @{ */
 #define ANIM_ONCE 0UL
 #define ANIM_LOOP 1UL
 #define ANIM_HOLD 2UL
+/** @} */
 
 #define COMPRESSED_RGBA_ASTC_4x4_KHR 37808UL
 #define COMPRESSED_RGBA_ASTC_5x4_KHR 37809UL
@@ -538,11 +728,10 @@ ESD_END()
 #define TEXT8X8 9UL
 #define TEXTVGA 10UL
 #define BARGRAPH 11UL
-#define PALETTED565 14UL
-#define PALETTED4444 15UL
-#define PALETTED8 16UL
-#define L2 17UL
-#define GLFORMAT 31UL
+/* Codes 14-17 (PALETTED565 / PALETTED4444 / PALETTED8 / L2) came in with
+ * EVE2 (FT810+). Pre-FT810 builds must not see these symbols. */
+/* GLFORMAT and the BITMAP_EXT_FORMAT / BITMAP_SWIZZLE machinery it gates
+ * arrived with EVE3 (BT815+). */
 
 #define FLASH_STATUS_INIT 0UL
 #define FLASH_STATUS_DETACHED 1UL
@@ -552,10 +741,15 @@ ESD_END()
 #define NEAREST 0UL
 #define BILINEAR 1UL
 
+/** @name for REG_PLAYBACK_FORMAT */
+/** @{ */
 #define LINEAR_SAMPLES 0UL
 #define ULAW_SAMPLES 1UL
 #define ADPCM_SAMPLES 2UL
+/** @} */
 
+/** @name for BEGIN */
+/** @{ */
 #define BITMAPS 1UL
 #define POINTS 2UL
 #define LINES 3UL
@@ -565,13 +759,18 @@ ESD_END()
 #define EDGE_STRIP_A 7UL
 #define EDGE_STRIP_B 8UL
 #define RECTS 9UL
+/** @} */
 
+/* Compatibility */
 #define FTPOINTS POINTS
 
+/** @name for REG_TOUCH_MODE */
+/** @{ */
 #define TOUCHMODE_OFF 0UL
 #define TOUCHMODE_ONESHOT 1UL
 #define TOUCHMODE_FRAME 2UL
 #define TOUCHMODE_CONTINUOUS 3UL
+/** @} */
 
 #define BORDER 0UL
 #define REPEAT 1UL
@@ -579,8 +778,11 @@ ESD_END()
 #define ADC_SINGLE_ENDED 0UL
 #define ADC_DIFFERENTIAL 1UL
 
+/** @name for REG_CTOUCH_EXTENDED */
+/** @{ */
 #define CTOUCH_MODE_COMPATIBILITY 1UL
 #define CTOUCH_MODE_EXTENDED 0UL
+/** @} */
 
 #define INT_SWAP 1UL
 #define INT_TOUCH 2UL
@@ -594,6 +796,18 @@ ESD_END()
 #define INT_CMDFLAG 64UL
 #define INT_CONVCOMPLETE 128UL
 #define INT_UNDERRUN 256UL
+
+
+
+
+/* Address where register area starts */
+#define EVE_REG_BASE RAM_DL
+
+/* EVE_Hal_romFontAddress moved to EVE_HalDefs.h / EVE_Hal.c: it uses
+ * EVE_HalContext and EVE_Hal_rd32, which aren't declared yet when this
+ * header is included via eve_conn_api.h (GpuDefs before HalDefs there),
+ * and this header is intentionally "included last" so it can't safely
+ * pull in EVE_HalDefs.h itself. */
 
 #endif /* #ifndef EVE_GPU_DEFS__H */
 

@@ -24,7 +24,8 @@ Touch input is supported.
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 Ft_Esd_Theme * Ft_Esd_PushButton_Theme__Default(void *context) { return Ft_Esd_Theme_GetCurrent(); }
-uint8_t Ft_Esd_PushButton_Font__Default(void *context) { return 27; }
+bool Ft_Esd_PushButton_FontResourceType__Default(void *context) { return BUILT_IN_FONT; }
+Esd_FontHandle Ft_Esd_PushButton_Font__Default(void *context) { return 27L; }
 Esd_FontInfo * Ft_Esd_PushButton_FontResource__Default(void *context) { return 0; }
 const char * Ft_Esd_PushButton_Text__Default(void *context) { return "Button"; }
 ft_bool_t Ft_Esd_PushButton_Primary__Default(void *context) { return 1; }
@@ -75,6 +76,7 @@ void Ft_Esd_PushButton__Initializer(Ft_Esd_PushButton *context)
 	context->Widget.LocalWidth = 120;
 	context->Widget.LocalHeight = 36;
 	context->Theme = Ft_Esd_PushButton_Theme__Default;
+	context->FontResourceType = Ft_Esd_PushButton_FontResourceType__Default;
 	context->Down = Esd_Noop;
 	context->Font = Ft_Esd_PushButton_Font__Default;
 	context->Up = Esd_Noop;
@@ -145,7 +147,7 @@ void Ft_Esd_PushButton_Render(Ft_Esd_PushButton *context)
 	ft_int16_t y = context->Widget.GlobalY;
 	ft_int16_t width = context->Widget.GlobalWidth;
 	ft_int16_t height = context->Widget.GlobalHeight;
-	Esd_FontInfo * if_2 = context->FontResource(owner);
+	bool if_2 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo;
 	if (if_2)
 	{
@@ -153,7 +155,7 @@ void Ft_Esd_PushButton_Render(Ft_Esd_PushButton *context)
 	}
 	else
 	{
-		uint8_t i = context->Font(owner);
+		Esd_FontHandle i = context->Font(owner);
 		fontInfo = Esd_GetRomFont(i);
 	}
 	uint8_t font = Ft_Esd_Dl_Font_Setup(fontInfo);

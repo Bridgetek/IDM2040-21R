@@ -3,6 +3,8 @@
 
 extern ESD_CORE_EXPORT EVE_HalContext *Esd_Host;
 
+extern void Ft_Esd_CircleLine_Draw_Point(int x, int y, int radius);
+
 typedef struct
 {
 	int Point[9][2];
@@ -14,9 +16,13 @@ ESD_PARAMETER(x, Type = int)
 ESD_PARAMETER(y, Type = int)
 ESD_PARAMETER(width, Type = int)
 ESD_PARAMETER(height, Type = int)
+ESD_PARAMETER(font, Type = int16_t)
+ESD_PARAMETER(baseLine, Type = int16_t)
+ESD_PARAMETER(capsHeight, Type = int16_t)
+ESD_PARAMETER(xOffset, Type = int16_t)
 ESD_PARAMETER(touching, Type = bool)
 ESD_PARAMETER(ID, Type = int)
-void Ft_Esd_Draw_Display(Ft_Esd_Numberpad *context, int x, int y, int width, int height, bool touching, int ID)
+void Ft_Esd_Draw_Display(Ft_Esd_Numberpad *context, int x, int y, int width, int height, int16_t font, int16_t baseLine, int16_t capsHeight, int16_t xOffset, bool touching, int ID)
 {
 	// one time initialise
 	if (context->Container == NULL)
@@ -30,16 +36,16 @@ void Ft_Esd_Draw_Display(Ft_Esd_Numberpad *context, int x, int y, int width, int
 	height = height / 8;
 
 	// Draw label of the numbers
-	EVE_CoCmd_text_ex(phost, x + width, y + height, context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "1");
-	EVE_CoCmd_text_ex(phost, x + (3 * width), y + height, context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "2");
-	EVE_CoCmd_text_ex(phost, x + (5 * width), y + height, context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "3");
-	EVE_CoCmd_text_ex(phost, x + width, y + (3 * height), context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "4");
-	EVE_CoCmd_text_ex(phost, x + (3 * width), y + (3 * height), context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "5");
-	EVE_CoCmd_text_ex(phost, x + (5 * width), y + (3 * height), context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "6");
-	EVE_CoCmd_text_ex(phost, x + width, y + (5 * height), context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "7");
-	EVE_CoCmd_text_ex(phost, x + (3 * width), y + (5 * height), context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "8");
-	EVE_CoCmd_text_ex(phost, x + (5 * width), y + (5 * height), context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "9");
-	EVE_CoCmd_text_ex(phost, x + (3 * width), y + (7 * height), context->myFont, OPT_CENTER, 0, context->baseLine, context->capsHeight, context->xOffset, "0");
+	EVE_CoCmd_text_ex(phost, x + width, y + height, font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "1");
+	EVE_CoCmd_text_ex(phost, x + (3 * width), y + height, font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "2");
+	EVE_CoCmd_text_ex(phost, x + (5 * width), y + height, font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "3");
+	EVE_CoCmd_text_ex(phost, x + width, y + (3 * height), font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "4");
+	EVE_CoCmd_text_ex(phost, x + (3 * width), y + (3 * height), font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "5");
+	EVE_CoCmd_text_ex(phost, x + (5 * width), y + (3 * height), font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "6");
+	EVE_CoCmd_text_ex(phost, x + width, y + (5 * height), font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "7");
+	EVE_CoCmd_text_ex(phost, x + (3 * width), y + (5 * height), font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "8");
+	EVE_CoCmd_text_ex(phost, x + (5 * width), y + (5 * height), font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "9");
+	EVE_CoCmd_text_ex(phost, x + (3 * width), y + (7 * height), font, OPT_CENTER, 0, baseLine, capsHeight, xOffset, "0");
 }
 
 ESD_METHOD(Ft_Esd_Create_TouchArea, Context = Ft_Esd_Numberpad)
@@ -61,9 +67,8 @@ void Ft_Esd_Create_TouchArea(Ft_Esd_Numberpad *context, int x, int y, int width,
 			else if (i == 7 && j == 5)
 				; // do nothing; do not create touch area the space beside number 0
 			else
-				Ft_Esd_CircleLine_Draw_Point(x + j * (width / 6), y + i * (height / 8), 15);
+				Ft_Esd_CircleLine_Draw_Point(x + j * (width / 6), y + i * (height / 8), width/9);
 		}
-
 	EVE_CoCmd_dl(phost, RESTORE_CONTEXT());
 }
 
@@ -73,7 +78,7 @@ ESD_PARAMETER(x, Type = int)
 ESD_PARAMETER(y, Type = int)
 ESD_PARAMETER(width, Type = int)
 ESD_PARAMETER(height, Type = int)
-int Ft_Esd_Highlight_Keypressed(Ft_Esd_Numberpad *context, int Keypressed, int x, int y, int width, int height)
+void Ft_Esd_Highlight_Keypressed(Ft_Esd_Numberpad *context, int Keypressed, int x, int y, int width, int height)
 {
 	EVE_HalContext *phost = Esd_GetHost();
 

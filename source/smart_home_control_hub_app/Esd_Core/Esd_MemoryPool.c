@@ -1,32 +1,25 @@
-﻿/**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+/**
+ * MIT License
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #include "Esd_MemoryPool.h"
@@ -37,7 +30,7 @@
 
 #define MP_CHUNKHEADER sizeof(struct _mp_chunk)
 #define MP_CHUNKEND sizeof(struct _mp_chunk *)
-// 8bit align
+// Align to the size of long; the boundary tag at the end of each chunk stores a back pointer
 #define MP_ALIGN_SIZE(_n) (_n + sizeof(long) - ((sizeof(long) - 1) & _n))
 #define MP_INIT_MEMORY_STRUCT(mm, mem_sz)         \
 	do                                            \
@@ -80,48 +73,6 @@
 		}                                \
 	} while (0)
 
-#if 0
-void esd_get_memory_list_count(Esd_MemoryPool *mp, mem_size_t *mlist_len)
-{
-	mem_size_t mlist_l = 0;
-	Esd_MpMemory *mm = mp->mlist;
-	while (mm)
-	{
-		mlist_l++;
-		mm = mm->next;
-	}
-	*mlist_len = mlist_l;
-}
-
-void esd_get_memory_info(Esd_MemoryPool *mp,
-    Esd_MpMemory *mm,
-    mem_size_t *free_list_len,
-    mem_size_t *alloc_list_len)
-{
-	mem_size_t free_l = 0, alloc_l = 0;
-	Esd_MpChunk *p = mm->free_list;
-	while (p)
-	{
-		free_l++;
-		p = p->next;
-	}
-
-	p = mm->alloc_list;
-	while (p)
-	{
-		alloc_l++;
-		p = p->next;
-	}
-	*free_list_len = free_l;
-	*alloc_list_len = alloc_l;
-}
-
-int esd_get_memory_id(Esd_MpMemory *mm)
-{
-	return mm->id;
-}
-#endif
-
 static Esd_MpMemory *extend_memory_list(Esd_MemoryPool *mp, mem_size_t new_mem_sz)
 {
 	char *s = (char *)malloc(sizeof(Esd_MpMemory) + new_mem_sz * sizeof(char));
@@ -135,8 +86,8 @@ static Esd_MpMemory *extend_memory_list(Esd_MemoryPool *mp, mem_size_t new_mem_s
 	mm->id = mp->last_id++;
 	mm->next = mp->mlist;
 	mp->mlist = mm;
-	eve_printf_debug("[Esd MemoryPool] extended new mem_pool_size %d\n", (int)mp->mem_pool_size);
-	eve_printf_debug("[Esd MemoryPool] extended new total_mem_pool_size %d\n", (int)mp->total_mem_pool_size);
+	eve_printf_debug("[Esd MemoryPool] extended new mem_pool_size %u\n", (unsigned int)mp->mem_pool_size);
+	eve_printf_debug("[Esd MemoryPool] extended new total_mem_pool_size %u\n", (unsigned int)mp->total_mem_pool_size);
 	return mm;
 }
 
@@ -145,7 +96,7 @@ static Esd_MpMemory *find_memory_list(Esd_MemoryPool *mp, void *p)
 	Esd_MpMemory *tmp = mp->mlist;
 	while (tmp)
 	{
-		if (tmp->start <= (char *)p && tmp->start + mp->mem_pool_size > (char *)p)
+		if (tmp->start <= (char *)p && tmp->start + tmp->mem_pool_size > (char *)p)
 			break;
 		tmp = tmp->next;
 	}
@@ -155,6 +106,7 @@ static Esd_MpMemory *find_memory_list(Esd_MemoryPool *mp, void *p)
 
 static int merge_free_chunk(Esd_MemoryPool *mp, Esd_MpMemory *mm, Esd_MpChunk *c)
 {
+	(void)mp;
 	Esd_MpChunk *p0 = c, *p1 = c;
 	while (p0->is_free)
 	{
@@ -165,7 +117,7 @@ static int merge_free_chunk(Esd_MemoryPool *mp, Esd_MpMemory *mm, Esd_MpChunk *c
 	}
 
 	p0 = (Esd_MpChunk *)((char *)p1 + p1->alloc_mem);
-	while ((char *)p0 < mm->start + mp->mem_pool_size && p0->is_free)
+	while ((char *)p0 < mm->start + mm->mem_pool_size && p0->is_free)
 	{
 		MP_DLINKLIST_DEL(mm->free_list, p0);
 		p1->alloc_mem += p0->alloc_mem;
@@ -180,23 +132,22 @@ Esd_MemoryPool *Esd_MemoryPool_Init(mem_size_t maxmempoolsize, mem_size_t mempoo
 {
 	if (mempoolsize > maxmempoolsize)
 	{
-		// eve_printf("[MemoryPool_Init] MemPool Init ERROR! Mempoolsize is too big!\n");
 		eve_printf("[Esd MemoryPool] MemPool Init ERROR! Mempoolsize is too big!\n");
 		return NULL;
 	}
 	Esd_MemoryPool *mp = (Esd_MemoryPool *)malloc(sizeof(Esd_MemoryPool));
-	eve_printf_debug("[Esd MemoryPool] assign size %d\n", sizeof(Esd_MemoryPool));
+	eve_printf_debug("[Esd MemoryPool] assign size %u\n", (unsigned int)sizeof(Esd_MemoryPool));
 	if (!mp)
 	{
 		eve_printf("[Esd MemoryPool] MemPool Init ERROR! Assign pointer fail\n");
 		return NULL;
 	}
-	eve_printf_debug("[Esd MemoryPool] address of mp is %p\n", mp);
+	eve_printf_debug("[Esd MemoryPool] address of mp is %p\n", (void *)mp);
 
 	mp->last_id = 0;
-	if (mempoolsize < maxmempoolsize)
+	mp->auto_extend = (mempoolsize < maxmempoolsize);
+	if (mp->auto_extend)
 	{
-		mp->auto_extend = 1;
 		eve_printf_debug("[Esd MemoryPool] auto extend enabled \n");
 	}
 	mp->max_mem_pool_size = maxmempoolsize;
@@ -206,6 +157,7 @@ Esd_MemoryPool *Esd_MemoryPool_Init(mem_size_t maxmempoolsize, mem_size_t mempoo
 	if (!s)
 	{
 		eve_printf("[Esd MemoryPool] MemPool Init ERROR! Assign s fail\n");
+		free(mp);
 		return NULL;
 	}
 
@@ -220,14 +172,13 @@ Esd_MemoryPool *Esd_MemoryPool_Init(mem_size_t maxmempoolsize, mem_size_t mempoo
 
 void *Esd_MemoryPool_Alloc(Esd_MemoryPool *mp, mem_size_t wantsize)
 {
-	if (wantsize <= 0)
+	if (wantsize == 0)
 		return NULL;
 	mem_size_t total_needed_size = MP_ALIGN_SIZE(wantsize + MP_CHUNKHEADER + MP_CHUNKEND);
-	eve_printf_debug("[Esd MemoryPool] total needed size %llu \n", total_needed_size);
+	eve_printf_debug("[Esd MemoryPool] total needed size %u \n", (unsigned int)total_needed_size);
 	if (total_needed_size > mp->max_mem_pool_size)
-	// if (total_needed_size > mp->mem_pool_size)
 	{
-		eve_printf("[Esd MemoryPool], total needed size %llu bigger than total size %llu\n", total_needed_size, mp->max_mem_pool_size);
+		eve_printf("[Esd MemoryPool], total needed size %u bigger than total size %u\n", (unsigned int)total_needed_size, (unsigned int)mp->max_mem_pool_size);
 		return NULL;
 	}
 
@@ -238,8 +189,8 @@ FIND_FREE_CHUNK:
 	mm = mp->mlist;
 	while (mm)
 	{
-		eve_printf_debug_once("[Esd MemoryPool] mem_pool_size %llu, alloc size %llu\n", mp->mem_pool_size, mm->alloc_mem);
-		if (mp->mem_pool_size - mm->alloc_mem < total_needed_size)
+		eve_printf_debug_once("[Esd MemoryPool] mem_pool_size %u, alloc size %u\n", (unsigned int)mm->mem_pool_size, (unsigned int)mm->alloc_mem);
+		if (mm->mem_pool_size - mm->alloc_mem < total_needed_size)
 		{
 			mm = mm->next;
 			continue;
@@ -250,7 +201,7 @@ FIND_FREE_CHUNK:
 
 		while (_free)
 		{
-			eve_printf_debug("[Esd MemoryPool] alloc mem is %llu\n", _free->alloc_mem);
+			eve_printf_debug("[Esd MemoryPool] alloc mem is %u\n", (unsigned int)_free->alloc_mem);
 			if (_free->alloc_mem >= total_needed_size)
 			{
 				// if left size is big enough, divide the left memory
@@ -306,16 +257,14 @@ FIND_FREE_CHUNK:
 	{
 		if (mp->total_mem_pool_size > mp->max_mem_pool_size)
 		{
-			eve_printf("[Esd MemoryPool] ideal size %llu bigger than max size %llu\n", mp->total_mem_pool_size, mp->max_mem_pool_size);
+			eve_printf("[Esd MemoryPool] ideal size %u bigger than max size %u\n", (unsigned int)mp->total_mem_pool_size, (unsigned int)mp->max_mem_pool_size);
 			goto err_out;
 		}
 		mem_size_t add_mem_sz = mp->max_mem_pool_size - mp->mem_pool_size;
-		// mem_size_t add_mem_sz = total_needed_size - mp->mem_pool_size;
-		eve_printf("[Esd MemoryPool], trigger auto extended, add mem %llu\n", add_mem_sz);
+		eve_printf("[Esd MemoryPool], trigger auto extended, add mem %u\n", (unsigned int)add_mem_sz);
 		add_mem_sz = add_mem_sz >= mp->mem_pool_size ? mp->mem_pool_size : add_mem_sz;
-		eve_printf("[Esd MemoryPool], add mem after recaulculation %llu\n", add_mem_sz);
+		eve_printf("[Esd MemoryPool], add mem after recaulculation %u\n", (unsigned int)add_mem_sz);
 		mm1 = extend_memory_list(mp, add_mem_sz);
-		// eve_printf_debug("[Esd MemoryPool],trigger extend memory\n");
 		if (!mm1)
 		{
 			eve_printf("[Esd MemoryPool], extend memory failed, mm1 null\n");
@@ -323,8 +272,8 @@ FIND_FREE_CHUNK:
 		}
 		mp->total_mem_pool_size += add_mem_sz;
 		mp->mem_pool_size += add_mem_sz;
-		eve_printf_debug("[Esd MemoryPool] total mem size after extend %llu\n", mp->total_mem_pool_size);
-		eve_printf_debug("[Esd MemoryPool] mem_pool_size after extend %llu\n", mp->mem_pool_size);
+		eve_printf_debug("[Esd MemoryPool] total mem size after extend %u\n", (unsigned int)mp->total_mem_pool_size);
+		eve_printf_debug("[Esd MemoryPool] mem_pool_size after extend %u\n", (unsigned int)mp->mem_pool_size);
 		goto FIND_FREE_CHUNK;
 	}
 
@@ -340,6 +289,11 @@ int Esd_MemoryPool_Free(Esd_MemoryPool *mp, void *p)
 	Esd_MpMemory *mm = mp->mlist;
 	if (mp->auto_extend)
 		mm = find_memory_list(mp, p);
+	if (mm == NULL)
+	{
+		eve_printf("[Esd MemoryPool] Free ERROR! Pointer is not from this pool\n");
+		return 1;
+	}
 
 	Esd_MpChunk *ck = (Esd_MpChunk *)((char *)p - MP_CHUNKHEADER);
 
@@ -348,7 +302,7 @@ int Esd_MemoryPool_Free(Esd_MemoryPool *mp, void *p)
 	ck->is_free = 1;
 
 	mm->alloc_mem -= ck->alloc_mem;
-	eve_printf_debug("Free memory %d\n", (int)ck->alloc_mem);
+	eve_printf_debug("Free memory %u\n", (unsigned int)ck->alloc_mem);
 	mm->alloc_prog_mem -= (ck->alloc_mem - MP_CHUNKHEADER - MP_CHUNKEND);
 
 	return merge_free_chunk(mp, mm, ck);
@@ -390,7 +344,6 @@ mem_size_t Esd_MemoryPool_GetTotal(Esd_MemoryPool *mp)
 
 mem_size_t Esd_MemoryPool_GetTotalUsed(Esd_MemoryPool *mp)
 {
-
 	mem_size_t total_alloc = 0;
 	Esd_MpMemory *mm = mp->mlist;
 	while (mm)
@@ -413,18 +366,6 @@ mem_size_t Esd_MemoryPool_GetTotalProg(Esd_MemoryPool *mp)
 	return total_alloc_prog;
 }
 
-/*
-float Esd_MemoryPool_GetFactorUsed(Esd_MemoryPool *mp)
-{
-    return (float)Esd_MemoryPool_GetTotalUsed(mp) / Esd_MemoryPool_GetTotal(mp);
-}
-
-float Esd_MemoryPool_GetFactorProg(Esd_MemoryPool *mp)
-{
-    return (float)Esd_MemoryPool_GetTotalProg(mp) / Esd_MemoryPool_GetTotal(mp);
-}
-*/
-
 #undef MP_CHUNKHEADER
 #undef MP_CHUNKEND
 #undef MP_ALIGN_SIZE
@@ -432,6 +373,6 @@ float Esd_MemoryPool_GetFactorProg(Esd_MemoryPool *mp)
 #undef MP_DLINKLIST_INS_FRT
 #undef MP_DLINKLIST_DEL
 
-#endif /* #ifdef ESD_MEMORYPOOL_ALLOCATOR*/
+#endif /* #ifdef ESD_MEMORYPOOL_ALLOCATOR */
 
 /* end of file */

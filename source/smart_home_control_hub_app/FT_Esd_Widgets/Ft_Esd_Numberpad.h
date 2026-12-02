@@ -14,6 +14,7 @@ Header
 #include "Ft_Esd_Layout_Fixed.h"
 #include "Ft_Esd_Math.h"
 #include "Ft_Esd_RenderForwarder.h"
+#include "Ft_Esd_Theme.h"
 #include "Ft_Esd_TouchTag.h"
 #include "Ft_Esd_Widget.h"
 
@@ -43,6 +44,8 @@ typedef struct
 		void *Owner;
 		Ft_Esd_Widget Widget;
 	};
+	ESD_INPUT(OffsetY, DisplayName = "Offset Y", Type = int)
+	int(* OffsetY)(void *context);
 	ESD_SIGNAL(KeyReleased)
 	void(* KeyReleased)(void *context);
 	ESD_VARIABLE(isDown, DisplayName = "isDown", Type = bool, Default = false, Private)
@@ -73,16 +76,20 @@ typedef struct
 	bool TouchPattern;
 	ESD_VARIABLE(baseLine, Type = uint16_t, Private)
 	uint16_t baseLine;
+	ESD_INPUT(FontResourceType, DisplayName = "Font Resource", Type = Esd_FontResource, EditRole = Reload, Default = BUILT_IN_FONT)
+	bool(* FontResourceType)(void *context);
 	ESD_VARIABLE(capsHeight, Type = uint16_t, Private)
 	uint16_t capsHeight;
-	ESD_INPUT(Font, Type = uint8_t, Min = 16, Max = 34, Default = 27)
-	uint8_t(* Font)(void *context);
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = Esd_FontHandle, Min = 16, Max = 34, Default = 27)
+	Esd_FontHandle(* Font)(void *context);
+	ESD_INPUT(FontResource, DisplayName = "Custom Font", Type = Esd_FontInfo *)
+	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_VARIABLE(xOffset, Type = uint16_t, Private)
 	uint16_t xOffset;
-	ESD_INPUT(FontResource, DisplayName = "Font Resource", Type = Esd_FontInfo *)
-	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_VARIABLE(myFont, Type = uint16_t, Private)
 	uint16_t myFont;
+	ESD_INPUT(Theme, Type = Ft_Esd_Theme *, EditRole = Library, Default = Ft_Esd_Theme_GetCurrent)
+	Ft_Esd_Theme *(* Theme)(void *context);
 	Ft_Esd_TouchTag TouchTag;
 	Ft_Esd_RenderForwarder Render_Forwarder;
 	Ft_Esd_Layout_Fixed Fixed_Positioning;

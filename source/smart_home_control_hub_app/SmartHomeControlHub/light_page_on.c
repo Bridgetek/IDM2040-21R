@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo light_page_on__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 45, /* Padded to 46, REPEAT will not work as expected */
+	.Width = 46,
 	.Height = 35,
 	.Format = L4,
 	.Stride = 23,
 	.Size = 805,
 	.ProgMem = light_page_on_bin,
-	.StorageSize = ((308 + 3) >> 2),
+	.StorageSize = ((309 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,

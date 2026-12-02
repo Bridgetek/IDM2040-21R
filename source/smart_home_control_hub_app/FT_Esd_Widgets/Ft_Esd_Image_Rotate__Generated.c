@@ -44,6 +44,7 @@ void Ft_Esd_Image_Rotate__Initializer(Ft_Esd_Image_Rotate *context)
 	context->Widget.LocalHeight = 300;
 	context->Color = 0xffffffffUL;
 	context->BitmapCell = Ft_Esd_Image_Rotate_BitmapCell__Default;
+	context->Degree = 0;
 	context->RotateAngle = 0L;
 	context->ScaleX = (1L * (1L << 16) + 0x0L);
 	context->ScaleY = (1L * (1L << 16) + 0x0L);

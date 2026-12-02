@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo LampTop__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 15, /* Padded to 16, REPEAT will not work as expected */
+	.Width = 16,
 	.Height = 14,
 	.Format = L4,
 	.Stride = 8,
 	.Size = 112,
 	.ProgMem = LampTop_bin,
-	.StorageSize = ((78 + 3) >> 2),
+	.StorageSize = ((77 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,

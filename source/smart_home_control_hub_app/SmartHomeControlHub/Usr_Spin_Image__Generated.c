@@ -8,6 +8,7 @@ C Source
 #include "Usr_Spin_Image.h"
 
 #include "Esd_Context.h"
+#include "Esd_Core.h"
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
@@ -56,7 +57,7 @@ void Usr_Spin_Image__Initializer(Usr_Spin_Image *context)
 
 void Usr_Spin_Image_Render_Signal(Usr_Spin_Image *context);
 
-void Usr_Spin_Image_Update(Usr_Spin_Image *context)
+void Usr_Spin_Image_Update__Builtin(Usr_Spin_Image *context)
 {
 	void *owner = context->Owner;
 	ft_int16_t update_variable = context->Widget.GlobalX;
@@ -77,6 +78,13 @@ void Usr_Spin_Image_End(Usr_Spin_Image *context)
 	void *owner = context->Owner;
 	Ft_Esd_Widget_End((Ft_Esd_Widget *)context);
 	Ft_Esd_Widget_Detach((Ft_Esd_Widget *)&context->ESD_Image_Rotate); 
+}
+
+void Usr_Spin_Image_Update(Usr_Spin_Image *context)
+{
+	void *owner = context->Owner;
+	Esd_RequestRender();
+	Usr_Spin_Image_Update__Builtin(context);
 }
 
 void Usr_Spin_Image_Render(Usr_Spin_Image *context)

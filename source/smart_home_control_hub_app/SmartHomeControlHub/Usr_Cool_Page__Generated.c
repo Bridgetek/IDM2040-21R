@@ -18,12 +18,12 @@ static ft_bool_t Usr_Cool_Page_ESD_Touch_Panel_1_ShowBorder__Property(void *cont
 static ft_argb32_t Usr_Cool_Page_ESD_Touch_Panel_Color__Property(void *context) { return 0x181818UL; }
 static int Usr_Cool_Page_ESD_Touch_Panel_Radius__Property(void *context) { return 30L; }
 static ft_bool_t Usr_Cool_Page_ESD_Touch_Panel_ShowBorder__Property(void *context) { return 0; }
-static int Usr_Cool_Page_ESD_Line_Widget_2_linewidth__Property(void *context) { return 7L; }
 static ft_argb32_t Usr_Cool_Page_ESD_Line_Widget_2_color__Property(void *context) { return 0xffffffffUL; }
-static int Usr_Cool_Page_ESD_Line_Widget_1_linewidth__Property(void *context) { return 7L; }
+static int Usr_Cool_Page_ESD_Line_Widget_2_linewidth__Property(void *context) { return 7L; }
 static ft_argb32_t Usr_Cool_Page_ESD_Line_Widget_1_color__Property(void *context) { return 0xffffffffUL; }
-static int Usr_Cool_Page_ESD_Line_Widget_linewidth__Property(void *context) { return 7L; }
+static int Usr_Cool_Page_ESD_Line_Widget_1_linewidth__Property(void *context) { return 7L; }
 static ft_argb32_t Usr_Cool_Page_ESD_Line_Widget_color__Property(void *context) { return 0xffffffffUL; }
+static int Usr_Cool_Page_ESD_Line_Widget_linewidth__Property(void *context) { return 7L; }
 static ft_uint8_t Usr_Cool_Page_ESD_Image_Button_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_Cool_Page_ESD_Image_Button_BitmapNormal__Property(void *context) { return return_circle_64_0(); }
 static Ft_Esd_BitmapCell Usr_Cool_Page_ESD_Image_2_BitmapCell__Property(void *context) { return snow_icon_0(); }
@@ -119,8 +119,8 @@ void Usr_Cool_Page__ESD_Line_Widget_2__Initializer(Usr_Cool_Page *context)
 	object->Widget.LocalY = 323;
 	object->Widget.LocalWidth = 0;
 	object->Widget.LocalHeight = 28;
-	object->linewidth = Usr_Cool_Page_ESD_Line_Widget_2_linewidth__Property;
 	object->color = Usr_Cool_Page_ESD_Line_Widget_2_color__Property;
+	object->linewidth = Usr_Cool_Page_ESD_Line_Widget_2_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -134,8 +134,8 @@ void Usr_Cool_Page__ESD_Line_Widget_1__Initializer(Usr_Cool_Page *context)
 	object->Widget.LocalY = 337;
 	object->Widget.LocalWidth = 28;
 	object->Widget.LocalHeight = 0;
-	object->linewidth = Usr_Cool_Page_ESD_Line_Widget_1_linewidth__Property;
 	object->color = Usr_Cool_Page_ESD_Line_Widget_1_color__Property;
+	object->linewidth = Usr_Cool_Page_ESD_Line_Widget_1_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -149,8 +149,8 @@ void Usr_Cool_Page__ESD_Line_Widget__Initializer(Usr_Cool_Page *context)
 	object->Widget.LocalY = 338;
 	object->Widget.LocalWidth = 28;
 	object->Widget.LocalHeight = 0;
-	object->linewidth = Usr_Cool_Page_ESD_Line_Widget_linewidth__Property;
 	object->color = Usr_Cool_Page_ESD_Line_Widget_color__Property;
+	object->linewidth = Usr_Cool_Page_ESD_Line_Widget_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -321,7 +321,7 @@ void Usr_Cool_Page__Initializer(Usr_Cool_Page *context)
 	context->Widget.LocalY = 0;
 	context->Widget.LocalWidth = 400;
 	context->Widget.LocalHeight = 300;
-	context->Local_Method__Value = 0;
+	context->Local_Method__Value = 0L;
 	context->NewValue = 0L;
 	context->BackPushed = Esd_Noop;
 	context->PlusAlpha = 255L;

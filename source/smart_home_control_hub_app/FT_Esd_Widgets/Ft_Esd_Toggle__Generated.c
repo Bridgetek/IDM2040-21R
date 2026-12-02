@@ -25,8 +25,9 @@ Touch input is supported.
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 Ft_Esd_Theme * Ft_Esd_Toggle_Theme__Default(void *context) { return Ft_Esd_Theme_GetCurrent(); }
 const char * Ft_Esd_Toggle_Text__Default(void *context) { return "Toggle"; }
+bool Ft_Esd_Toggle_FontResourceType__Default(void *context) { return BUILT_IN_FONT; }
 void Ft_Esd_Toggle_Changed__Noop(void *context, ft_bool_t value) { }
-uint8_t Ft_Esd_Toggle_Font__Default(void *context) { return 27; }
+Esd_FontHandle Ft_Esd_Toggle_Font__Default(void *context) { return 27L; }
 Esd_FontInfo * Ft_Esd_Toggle_FontResource__Default(void *context) { return 0; }
 
 
@@ -64,6 +65,7 @@ void Ft_Esd_Toggle__Initializer(Ft_Esd_Toggle *context)
 	context->Text = Ft_Esd_Toggle_Text__Default;
 	context->Toggled = Esd_Noop;
 	context->State = 0;
+	context->FontResourceType = Ft_Esd_Toggle_FontResourceType__Default;
 	context->Changed = Ft_Esd_Toggle_Changed__Noop;
 	context->Font = Ft_Esd_Toggle_Font__Default;
 	context->FontResource = Ft_Esd_Toggle_FontResource__Default;
@@ -136,7 +138,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	Ft_Esd_Dl_COLOR_RGB(c_3);
 	ft_uint8_t tag = Ft_Esd_TouchTag_Tag(&context->Touch_Tag);
 	ft_int16_t left = context->Widget.GlobalX;
-	Esd_FontInfo * if_3 = context->FontResource(owner);
+	bool if_3 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo;
 	if (if_3)
 	{
@@ -144,7 +146,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	}
 	else
 	{
-		uint8_t i = context->Font(owner);
+		Esd_FontHandle i = context->Font(owner);
 		fontInfo = Esd_GetRomFont(i);
 	}
 	uint16_t left_3 = Esd_GetFontHeight(fontInfo);
@@ -156,7 +158,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	ft_int16_t right = left_1 / right_3;
 	ft_int16_t x = left + right;
 	ft_int16_t left_5 = context->Widget.GlobalY;
-	Esd_FontInfo * if_4 = context->FontResource(owner);
+	bool if_4 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo_1;
 	if (if_4)
 	{
@@ -164,7 +166,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	}
 	else
 	{
-		uint8_t i_1 = context->Font(owner);
+		Esd_FontHandle i_1 = context->Font(owner);
 		fontInfo_1 = Esd_GetRomFont(i_1);
 	}
 	uint16_t left_8 = Esd_GetFontHeight(fontInfo_1);
@@ -176,7 +178,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	ft_int16_t right_4 = left_6 / right_7;
 	ft_int16_t left_4 = left_5 + right_4;
 	ft_int16_t left_10 = context->Widget.GlobalHeight;
-	Esd_FontInfo * if_5 = context->FontResource(owner);
+	bool if_5 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo_2;
 	if (if_5)
 	{
@@ -184,7 +186,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	}
 	else
 	{
-		uint8_t i_2 = context->Font(owner);
+		Esd_FontHandle i_2 = context->Font(owner);
 		fontInfo_2 = Esd_GetRomFont(i_2);
 	}
 	uint16_t left_12 = Esd_GetFontHeight(fontInfo_2);
@@ -197,7 +199,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	ft_int16_t right_8 = left_9 / right_12;
 	ft_int16_t y = left_4 + right_8;
 	ft_int16_t left_13 = context->Widget.GlobalWidth;
-	Esd_FontInfo * if_6 = context->FontResource(owner);
+	bool if_6 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo_3;
 	if (if_6)
 	{
@@ -205,7 +207,7 @@ void Ft_Esd_Toggle_Render(Ft_Esd_Toggle *context)
 	}
 	else
 	{
-		uint8_t i_3 = context->Font(owner);
+		Esd_FontHandle i_3 = context->Font(owner);
 		fontInfo_3 = Esd_GetRomFont(i_3);
 	}
 	uint16_t left_15 = Esd_GetFontHeight(fontInfo_3);
@@ -270,7 +272,7 @@ void Ft_Esd_Toggle_Toggle(Ft_Esd_Toggle *context)
 uint8_t Ft_Esd_Toggle_Setup_Font__return(Ft_Esd_Toggle *context)
 {
 	void *owner = context->Owner;
-	Esd_FontInfo * if_8 = context->FontResource(owner);
+	bool if_8 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo_4;
 	if (if_8)
 	{
@@ -278,7 +280,7 @@ uint8_t Ft_Esd_Toggle_Setup_Font__return(Ft_Esd_Toggle *context)
 	}
 	else
 	{
-		uint8_t i_4 = context->Font(owner);
+		Esd_FontHandle i_4 = context->Font(owner);
 		fontInfo_4 = Esd_GetRomFont(i_4);
 	}
 	return Ft_Esd_Dl_Font_Setup(fontInfo_4);
@@ -292,7 +294,7 @@ void Ft_Esd_Toggle_Update(Ft_Esd_Toggle *context)
 	ft_uint8_t if_9 = left_16 & right_16;
 	if (if_9)
 	{
-		Esd_FontInfo * if_10 = context->FontResource(owner);
+		bool if_10 = context->FontResourceType(owner);
 		Esd_FontInfo *fontInfo_5;
 		if (if_10)
 		{
@@ -300,7 +302,7 @@ void Ft_Esd_Toggle_Update(Ft_Esd_Toggle *context)
 		}
 		else
 		{
-			uint8_t i_5 = context->Font(owner);
+			Esd_FontHandle i_5 = context->Font(owner);
 			fontInfo_5 = Esd_GetRomFont(i_5);
 		}
 		uint16_t left_18 = Esd_GetFontHeight(fontInfo_5);

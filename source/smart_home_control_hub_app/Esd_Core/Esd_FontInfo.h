@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 /*
 ESD Framework
 Copyright (C) 2018  Bridgetek Pte Lte
@@ -25,6 +49,15 @@ ESD_ENUM(Esd_FontType, DisplayName = "Bitmap Format")
 #define ESD_FONT_EXTENDED 2
 ESD_END()
 
+// Whether a font property uses a built-in ROM font or a custom font resource (designer-facing)
+ESD_ENUM(Esd_FontResource, Type = bool, DisplayName = "Font Resource")
+#define BUILT_IN_FONT 0
+#define CUSTOM_FONT 1
+ESD_END()
+
+ESD_TYPE(Esd_FontHandle, Native = int, Edit = Integer)
+typedef int Esd_FontHandle;
+
 // Preset font formats
 ESD_ENUM(_FontResourceFormat, DisplayName = "Font Resource Format")
 ESD_IDENTIFIER(EXTENDED_ASTC)
@@ -50,6 +83,25 @@ ESD_IDENTIFIER(LEGACY_L1)
 ESD_IDENTIFIER(LEGACY_L2)
 ESD_IDENTIFIER(LEGACY_L4)
 ESD_IDENTIFIER(LEGACY_L8)
+ESD_IDENTIFIER(EXTENDED2_ASTC)
+ESD_IDENTIFIER(EXTENDED2_ASTC_4x4)
+ESD_IDENTIFIER(EXTENDED2_ASTC_5x5)
+ESD_IDENTIFIER(EXTENDED2_ASTC_5x4)
+ESD_IDENTIFIER(EXTENDED2_ASTC_6x5)
+ESD_IDENTIFIER(EXTENDED2_ASTC_6x6)
+ESD_IDENTIFIER(EXTENDED2_ASTC_8x5)
+ESD_IDENTIFIER(EXTENDED2_ASTC_8x6)
+ESD_IDENTIFIER(EXTENDED2_ASTC_8x8)
+ESD_IDENTIFIER(EXTENDED2_ASTC_10x5)
+ESD_IDENTIFIER(EXTENDED2_ASTC_10x6)
+ESD_IDENTIFIER(EXTENDED2_ASTC_10x8)
+ESD_IDENTIFIER(EXTENDED2_ASTC_10x10)
+ESD_IDENTIFIER(EXTENDED2_ASTC_12x10)
+ESD_IDENTIFIER(EXTENDED2_ASTC_12x12)
+ESD_IDENTIFIER(EXTENDED2_L1)
+ESD_IDENTIFIER(EXTENDED2_L2)
+ESD_IDENTIFIER(EXTENDED2_L4)
+ESD_IDENTIFIER(EXTENDED2_L8)
 ESD_END()
 
 // Structure providing information on how a font is loaded, as well as it's current loaded state

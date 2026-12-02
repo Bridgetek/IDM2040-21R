@@ -33,7 +33,7 @@ Header
 ESD_SYMBOL(Ft_Esd_LinearRoller_CLASSID, Type = esd_classid_t)
 
 /* ESD Linear Roller */
-ESD_WIDGET(Ft_Esd_LinearRoller, Include = "Ft_Esd_LinearRoller.h", Callback, DisplayName = "ESD Linear Roller", Category = EsdWidgets, X = 0, Y = 0, Width = 317, Height = 484)
+ESD_WIDGET(Ft_Esd_LinearRoller, Include = "Ft_Esd_LinearRoller.h", Callback, DisplayName = "ESD Linear Roller", Category = EsdWidgets, X = 324, Y = 252, Width = 981, Height = 484)
 typedef struct
 {
 	union
@@ -76,7 +76,7 @@ typedef struct
 	int MinVariable;
 	ESD_VARIABLE(MaxVariable, Type = int, Private)
 	int MaxVariable;
-	ESD_VARIABLE(Font, Type = uint8_t, Min = 16, Max = 34, Default = 26, Public)
+	ESD_VARIABLE(Font, DisplayName = "Font Handle", Type = uint8_t, Min = 16, Max = 34, Default = 26, Public)
 	uint8_t Font;
 	ESD_VARIABLE(valueVariable, Type = int, Private)
 	int valueVariable;
@@ -120,11 +120,11 @@ void Ft_Esd_LinearRoller__Initializer(Ft_Esd_LinearRoller *context);
 ESD_SLOT(Start)
 void Ft_Esd_LinearRoller_Start(Ft_Esd_LinearRoller *context);
 
-ESD_SLOT(Update)
-void Ft_Esd_LinearRoller_Update(Ft_Esd_LinearRoller *context);
-
 ESD_SLOT(Render)
 void Ft_Esd_LinearRoller_Render(Ft_Esd_LinearRoller *context);
+
+ESD_SLOT(Update)
+void Ft_Esd_LinearRoller_Update(Ft_Esd_LinearRoller *context);
 
 ESD_OUTPUT(CenterValue, Type = int)
 int Ft_Esd_LinearRoller_CenterValue(Ft_Esd_LinearRoller *context);

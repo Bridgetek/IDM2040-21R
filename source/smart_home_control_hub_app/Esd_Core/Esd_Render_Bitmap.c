@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 
 #include "Esd_Render.h"
 
@@ -8,7 +32,7 @@
 void Esd_CoDl_Bitmap_Vertex(int16_t x, int16_t y, uint8_t handle, uint16_t cell)
 {
 	EVE_HalContext *phost = Esd_GetHost();
-	if ((EVE_CHIPID >= EVE_FT810) && (x < 0 || y < 0 || x >= 512 || y >= 512))
+	if ((EVE_CHIPID >= EVE_FT810) && (x < 0 || y < 0 || x >= 512 || y >= 512 || handle >= 32))
 	{
 		EVE_CoDl_vertexFormat(phost, 0);
 		EVE_CoDl_bitmapHandle(phost, handle);
@@ -60,7 +84,7 @@ void Esd_CoDl_Bitmap_Vertex_DXT1(int16_t x, int16_t y, uint8_t handle, uint8_t a
 	EVE_HalContext *phost = Esd_GetHost();
 	EVE_CoCmd_dl(phost, ALPHA_FUNC(ALWAYS, 0));
 	EVE_CoCmd_dl(phost, BLEND_FUNC(ONE, ZERO));
-	if (format == DXT1L2)
+	if (format == DXT1_L2_RGB565 || format == DXT1_L2_PALETTED565)
 	{
 		EVE_CoCmd_dl(phost, COLOR_A(0xFF));
 		Esd_CoDl_Bitmap_Vertex(x, y, handle, cell);
@@ -109,7 +133,9 @@ ESD_CORE_EXPORT void Esd_Render_Bitmap(int16_t x, int16_t y, Esd_BitmapCell bitm
 		Esd_CoDl_BitmapSizeReset(handle);
 		EVE_CoDl_colorArgb_ex(phost, c);
 		EVE_CoDl_begin(phost, BITMAPS);
-		    if ((bitmapInfo->Format == DXT1 || bitmapInfo->Format == DXT1L2) && ESD_BITMAPHANDLE_VALID(additional))
+		    if ((bitmapInfo->Format == DXT1_L1_RGB565 || bitmapInfo->Format == DXT1_L2_RGB565
+		            || bitmapInfo->Format == DXT1_L1_PALETTED565 || bitmapInfo->Format == DXT1_L2_PALETTED565)
+		        && ESD_BITMAPHANDLE_VALID(additional))
 		{
 			Esd_CoDl_BitmapWidthHeight(additional, bitmapInfo->Width, bitmapInfo->Height);
 			EVE_CoDl_saveContext(phost);
@@ -148,7 +174,8 @@ ESD_CORE_EXPORT void Esd_Render_Bitmap_Scaled(int16_t x, int16_t y, Esd_BitmapCe
 		    ? Esd_CoDl_SetupBitmap(bitmapInfo->AdditionalInfo)
 		    : ESD_BITMAPHANDLE_INVALID;
 
-		if (bitmapInfo->Format == DXT1 || bitmapInfo->Format == DXT1L2)
+		if (bitmapInfo->Format == DXT1_L1_RGB565 || bitmapInfo->Format == DXT1_L2_RGB565
+		    || bitmapInfo->Format == DXT1_L1_PALETTED565 || bitmapInfo->Format == DXT1_L2_PALETTED565)
 			Esd_CoDl_BitmapWidthHeight(handle, width, height);
 		else
 			Esd_CoDl_BitmapSize(handle, BILINEAR, BORDER, BORDER, width, height);
@@ -158,7 +185,9 @@ ESD_CORE_EXPORT void Esd_Render_Bitmap_Scaled(int16_t x, int16_t y, Esd_BitmapCe
 		EVE_CoCmd_scale(Esd_Host, xscale, yscale);
 		EVE_CoCmd_setMatrix(Esd_Host);
 		EVE_CoDl_begin(phost, BITMAPS);
-		    if ((bitmapInfo->Format == DXT1 || bitmapInfo->Format == DXT1L2) && ESD_BITMAPHANDLE_VALID(additional))
+		    if ((bitmapInfo->Format == DXT1_L1_RGB565 || bitmapInfo->Format == DXT1_L2_RGB565
+		            || bitmapInfo->Format == DXT1_L1_PALETTED565 || bitmapInfo->Format == DXT1_L2_PALETTED565)
+		        && ESD_BITMAPHANDLE_VALID(additional))
 		{
 			Esd_CoDl_BitmapWidthHeight(additional, width, height);
 			Esd_CoDl_Bitmap_Vertex_DXT1(x, y, handle, additional, bitmapInfo->Format, cell, bitmapInfo->Cells);

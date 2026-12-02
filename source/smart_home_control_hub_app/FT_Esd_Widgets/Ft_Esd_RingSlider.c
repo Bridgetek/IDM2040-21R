@@ -5,6 +5,7 @@
 #include "Ft_Esd_TouchTag.h"
 
 extern ESD_CORE_EXPORT EVE_HalContext *Esd_Host;
+extern void Ft_Esd_CircleLine_Draw_Point(int x, int y, int radius);
 
 ESD_METHOD(Ft_Esd_Circle_Render_Func, Context = Ft_Esd_RingSlider)
 ESD_PARAMETER(x, Type = int)

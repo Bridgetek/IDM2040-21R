@@ -14,23 +14,23 @@ ESD_CORE_EXPORT void Esd_Noop(void *context);
 
 static int Usr_CurtainAdjustPage_Touch_Area_Width__Property(void *context) { return 320L; }
 static int Usr_CurtainAdjustPage_Touch_Area_Height__Property(void *context) { return 480L; }
-static uint8_t Usr_CurtainAdjustPage_ESD_Label_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_CurtainAdjustPage_ESD_Label_Font__Property(void *context) { return 29L; }
 static const char * Usr_CurtainAdjustPage_ESD_Label_Text__Property(void *context) { return "Curtain Adjustment"; }
 static ft_uint16_t Usr_CurtainAdjustPage_ESD_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_CurtainAdjustPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_uint8_t Usr_CurtainAdjustPage_ESD_Image_Button_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_CurtainAdjustPage_ESD_Image_Button_BitmapNormal__Property(void *context) { return return_circle_64_0(); }
-static int Usr_CurtainAdjustPage_Line_Widget_linewidth__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_CurtainAdjustPage_Line_Widget_color__Property(void *context) { return 0xff004666UL; }
+static int Usr_CurtainAdjustPage_Line_Widget_linewidth__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_CurtainAdjustPage_ESD_Gradient_Widget_2_color1__Property(void *context) { return 0xff0f0f0fUL; }
 static ft_argb32_t Usr_CurtainAdjustPage_ESD_Gradient_Widget_2_color2__Property(void *context) { return 0xff010101UL; }
 static bool Usr_CurtainAdjustPage_ESD_Gradient_Widget_2_Manual__Property(void *context) { return 1; }
 static Ft_Esd_BitmapCell Usr_CurtainAdjustPage_RightCurtain_BitmapCell__Property(void *context) { return right_curtain_0(); }
 static int Usr_CurtainAdjustPage_Close_Button_PrimaryAlpha__Property(void *context) { return 0L; }
 static int Usr_CurtainAdjustPage_Close_Button_Alpha__Property(void *context) { return 0L; }
-static uint8_t Usr_CurtainAdjustPage_Percent_Label_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_CurtainAdjustPage_Percent_Label_Font__Property(void *context) { return 29L; }
 static const char * Usr_CurtainAdjustPage_Percent_Label_Text__Property(void *context);
 static ft_uint16_t Usr_CurtainAdjustPage_Percent_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static ft_uint16_t Usr_CurtainAdjustPage_Percent_Label_AlignY__Property(void *context) { return OPT_ALIGN_CENTER; }
 static int Usr_CurtainAdjustPage_Open_Button_PrimaryAlpha__Property(void *context) { return 0L; }
 static int Usr_CurtainAdjustPage_Open_Button_Alpha__Property(void *context) { return 0L; }
 static Ft_Esd_BitmapCell Usr_CurtainAdjustPage_Curtain_Close_BitmapCell__Property(void *context) { return close_curtain_0(); }
@@ -144,9 +144,11 @@ void Usr_CurtainAdjustPage__ESD_Label__Initializer(Usr_CurtainAdjustPage *contex
 	object->Widget.LocalY = 45;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainAdjustPage_ESD_Label_Font__Property;
 	object->Text = Usr_CurtainAdjustPage_ESD_Label_Text__Property;
 	object->AlignX = Usr_CurtainAdjustPage_ESD_Label_AlignX__Property;
+	object->AlignY = Usr_CurtainAdjustPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -176,8 +178,8 @@ void Usr_CurtainAdjustPage__Line_Widget__Initializer(Usr_CurtainAdjustPage *cont
 	object->Widget.LocalY = 152;
 	object->Widget.LocalWidth = 266;
 	object->Widget.LocalHeight = 1;
-	object->linewidth = Usr_CurtainAdjustPage_Line_Widget_linewidth__Property;
 	object->color = Usr_CurtainAdjustPage_Line_Widget_color__Property;
+	object->linewidth = Usr_CurtainAdjustPage_Line_Widget_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -245,10 +247,10 @@ void Usr_CurtainAdjustPage__Percent_Label__Initializer(Usr_CurtainAdjustPage *co
 	object->Widget.LocalY = 102;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainAdjustPage_Percent_Label_Font__Property;
 	object->Text = Usr_CurtainAdjustPage_Percent_Label_Text__Property;
 	object->AlignX = Usr_CurtainAdjustPage_Percent_Label_AlignX__Property;
-	object->AlignY = Usr_CurtainAdjustPage_Percent_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

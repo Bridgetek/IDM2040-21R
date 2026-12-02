@@ -54,11 +54,13 @@ typedef struct
 	void(* Toggled)(void *context);
 	ESD_VARIABLE(State, Type = ft_bool_t, Public)
 	ft_bool_t State;
+	ESD_INPUT(FontResourceType, DisplayName = "Font Resource", Type = Esd_FontResource, EditRole = Reload, Default = BUILT_IN_FONT)
+	bool(* FontResourceType)(void *context);
 	ESD_WRITER(Changed, Type = ft_bool_t)
 	void(* Changed)(void *context, ft_bool_t value);
-	ESD_INPUT(Font, Type = uint8_t, Min = 16, Max = 34, Default = 27)
-	uint8_t(* Font)(void *context);
-	ESD_INPUT(FontResource, DisplayName = "Font Resource", Type = Esd_FontInfo *)
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = Esd_FontHandle, Min = 16, Max = 34, Default = 27)
+	Esd_FontHandle(* Font)(void *context);
+	ESD_INPUT(FontResource, DisplayName = "Custom Font", Type = Esd_FontInfo *)
 	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_VARIABLE(Style, DisplayName = "Style", Type = Esd_DisplayStyle, Default = ESD_OPT_3D, Public)
 	ft_uint8_t Style;

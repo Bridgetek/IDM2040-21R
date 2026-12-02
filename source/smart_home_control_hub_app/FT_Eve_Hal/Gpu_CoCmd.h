@@ -1,3 +1,33 @@
+/**
+ * @file Gpu_CoCmd.h
+ * @brief Co-processor command definitions
+ *
+ * @author Bridgetek
+ *
+ * @date 2018
+ *
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 
 /*
 
@@ -81,7 +111,7 @@ GPU_DLSwap
 #define Ft_Gpu_CoCmd_ClearCache EVE_CoCmd_clearCache
 #define Ft_Gpu_CoCmd_Clock EVE_CoCmd_clock
 #define Ft_Gpu_CoCmd_ColdStart EVE_CoCmd_coldStart
-// #define Ft_Gpu_CoCmd_Crc EVE_CoCmd_crc
+/* #define Ft_Gpu_CoCmd_Crc EVE_CoCmd_crc */
 #define Ft_Gpu_CoCmd_CSketch EVE_CoCmd_cSketch
 #define Ft_Gpu_CoCmd_Dial EVE_CoCmd_dial
 #define Ft_Gpu_CoCmd_DlStart EVE_CoCmd_dlStart
@@ -92,7 +122,7 @@ GPU_DLSwap
 #define Ft_Gpu_CoCmd_FlashDetach EVE_CoCmd_flashDetach
 #define Ft_Gpu_CoCmd_FlashErase EVE_CoCmd_flashErase
 #define Ft_Gpu_CoCmd_FlashFast EVE_CoCmd_flashFast
-// #define Ft_Gpu_CoCmd_FlashRead EVE_CoCmd_flashRead
+/* #define Ft_Gpu_CoCmd_FlashRead EVE_CoCmd_flashRead */
 static inline bool Ft_Gpu_CoCmd_FlashRead(EVE_HalContext *phost, uint32_t dest, uint32_t src, uint32_t num)
 {
 	EVE_CoCmd_flashRead(phost, dest, src, num);
@@ -171,6 +201,14 @@ static inline bool Ft_Gpu_CoCmd_FlashRead(EVE_HalContext *phost, uint32_t dest, 
 #define Ft_Gpu_CoCmd_Text_Ex EVE_CoCmd_text_ex
 #define Ft_Gpu_CoCmd_LoadImage_Flash EVE_CoCmd_loadImage_flash
 #define Ft_Gpu_CoCmd_Inflate_Flash EVE_CoCmd_inflate_flash
+/* Legacy sdCard signatures preserved for older Screen Designer builds.
+ * The current EVE_CoCmd_loadImage_fs / EVE_CoCmd_inflate_fs functions take
+ * the full BT820+ signature with options and extended outputs; these
+ * wrappers expose the original simple form. New code should call the _fs
+ * functions directly. */
+#define EVE_CoCmd_loadImage_sdCard(phost, dst, filename, format) EVE_COCMD_UNSUPPORTED(CMD_FSSOURCE, false)
+#define EVE_CoCmd_inflate_sdCard(phost, dst, filename) EVE_COCMD_UNSUPPORTED(CMD_FSSOURCE, false)
+#define EVE_CoCmd_loadAsset_sdCard EVE_CoCmd_loadAsset_fs
 #define Ft_Gpu_CoCmd_LoadImage_ProgMem EVE_CoCmd_loadImage_progMem
 #define Ft_Gpu_CoCmd_Inflate_ProgMem EVE_CoCmd_inflate_progMem
 
@@ -249,7 +287,7 @@ static inline bool Ft_Gpu_CoCmd_FlashRead(EVE_HalContext *phost, uint32_t dest, 
 #define Gpu_CoCmd_FlashSpiDesel EVE_CoCmd_flashSpiDesel
 
 #define Gpu_CoCmd_AppendF EVE_CoCmd_appendF
-// #define Gpu_CoCmd_GetPoint EVE_CoCmd_getPoint
+/* #define Gpu_CoCmd_GetPoint EVE_CoCmd_getPoint */
 
 #endif /* EVE_COMPAT_COCMD__H */
 /* end of file */

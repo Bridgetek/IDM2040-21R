@@ -24,6 +24,14 @@ Either allocation option does not guarantee that memory will remain persistently
 
 #include "Esd_GpuAlloc.h"
 
+/* Legacy invalid handle Id marker, used in older converted resource
+ * initializers as `.GpuHandle = { .Id = MAX_NUM_ALLOCATIONS, .Seq = 0 }`.
+ * Maps onto the invalid Id of GA_HANDLE_INIT; it is no longer the
+ * allocation capacity of the allocator. */
+#ifndef MAX_NUM_ALLOCATIONS
+#define MAX_NUM_ALLOCATIONS 0xFFFF
+#endif
+
 #define Ft_Esd_GpuHandle Esd_GpuHandle
 #define Ft_Esd_GpuAllocEntry Esd_GpuAllocEntry
 #define Ft_Esd_GpuAllocRef Esd_GpuAllocRef

@@ -2,6 +2,7 @@
 #include "Ft_Esd_SlidingButton.h"
 
 extern ESD_CORE_EXPORT EVE_HalContext *Esd_Host;
+extern void Ft_Esd_CircleLine_Draw_Point(int x, int y, int radius);
 
 void TextFlashing(Ft_Esd_SlidingButton *context)
 {

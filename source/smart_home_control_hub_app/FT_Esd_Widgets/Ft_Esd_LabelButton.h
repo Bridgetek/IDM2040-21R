@@ -57,9 +57,11 @@ typedef struct
 	int X;
 	ESD_VARIABLE(Y, Type = int, Private)
 	int Y;
-	ESD_INPUT(Font, Type = uint8_t, Min = 16, Max = 34, Default = 27)
-	uint8_t(* Font)(void *context);
-	ESD_INPUT(FontResource, DisplayName = "Font Resource", Type = Esd_FontInfo *)
+	ESD_INPUT(FontResourceType, DisplayName = "Font Resource", Type = Esd_FontResource, EditRole = Reload, Default = BUILT_IN_FONT)
+	bool(* FontResourceType)(void *context);
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = Esd_FontHandle, Min = 16, Max = 34, Default = 27)
+	Esd_FontHandle(* Font)(void *context);
+	ESD_INPUT(FontResource, DisplayName = "Custom Font", Type = Esd_FontInfo *)
 	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_INPUT(Text, Type = const char *, Default = "Label Button")
 	const char *(* Text)(void *context);
@@ -71,7 +73,7 @@ typedef struct
 	ft_uint16_t(* AlignY)(void *context);
 	ESD_VARIABLE(FontHeight, Type = ft_int16_t, Private)
 	ft_int16_t FontHeight;
-	ESD_INPUT(AutoResize, Type = Esd_AutoResize, Default = ESD_AUTORESIZE_HEIGHT)
+	ESD_INPUT(AutoResize, Type = Esd_AutoResize, Default = ESD_AUTORESIZE_BOTH)
 	ft_uint8_t(* AutoResize)(void *context);
 	Ft_Esd_TouchTag Touch_Tag;
 } Ft_Esd_LabelButton;

@@ -12,28 +12,33 @@ C Source
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
-static uint8_t Usr_HeatSettingPage_ESD_Numeric_Label_Font__Property(void *context) { return 31; }
+static Esd_FontHandle Usr_HeatSettingPage_ESD_Numeric_Label_Font__Property(void *context) { return 31L; }
 static ft_uint16_t Usr_HeatSettingPage_ESD_Numeric_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint8_t Usr_HeatSettingPage_ESD_Numeric_Label_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 static ft_int32_t Usr_HeatSettingPage_ESD_Numeric_Label_Value__Property(void *context);
-static uint8_t Usr_HeatSettingPage_ESD_Push_Button_1_1_Font__Property(void *context) { return 31; }
+static Esd_FontHandle Usr_HeatSettingPage_ESD_Push_Button_1_1_Font__Property(void *context) { return 31L; }
 static const char * Usr_HeatSettingPage_ESD_Push_Button_1_1_Text__Property(void *context) { return "-"; }
-static uint8_t Usr_HeatSettingPage_ESD_Push_Button_1_Font__Property(void *context) { return 31; }
+static Esd_FontHandle Usr_HeatSettingPage_ESD_Push_Button_1_Font__Property(void *context) { return 31L; }
 static const char * Usr_HeatSettingPage_ESD_Push_Button_1_Text__Property(void *context) { return "+"; }
 static ft_uint8_t Usr_HeatSettingPage_ESD_Image_Button_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_HeatSettingPage_ESD_Image_Button_BitmapNormal__Property(void *context) { return return_circle_64_0(); }
-static uint8_t Usr_HeatSettingPage_ESD_Label_1_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_HeatSettingPage_ESD_Label_1_Font__Property(void *context) { return 29L; }
 static const char * Usr_HeatSettingPage_ESD_Label_1_Text__Property(void *context) { return "Set temprature:"; }
-static uint8_t Usr_HeatSettingPage_ESD_Label_Font__Property(void *context) { return 29; }
+static ft_uint16_t Usr_HeatSettingPage_ESD_Label_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HeatSettingPage_ESD_Label_Font__Property(void *context) { return 29L; }
 static const char * Usr_HeatSettingPage_ESD_Label_Text__Property(void *context) { return "Indoor temprature:"; }
-static uint8_t Usr_HeatSettingPage_ESD_Label_2_Font__Property(void *context) { return 31; }
+static ft_uint16_t Usr_HeatSettingPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HeatSettingPage_ESD_Label_2_Font__Property(void *context) { return 31L; }
 static const char * Usr_HeatSettingPage_ESD_Label_2_Text__Property(void *context) { return "23"; }
+static ft_uint16_t Usr_HeatSettingPage_ESD_Label_2_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_int32_t Usr_HeatSettingPage_Rectangle_Light_Radius__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_HeatSettingPage_Rectangle_Light_Color__Property(void *context) { return 0x3ae8f1f9UL; }
 static ft_int32_t Usr_HeatSettingPage_Rectangle_Light_1_Radius__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_HeatSettingPage_Rectangle_Light_1_Color__Property(void *context) { return 0x3ae8f1f9UL; }
-static uint8_t Usr_HeatSettingPage_ESD_Label_2_1_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_HeatSettingPage_ESD_Label_2_1_Font__Property(void *context) { return 29L; }
 static const char * Usr_HeatSettingPage_ESD_Label_2_1_Text__Property(void *context) { return "Setting"; }
 static ft_uint16_t Usr_HeatSettingPage_ESD_Label_2_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_HeatSettingPage_ESD_Label_2_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_int32_t Usr_HeatSettingPage_ESD_Rectangle_Widget_4_Radius__Property(void *context) { return 24L; }
 static ft_argb32_t Usr_HeatSettingPage_ESD_Rectangle_Widget_4_Color__Property(void *context) { return 0x59000000UL; }
 static ft_argb32_t Usr_HeatSettingPage_ESD_Rectangle_Widget_Color__Property(void *context) { return 0xff000000UL; }
@@ -78,6 +83,7 @@ void Usr_HeatSettingPage__ESD_Numeric_Label__Initializer(Usr_HeatSettingPage *co
 	object->Widget.LocalHeight = 36;
 	object->Font = Usr_HeatSettingPage_ESD_Numeric_Label_Font__Property;
 	object->AlignX = Usr_HeatSettingPage_ESD_Numeric_Label_AlignX__Property;
+	object->AutoResize = Usr_HeatSettingPage_ESD_Numeric_Label_AutoResize__Property;
 	object->Value = Usr_HeatSettingPage_ESD_Numeric_Label_Value__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
@@ -140,8 +146,10 @@ void Usr_HeatSettingPage__ESD_Label_1__Initializer(Usr_HeatSettingPage *context)
 	object->Widget.LocalY = 245;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HeatSettingPage_ESD_Label_1_Font__Property;
 	object->Text = Usr_HeatSettingPage_ESD_Label_1_Text__Property;
+	object->AlignY = Usr_HeatSettingPage_ESD_Label_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -155,8 +163,10 @@ void Usr_HeatSettingPage__ESD_Label__Initializer(Usr_HeatSettingPage *context)
 	object->Widget.LocalY = 125;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HeatSettingPage_ESD_Label_Font__Property;
 	object->Text = Usr_HeatSettingPage_ESD_Label_Text__Property;
+	object->AlignY = Usr_HeatSettingPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -170,8 +180,10 @@ void Usr_HeatSettingPage__ESD_Label_2__Initializer(Usr_HeatSettingPage *context)
 	object->Widget.LocalY = 162;
 	object->Widget.LocalWidth = 57;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HeatSettingPage_ESD_Label_2_Font__Property;
 	object->Text = Usr_HeatSettingPage_ESD_Label_2_Text__Property;
+	object->AlignY = Usr_HeatSettingPage_ESD_Label_2_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -215,9 +227,11 @@ void Usr_HeatSettingPage__ESD_Label_2_1__Initializer(Usr_HeatSettingPage *contex
 	object->Widget.LocalY = 53;
 	object->Widget.LocalWidth = 200;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HeatSettingPage_ESD_Label_2_1_Font__Property;
 	object->Text = Usr_HeatSettingPage_ESD_Label_2_1_Text__Property;
 	object->AlignX = Usr_HeatSettingPage_ESD_Label_2_1_AlignX__Property;
+	object->AlignY = Usr_HeatSettingPage_ESD_Label_2_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -272,7 +286,7 @@ void Usr_HeatSettingPage__Initializer(Usr_HeatSettingPage *context)
 	context->Widget.LocalY = 0;
 	context->Widget.LocalWidth = 400;
 	context->Widget.LocalHeight = 300;
-	context->Local_Method__Value = 0;
+	context->Local_Method__Value = 0L;
 	context->BackPushed = Esd_Noop;
 	context->NewValue = 0L;
 	Usr_HeatSettingPage__Fixed_Position__Initializer(context);

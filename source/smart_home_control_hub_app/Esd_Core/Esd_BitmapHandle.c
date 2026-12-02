@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 /*
 ESD Framework
 Copyright (C) 2018  Bridgetek Pte Lte
@@ -72,14 +96,20 @@ static void Esd_InitRomFontHeight()
 {
 	int i;
 	EVE_HalContext *phost = Esd_GetHost();
-	uint32_t ft = EVE_Hal_rd32(phost, ROMFONT_TABLEADDRESS);
 
 	for (i = 0; i < (int)ESD_ROMFONT_NB; ++i)
 	{
-		uint32_t addr = ft + (EVE_GPU_FONT_TABLE_SIZE * i) + (uint32_t)(uintptr_t)(&(((EVE_Gpu_Fonts *)(void *)0)->FontHeightInPixels));
-		s_RomFonts[i].FontHeight = EVE_Hal_rd16(Esd_Host, addr);
+		const uint32_t romFontAddr = EVE_Hal_romFontAddress(phost, i + 16);
+		const uint32_t signature = EVE_Hal_rd32(phost, romFontAddr); // 0x0100AAFF or 0x0200AAFF on BT820
+		const uint32_t heightOffset = signature == 0x0100AAFF ? 28 : (signature == 0x0200AAFF ? 28 : 140);
+		const uint32_t heightAddr = romFontAddr + heightOffset;
+		s_RomFonts[i].FontHeight = EVE_Hal_rd16(Esd_Host, heightAddr);
 		s_RomFonts[i].BaseLine = s_RomFonts[i].FontHeight;
 		s_RomFonts[i].CapsHeight = s_RomFonts[i].FontHeight;
+
+		// BT820
+		// NOTE: Extended Format 2 Font Metrics Block has midline and baseline, J1 firmware now handles centering of these fonts correctly
+		// TODO: Disable software handling of baseline and capsheight with Extended Format 2 fonts (or set baseline and capsheight to font height)
 	}
 }
 
@@ -139,9 +169,25 @@ ESD_CORE_EXPORT void Esd_BitmapHandle_FrameStart(Esd_HandleState *handleState)
 }
 
 /// Reset the bitmap handle state
-ESD_CORE_EXPORT void Esd_BitmapHandle_Reset(Esd_HandleState *state)
+ESD_CORE_EXPORT void Esd_BitmapHandle_Reset(Esd_HandleState *handleState)
 {
-	memset(state, 0, sizeof(Esd_HandleState));
+	EVE_HalContext *phost = Esd_GetHost();
+	uint32_t i;
+	(void)phost;
+
+	memset(handleState, 0, sizeof(Esd_HandleState));
+
+	for (i = 0; i < ESD_BITMAPHANDLE_NB; ++i)
+	{
+		handleState->Address[i] = GA_INVALID;
+		handleState->GpuHandle[i] = GA_HANDLE_INVALID;
+	}
+}
+
+/// Flag pending bitmap info writes for this display list as rendered
+/// Restore expected initial state before restoring a saved display list based on flags
+ESD_CORE_EXPORT void Esd_BitmapHandle_OnSwap(uint8_t *handleFlags, uint8_t *handleInitialPage)
+{
 }
 
 ESD_CORE_EXPORT uint32_t Esd_BitmapHandle_GetTotalUsed()
@@ -165,7 +211,7 @@ ESD_CORE_EXPORT uint32_t Esd_BitmapHandle_GetTotal()
 {
 	EVE_HalContext *phost = Esd_GetHost();
 	(void)phost;
-	return ESD_BITMAPHANDLE_NB - 1; // NB minus one used for scratch
+	return ESD_BITMAPHANDLE_NB - ESD_BITMAPHANDLE_RESERVED;
 }
 
 ESD_CORE_EXPORT Esd_FontInfo *Esd_GetRomFont(uint8_t font)
@@ -185,19 +231,23 @@ static eve_progmem_const uint8_t c_AstcBlockHeight[] = {
 ESD_CORE_EXPORT void Esd_CoDl_PagedBitmapSource(uint8_t handle, uint8_t page)
 {
 	EVE_HalContext *phost = Esd_GetHost();
-	if (ESD_BITMAPHANDLE_VALID(handle) && Esd_CurrentContext->HandleState.Page[handle] != page)
+	Esd_HandleState *handleState = &Esd_CurrentContext->HandleState;
+	if (ESD_BITMAPHANDLE_VALID(handle))
 	{
-		uint32_t pageAddr;
-		uint32_t pageOffset;
-		Esd_BitmapInfo *info = Esd_CurrentContext->HandleState.Info[handle];
-		uint32_t addr = Esd_GpuAlloc_Get(Esd_GAlloc, Esd_CurrentContext->HandleState.GpuHandle[handle]);
-		EVE_CoDl_bitmapHandle(phost, handle);
-		pageOffset = ((((uint32_t)page) << 7) * info->Stride * info->Height);
-		if (EVE_CHIPID >= EVE_BT815 && ESD_IS_FORMAT_ASTC(info->Format))
-			pageOffset /= c_AstcBlockHeight[info->Format & 0xF]; // Stride under ASTC is by block row
-		pageAddr = addr + pageOffset;
-		EVE_CoDl_bitmapSource(phost, pageAddr);
-		Esd_CurrentContext->HandleState.Page[handle] = page;
+		if (handleState->Page[handle] != page)
+		{
+			uint32_t pageAddr;
+			uint32_t pageOffset;
+			Esd_BitmapInfo *info = handleState->Info[handle];
+			uint32_t addr = Esd_GpuAlloc_Get(Esd_GAlloc, handleState->GpuHandle[handle]);
+			EVE_CoDl_bitmapHandle(phost, handle);
+			pageOffset = ((((uint32_t)page) << 7) * info->Stride * info->Height);
+			if (EVE_CHIPID >= EVE_BT815 && ESD_IS_FORMAT_ASTC(info->Format))
+				pageOffset /= c_AstcBlockHeight[info->Format & 0xF]; // Stride under ASTC is by block row
+			pageAddr = addr + pageOffset;
+			EVE_CoDl_bitmapSource(phost, pageAddr);
+			handleState->Page[handle] = page;
+		}
 	}
 }
 
@@ -213,19 +263,23 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupBitmap(Esd_BitmapInfo *bitmapInfo)
 {
 	// Get bitmap address
 	EVE_HalContext *phost = Esd_GetHost();
+	Esd_HandleState *handleState = &Esd_CurrentContext->HandleState;
 	uint32_t addr = Esd_LoadBitmap(bitmapInfo);
 	uint32_t handle;
+	bool handleValid;
 
 	if (addr == GA_INVALID)
 		return ESD_BITMAPHANDLE_INVALID; // Bitmap not loaded (out of memory or file not found)
 
 	handle = bitmapInfo->BitmapHandle;
-	if (!(ESD_BITMAPHANDLE_VALID(handle)
-	        && (handle != ESD_SCRATCHHANDLE)
-	        && (Esd_CurrentContext->HandleState.Info[handle] == bitmapInfo)
-	        && (Esd_CurrentContext->HandleState.Address[handle] == addr)
-	        && (Esd_CurrentContext->HandleState.GpuHandle[handle].Id == bitmapInfo->GpuHandle.Id)
-	        && (Esd_CurrentContext->HandleState.GpuHandle[handle].Seq == bitmapInfo->GpuHandle.Seq)))
+	handleValid = ESD_BITMAPHANDLE_VALID(handle)
+	    && (handle != ESD_SCRATCHHANDLE)
+	    && (handleState->Info[handle] == bitmapInfo)
+	    && (handleState->Address[handle] == addr)
+	    && (handleState->GpuHandle[handle].Id == bitmapInfo->GpuHandle.Id)
+	    && (handleState->GpuHandle[handle].Seq == bitmapInfo->GpuHandle.Seq);
+	if (!handleValid
+	)
 	{
 		uint32_t i;
 		uint32_t format;
@@ -239,18 +293,21 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupBitmap(Esd_BitmapInfo *bitmapInfo)
 			return ESD_BITMAPHANDLE_INVALID;
 		}
 
-		// Find a free handle
-		handle = ESD_SCRATCHHANDLE; // Fallback to scratch handle
-		for (i = 0; i < ESD_BITMAPHANDLE_NB; ++i)
+		esd_scope()
 		{
-			if ((i != ESD_SCRATCHHANDLE) && (!Esd_CurrentContext->HandleState.Use[i]))
+			// Find a free handle
+			handle = ESD_SCRATCHHANDLE; // Fallback to scratch handle
+			for (i = 0; i < ESD_BITMAPHANDLE_NB; ++i)
 			{
-				// Attach this handle to the bitmap info
-				handle = i;
-				Esd_CurrentContext->HandleState.Info[i] = bitmapInfo;
-				Esd_CurrentContext->HandleState.Address[i] = addr;
-				Esd_CurrentContext->HandleState.GpuHandle[i] = bitmapInfo->GpuHandle;
-				break;
+				if ((i != ESD_SCRATCHHANDLE) && (!Esd_CurrentContext->HandleState.Use[i]))
+				{
+					// Attach this handle to the bitmap info
+					handle = i;
+					Esd_CurrentContext->HandleState.Info[i] = bitmapInfo;
+					Esd_CurrentContext->HandleState.Address[i] = addr;
+					Esd_CurrentContext->HandleState.GpuHandle[i] = bitmapInfo->GpuHandle;
+					break;
+				}
 			}
 		}
 
@@ -272,15 +329,20 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupBitmap(Esd_BitmapInfo *bitmapInfo)
 		// Setup the handle
 		EVE_CoDl_bitmapHandle(phost, handle);
 		format = bitmapInfo->Format;
-		if (format == DXT1)
+		if (format == DXT1_L1_RGB565 || format == DXT1_L1_PALETTED565)
 			format = L1;
-		else if (format == DXT1L2)
+#if EVE_SUPPORT_CHIPID_FROM(EVE_FT810)
+		/* L2 (and with it the DXT1_L2 variants) arrived with FT810; the L2
+		macro is not declared on FT800-only builds. */
+		else if (format == DXT1_L2_RGB565 || format == DXT1_L2_PALETTED565)
 			format = L2;
+#endif
 		else if (format == JPEG) // This case only occurs if the format wasn't loaded by the coprocessor
 			format = RGB565; // TODO: Support for grayscale
 		else if (format == PNG) // This case only occurs if the format wasn't loaded by the coprocessor
 			format = RGB565; // TODO: Support for other PNG formats
 
+		uint32_t srcAddr = addr; // index/source data; offset past a front embedded palette below
 		if (ESD_IS_FORMAT_PALETTED(bitmapInfo->Format))
 		{
 			bool hasPalette = true;
@@ -298,16 +360,24 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupBitmap(Esd_BitmapInfo *bitmapInfo)
 			}
 
 			if (!hasPalette)
-				addr += 512;
+			{
+				// No separate palette resource: the palette is embedded in this
+				// allocation (e.g. coprocessor-decoded PNG). A front palette pushes
+				// the index data past it; a back palette leaves it at the base.
+				// PaletteSize == 0 keeps the legacy 512-byte front layout.
+				bool atBack;
+				uint32_t palBytes = Esd_BitmapInfo_EmbeddedPalette(bitmapInfo, &atBack);
+				if (palBytes && !atBack)
+					srcAddr += palBytes;
+			}
 		}
-		//Set bitmap for FT80X
-		if (EVE_CHIPID < EVE_FT810)
+
 		{
-			EVE_CoDl_bitmapSource(phost, addr);
+			// FT80X compatibility
+			EVE_CoDl_bitmapSource(phost, srcAddr);
 			EVE_CoDl_bitmapLayout(phost, format, bitmapInfo->Stride, bitmapInfo->Height);
 			EVE_CoDl_bitmapSize(phost, NEAREST, BORDER, BORDER, bitmapInfo->Width, bitmapInfo->Height);
 		}
-			
 
 
 		Esd_CurrentContext->HandleState.Resized[handle] = 0;
@@ -330,10 +400,12 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupBitmap(Esd_BitmapInfo *bitmapInfo)
 
 	{
 		// Load PALETTED for FT80X
+#if EVE_SUPPORT_CHIPID_TO(EVE_FT810)
 		if (bitmapInfo->Type == ESD_RESOURCE_PROGMEM && ESD_IS_FORMAT_PALETTED(bitmapInfo->Format))
 		{
 			EVE_Hal_wrProgMem(phost, RAM_PAL, bitmapInfo->PaletteProgMem, 1024);
 		}
+#endif
 	}
 
 	return handle;
@@ -347,12 +419,14 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupRomFont(uint8_t font)
 ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupFont(Esd_FontInfo *fontInfo)
 {
 	EVE_HalContext *phost = Esd_GetHost();
+	uint32_t handle;
+	bool handleValid;
 	eve_assert(phost);
 
 	if (!fontInfo)
 		return ESD_BITMAPHANDLE_INVALID;
 
-	uint32_t handle = fontInfo->BitmapHandle;
+	handle = fontInfo->BitmapHandle;
 	if (fontInfo->Type == ESD_FONT_ROM)
 	{
 		// Get rom font
@@ -370,12 +444,14 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupFont(Esd_FontInfo *fontInfo)
 		if (addr == GA_INVALID)
 			return ESD_BITMAPHANDLE_INVALID; // Font not loaded (out of memory or file not found)
 
-		if (!ESD_BITMAPHANDLE_VALID(handle)
-		    || (handle == ESD_SCRATCHHANDLE)
-		    || (Esd_CurrentContext->HandleState.Info[handle] != fontInfo)
-		    || (Esd_CurrentContext->HandleState.Address[handle] != addr)
-		    || (Esd_CurrentContext->HandleState.GpuHandle[handle].Id != fontInfo->FontResource.GpuHandle.Id)
-		    || (Esd_CurrentContext->HandleState.GpuHandle[handle].Seq != fontInfo->FontResource.GpuHandle.Seq))
+		handleValid = ESD_BITMAPHANDLE_VALID(handle)
+		    && (handle != ESD_SCRATCHHANDLE)
+		    && (Esd_CurrentContext->HandleState.Info[handle] == fontInfo)
+		    && (Esd_CurrentContext->HandleState.Address[handle] == addr)
+		    && (Esd_CurrentContext->HandleState.GpuHandle[handle].Id == fontInfo->FontResource.GpuHandle.Id)
+		    && (Esd_CurrentContext->HandleState.GpuHandle[handle].Seq == fontInfo->FontResource.GpuHandle.Seq);
+		if (!handleValid
+		)
 		{
 			uint32_t i;
 
@@ -388,17 +464,20 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupFont(Esd_FontInfo *fontInfo)
 			}
 
 			// Find a free handle
-			handle = ESD_SCRATCHHANDLE; // Fallback to scratch handle
-			for (i = 0; i < ESD_BITMAPHANDLE_NB; ++i)
+			esd_scope()
 			{
-				if ((i != ESD_SCRATCHHANDLE) && (!Esd_CurrentContext->HandleState.Use[i]))
+				handle = ESD_SCRATCHHANDLE; // Fallback to scratch handle
+				for (i = 0; i < ESD_BITMAPHANDLE_NB; ++i)
 				{
-					// Attach this handle to the font info
-					handle = i;
-					Esd_CurrentContext->HandleState.Info[i] = fontInfo;
-					Esd_CurrentContext->HandleState.Address[i] = addr;
-					Esd_CurrentContext->HandleState.GpuHandle[i] = fontInfo->FontResource.GpuHandle;
-					break;
+					if ((i != ESD_SCRATCHHANDLE) && (!Esd_CurrentContext->HandleState.Use[i]))
+					{
+						// Attach this handle to the font info
+						handle = i;
+						Esd_CurrentContext->HandleState.Info[i] = fontInfo;
+						Esd_CurrentContext->HandleState.Address[i] = addr;
+						Esd_CurrentContext->HandleState.GpuHandle[i] = fontInfo->FontResource.GpuHandle;
+						break;
+					}
 				}
 			}
 
@@ -407,17 +486,17 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupFont(Esd_FontInfo *fontInfo)
 			    (int)handle, (int)addr, (int)Esd_GpuAlloc_Get(Esd_GAlloc, fontInfo->GlyphResource.GpuHandle),
 			    (int)fontInfo->FontResource.GpuHandle.Id, (int)fontInfo->FontResource.GpuHandle.Seq,
 			    (int)fontInfo->GlyphResource.GpuHandle.Id, (int)fontInfo->GlyphResource.GpuHandle.Seq,
-			    (fontInfo->FontResource.Type == ESD_RESOURCE_FILE) ? fontInfo->FontResource.File : "<no file>",
+			    (fontInfo->FontResource.Type == ESD_RESOURCE_FILE && fontInfo->FontResource.File) ? fontInfo->FontResource.File : "<no file>",
 			    (ESD_RESOURCE_IS_FLASH(fontInfo->FontResource.Type) ? " (flash)" : ""),
-			    (fontInfo->GlyphResource.Type == ESD_RESOURCE_FILE) ? fontInfo->GlyphResource.File : "<no file>",
+			    (fontInfo->GlyphResource.Type == ESD_RESOURCE_FILE && fontInfo->GlyphResource.File) ? fontInfo->GlyphResource.File : "<no file>",
 			    (ESD_RESOURCE_IS_FLASH(fontInfo->GlyphResource.Type) ? " (flash)" : ""));
 #else
 			eve_printf_debug("Use handle %i, addr %i, %i, gpu alloc %i, %i, %i, %i, file %s, %s, flash %i, %i\n",
 			    (int)handle, (int)addr, (int)Esd_GpuAlloc_Get(Esd_GAlloc, fontInfo->GlyphResource.GpuHandle),
 			    (int)fontInfo->FontResource.GpuHandle.Id, (int)fontInfo->FontResource.GpuHandle.Seq,
 			    (int)fontInfo->GlyphResource.GpuHandle.Id, (int)fontInfo->GlyphResource.GpuHandle.Seq,
-			    (fontInfo->FontResource.Type == ESD_RESOURCE_FILE) ? fontInfo->FontResource.File : "<no file>",
-			    (fontInfo->GlyphResource.Type == ESD_RESOURCE_FILE) ? fontInfo->GlyphResource.File : "<no file>",
+			    (fontInfo->FontResource.Type == ESD_RESOURCE_FILE && fontInfo->FontResource.File) ? fontInfo->FontResource.File : "<no file>",
+			    (fontInfo->GlyphResource.Type == ESD_RESOURCE_FILE && fontInfo->GlyphResource.File) ? fontInfo->GlyphResource.File : "<no file>",
 			    (ESD_RESOURCE_IS_FLASH(fontInfo->FontResource.Type) ? (int)fontInfo->FontResource.FlashAddress : 0),
 			    (ESD_RESOURCE_IS_FLASH(fontInfo->GlyphResource.Type) ? (int)fontInfo->GlyphResource.FlashAddress : 0));
 #endif
@@ -443,26 +522,37 @@ ESD_CORE_EXPORT uint8_t Esd_CoDl_SetupFont(Esd_FontInfo *fontInfo)
 ESD_CORE_EXPORT void Esd_CoDl_BitmapWidthHeight(uint8_t handle, uint16_t width, uint16_t height)
 {
 	EVE_HalContext *phost = Esd_GetHost();
-	EVE_CoDl_bitmapHandle(phost, handle);
-	EVE_CoDl_bitmapSize(phost, NEAREST, BORDER, BORDER, width, height);
-	Esd_CurrentContext->HandleState.Resized[handle] = true;
+	if (ESD_BITMAPHANDLE_VALID(handle))
+	{
+		EVE_CoDl_bitmapHandle(phost, handle);
+		EVE_CoDl_bitmapSize(phost, NEAREST, BORDER, BORDER, width, height);
+		Esd_CurrentContext->HandleState.Resized[handle] = true;
+	}
 }
 
 ESD_CORE_EXPORT void Esd_CoDl_BitmapSize(uint8_t handle, uint8_t filter, uint8_t wrapx, uint8_t wrapy, uint16_t width, uint16_t height)
 {
 	EVE_HalContext *phost = Esd_GetHost();
-	EVE_CoDl_bitmapHandle(phost, handle);
-	EVE_CoDl_bitmapSize(phost, filter, wrapx, wrapy, width, height);
-	Esd_CurrentContext->HandleState.Resized[handle] = true;
+	Esd_HandleState *handleState = &Esd_CurrentContext->HandleState;
+	uint8_t flags;
+	if (ESD_BITMAPHANDLE_VALID(handle))
+	{
+		EVE_CoDl_bitmapHandle(phost, handle);
+		EVE_CoDl_bitmapSize(phost, filter, wrapx, wrapy, width, height);
+		handleState->Resized[handle] = true;
+
+	}
 }
 
 ESD_CORE_EXPORT void Esd_CoDl_BitmapSizeReset(uint8_t handle)
 {
-	if (Esd_CurrentContext->HandleState.Resized[handle])
+	uint8_t flags;
+	Esd_HandleState *handleState = &Esd_CurrentContext->HandleState;
+	if (handleState->Resized[handle])
 	{
-		Esd_BitmapInfo *bitmapInfo = (Esd_BitmapInfo *)Esd_CurrentContext->HandleState.Info[handle];
+		Esd_BitmapInfo *bitmapInfo = (Esd_BitmapInfo *)handleState->Info[handle];
 		Esd_CoDl_BitmapWidthHeight(handle, bitmapInfo->Width, bitmapInfo->Height);
-		Esd_CurrentContext->HandleState.Resized[handle] = false;
+		handleState->Resized[handle] = false;
 	}
 }
 

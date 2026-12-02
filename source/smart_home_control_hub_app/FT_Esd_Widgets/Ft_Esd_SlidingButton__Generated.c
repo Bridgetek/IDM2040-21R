@@ -210,7 +210,7 @@ void Ft_Esd_SlidingButton_Render_Forwarder_ForwardRender__Signal(void *c)
 	ft_argb32_t knobColor = context->KnobColor(owner);
 	Button_Periodic_Update(context, x_1, y_1, width_1, height_1, knobColor);
 	EVE_HalContext * phost = Esd_GetHost();
-	uint8_t s_2 = 255;
+	eve_tag_t s_2 = 255UL;
 	EVE_CoDl_tag(phost, s_2);
 	ft_bool_t if_3 = context->IsDown;
 	if (if_3)

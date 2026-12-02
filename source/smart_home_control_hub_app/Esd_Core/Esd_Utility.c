@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 
 #include "Esd_Utility.h"
 
@@ -20,7 +44,7 @@ ESD_CORE_EXPORT void Esd_BeginLogo()
 
 	EVE_HalContext *phost = Esd_GetHost();
 	Esd_GpuAlloc_Reset(Esd_GAlloc);
-	Esd_GpuAlloc_Alloc(Esd_GAlloc, RAM_G_SIZE, 0); // Block allocation
+	Esd_GpuAlloc_Alloc(Esd_GAlloc, Esd_GAlloc->TotalMemorySize - Esd_GAlloc->TotalReserved, 0); // Block allocation
 	EVE_CoCmd_dlStart(phost);
 	EVE_CoCmd_dl(phost, CLEAR_COLOR_RGB(255, 255, 255));
 	EVE_CoCmd_dl(phost, CLEAR(1, 0, 0));
@@ -35,7 +59,7 @@ ESD_CORE_EXPORT void Esd_BeginLogo()
 	EVE_CoCmd_dl(phost, CLEAR_COLOR_RGB(255, 255, 255));
 	EVE_CoCmd_dl(phost, CLEAR(1, 0, 0));
 	EVE_CoCmd_dl(phost, DISPLAY());
-	// EVE_CoCmd_memSet(Esd_Host, 0, 0xFF, RAM_G_SIZE);
+	// EVE_CoCmd_memSet(Esd_Host, 0, 0xFF, Esd_GAlloc->RamGSize);
 	EVE_Cmd_waitFlush(phost);
 	EVE_CoCmd_logo(phost);
 	EVE_Cmd_waitLogo(phost);
@@ -62,9 +86,10 @@ ESD_CORE_EXPORT void Esd_ShowLogo()
 /// Run calibrate procedure
 ESD_CORE_EXPORT bool Esd_Calibrate()
 {
+	Esd_Context *ec = Esd_CurrentContext;
 	EVE_HalContext *phost = Esd_GetHost();
 	uint32_t result;
-	uint32_t transMatrix[6];
+	int32_t transMatrix[6];
 
 #if defined(EVE_SCREEN_CAPACITIVE)
 	EVE_Hal_wr8(phost, REG_CTOUCH_EXTENDED, CTOUCH_MODE_COMPATIBILITY);
@@ -88,6 +113,7 @@ ESD_CORE_EXPORT bool Esd_Calibrate()
 	eve_printf_debug("Touch screen transform values are A 0x%lx,B 0x%lx,C 0x%lx,D 0x%lx,E 0x%lx, F 0x%lx\n",
 	    (unsigned long)transMatrix[0], (unsigned long)transMatrix[1], (unsigned long)transMatrix[2],
 	    (unsigned long)transMatrix[3], (unsigned long)transMatrix[4], (unsigned long)transMatrix[5]);
+
 
 	return result != 0;
 }

@@ -20,17 +20,18 @@ CMD_TEXT is used internally.
 #include "Esd_Context.h"
 #include "Esd_BitmapHandle.h"
 #include "Ft_Esd_BitmapHandle.h"
-#include "Ft_Esd_CoCmd.h"
 #include "Ft_Esd_Dl.h"
+#include "Ft_Esd_Text.h"
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 Ft_Esd_Theme * Ft_Esd_NumericLabel_Theme__Default(void *context) { return Ft_Esd_Theme_GetCurrent(); }
 uint8_t Ft_Esd_NumericLabel_Alpha__Default(void *context) { return 255; }
-uint8_t Ft_Esd_NumericLabel_Font__Default(void *context) { return 27; }
+bool Ft_Esd_NumericLabel_FontResourceType__Default(void *context) { return BUILT_IN_FONT; }
+Esd_FontHandle Ft_Esd_NumericLabel_Font__Default(void *context) { return 27L; }
 Esd_FontInfo * Ft_Esd_NumericLabel_FontResource__Default(void *context) { return 0; }
 ft_uint16_t Ft_Esd_NumericLabel_AlignX__Default(void *context) { return OPT_ALIGN_LEFT; }
 ft_uint16_t Ft_Esd_NumericLabel_AlignY__Default(void *context) { return OPT_ALIGN_CENTER; }
-ft_uint8_t Ft_Esd_NumericLabel_AutoResize__Default(void *context) { return ESD_AUTORESIZE_HEIGHT; }
+ft_uint8_t Ft_Esd_NumericLabel_AutoResize__Default(void *context) { return ESD_AUTORESIZE_BOTH; }
 ft_int32_t Ft_Esd_NumericLabel_Value__Default(void *context) { return 0L; }
 ft_bool_t Ft_Esd_NumericLabel_EnablePadding__Default(void *context) { return 0; }
 ft_int32_t Ft_Esd_NumericLabel_NoOfDigits__Default(void *context) { return 5L; }
@@ -63,6 +64,7 @@ void Ft_Esd_NumericLabel__Initializer(Ft_Esd_NumericLabel *context)
 	context->Alpha = Ft_Esd_NumericLabel_Alpha__Default;
 	context->X = 0;
 	context->Y = 0;
+	context->FontResourceType = Ft_Esd_NumericLabel_FontResourceType__Default;
 	context->Option = OPT_SIGNED;
 	context->Font = Ft_Esd_NumericLabel_Font__Default;
 	context->Number = "";
@@ -78,17 +80,16 @@ void Ft_Esd_NumericLabel__Initializer(Ft_Esd_NumericLabel *context)
 	context->IsHexDisplay = Ft_Esd_NumericLabel_IsHexDisplay__Default;
 }
 
-static uint16_t Ft_Esd_NumericLabel_Get_Font_Height_2__return(Ft_Esd_NumericLabel *context);
-
 void Ft_Esd_NumericLabel_Start_Signal(Ft_Esd_NumericLabel *context);
 void Ft_Esd_NumericLabel_End_Signal(Ft_Esd_NumericLabel *context);
-ESD_CORE_EXPORT uint16_t Esd_GetFontBaseLine(Esd_FontInfo *);
-ESD_CORE_EXPORT uint16_t Esd_GetFontCapsHeight(Esd_FontInfo *);
-ESD_CORE_EXPORT uint16_t Esd_GetFontXOffset(Esd_FontInfo *);
-ESD_CORE_EXPORT Esd_FontInfo *Esd_GetRomFont(uint8_t);
 ESD_CORE_EXPORT uint16_t Esd_GetFontHeight(Esd_FontInfo *);
+uint16_t Ft_Esd_GetFontCapsHeight(Esd_FontInfo *);
+ESD_CORE_EXPORT uint16_t Esd_GetFontXOffset(Esd_FontInfo *);
+void Ft_Esd_RenderTextCaps(int16_t, int16_t, Esd_FontInfo *, uint16_t, bool, const char *);
+ESD_CORE_EXPORT Esd_FontInfo *Esd_GetRomFont(uint8_t);
 void Ft_Esd_NumericLabel_UpdateNumberString(Ft_Esd_NumericLabel *context);
 void Ft_Esd_NumericLabel_ComputePosition(Ft_Esd_NumericLabel *context);
+void Ft_Esd_NumericLabel_UpdateWidth(Ft_Esd_NumericLabel *context, Esd_FontInfo *);
 
 void Ft_Esd_NumericLabel_Start(Ft_Esd_NumericLabel *context)
 {
@@ -112,10 +113,9 @@ void Ft_Esd_NumericLabel_Render(Ft_Esd_NumericLabel *context)
 	Ft_Esd_Theme * theme = context->Theme(owner);
 	ft_argb32_t c_1 = Ft_Esd_Theme_GetTextColor(theme);
 	Ft_Esd_Dl_COLOR_RGB(c_1);
-	EVE_HalContext * phost = Ft_Esd_GetHost();
 	ft_int16_t x = context->X;
 	ft_int16_t y = context->Y;
-	Esd_FontInfo * if_1 = context->FontResource(owner);
+	bool if_1 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo;
 	if (if_1)
 	{
@@ -123,15 +123,22 @@ void Ft_Esd_NumericLabel_Render(Ft_Esd_NumericLabel *context)
 	}
 	else
 	{
-		uint8_t i = context->Font(owner);
+		Esd_FontHandle i = context->Font(owner);
 		fontInfo = Esd_GetRomFont(i);
 	}
-	uint8_t font = Ft_Esd_Dl_Font_Setup(fontInfo);
 	uint16_t options = context->Option;
 	ft_uint16_t left = context->AlignY(owner);
 	ft_uint16_t right = OPT_ALIGN_BOTTOM;
 	int bottom = left == right;
-	Esd_FontInfo * if_2 = context->FontResource(owner);
+	char * s = context->Number;
+	Ft_Esd_RenderTextCaps(x, y, fontInfo, options, bottom, s);
+	Ft_Esd_Widget_Render((Ft_Esd_Widget *)context); 
+}
+
+ft_int16_t Ft_Esd_NumericLabel_FontHeight(Ft_Esd_NumericLabel *context)
+{
+	void *owner = context->Owner;
+	bool if_2 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo_1;
 	if (if_2)
 	{
@@ -139,60 +146,10 @@ void Ft_Esd_NumericLabel_Render(Ft_Esd_NumericLabel *context)
 	}
 	else
 	{
-		uint8_t i_1 = context->Font(owner);
+		Esd_FontHandle i_1 = context->Font(owner);
 		fontInfo_1 = Esd_GetRomFont(i_1);
 	}
-	uint16_t baseLine = Esd_GetFontBaseLine(fontInfo_1);
-	Esd_FontInfo * if_3 = context->FontResource(owner);
-	Esd_FontInfo *fontInfo_2;
-	if (if_3)
-	{
-		fontInfo_2 = context->FontResource(owner);
-	}
-	else
-	{
-		uint8_t i_2 = context->Font(owner);
-		fontInfo_2 = Esd_GetRomFont(i_2);
-	}
-	uint16_t capsHeight = Esd_GetFontCapsHeight(fontInfo_2);
-	Esd_FontInfo * if_4 = context->FontResource(owner);
-	Esd_FontInfo *fontInfo_3;
-	if (if_4)
-	{
-		fontInfo_3 = context->FontResource(owner);
-	}
-	else
-	{
-		uint8_t i_3 = context->Font(owner);
-		fontInfo_3 = Esd_GetRomFont(i_3);
-	}
-	uint16_t xOffset = Esd_GetFontXOffset(fontInfo_3);
-	char * s = context->Number;
-	Ft_Gpu_CoCmd_Text_Ex(phost, x, y, font, options, bottom, baseLine, capsHeight, xOffset, s);
-	Ft_Esd_Widget_Render((Ft_Esd_Widget *)context); 
-}
-
-ft_int16_t Ft_Esd_NumericLabel_FontHeight(Ft_Esd_NumericLabel *context)
-{
-	void *owner = context->Owner;
-	return Ft_Esd_NumericLabel_Get_Font_Height_2__return(context);
-}
-
-uint16_t Ft_Esd_NumericLabel_Get_Font_Height_2__return(Ft_Esd_NumericLabel *context)
-{
-	void *owner = context->Owner;
-	Esd_FontInfo * if_5 = context->FontResource(owner);
-	Esd_FontInfo *fontInfo_4;
-	if (if_5)
-	{
-		fontInfo_4 = context->FontResource(owner);
-	}
-	else
-	{
-		uint8_t i_4 = context->Font(owner);
-		fontInfo_4 = Esd_GetRomFont(i_4);
-	}
-	return Esd_GetFontHeight(fontInfo_4);
+	return Esd_GetFontHeight(fontInfo_1);
 }
 
 void Ft_Esd_NumericLabel_Update(Ft_Esd_NumericLabel *context)
@@ -200,10 +157,21 @@ void Ft_Esd_NumericLabel_Update(Ft_Esd_NumericLabel *context)
 	void *owner = context->Owner;
 	ft_uint8_t left_1 = context->AutoResize(owner);
 	ft_uint8_t right_1 = ESD_AUTORESIZE_HEIGHT;
-	int if_6 = left_1 == right_1;
-	if (if_6)
+	ft_uint8_t if_3 = left_1 & right_1;
+	if (if_3)
 	{
-		uint16_t set_local_height = Ft_Esd_NumericLabel_Get_Font_Height_2__return(context);
+		bool if_4 = context->FontResourceType(owner);
+		Esd_FontInfo *fontInfo_2;
+		if (if_4)
+		{
+			fontInfo_2 = context->FontResource(owner);
+		}
+		else
+		{
+			Esd_FontHandle i_2 = context->Font(owner);
+			fontInfo_2 = Esd_GetRomFont(i_2);
+		}
+		uint16_t set_local_height = Ft_Esd_GetFontCapsHeight(fontInfo_2);
 		Ft_Esd_Widget_SetHeight((Ft_Esd_Widget *)context, (int)set_local_height);
 	}
 	else
@@ -212,6 +180,18 @@ void Ft_Esd_NumericLabel_Update(Ft_Esd_NumericLabel *context)
 	ft_int32_t set_ndigit = context->NoOfDigits(owner);
 	context->NDigit = set_ndigit;
 	Ft_Esd_NumericLabel_UpdateNumberString(context);
+	bool if_5 = context->FontResourceType(owner);
+	Esd_FontInfo *fontInfo_3;
+	if (if_5)
+	{
+		fontInfo_3 = context->FontResource(owner);
+	}
+	else
+	{
+		Esd_FontHandle i_3 = context->Font(owner);
+		fontInfo_3 = Esd_GetRomFont(i_3);
+	}
+	Ft_Esd_NumericLabel_UpdateWidth(context, fontInfo_3);
 	Ft_Esd_NumericLabel_ComputePosition(context);
 	Ft_Esd_Widget_Update((Ft_Esd_Widget *)context); 
 }

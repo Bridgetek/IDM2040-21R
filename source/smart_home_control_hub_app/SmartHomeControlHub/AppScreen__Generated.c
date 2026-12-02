@@ -925,8 +925,8 @@ void AppScreen__Initializer(AppScreen *context)
 	context->Widget.LocalY = 0;
 	context->Widget.LocalWidth = 400;
 	context->Widget.LocalHeight = 300;
-	context->Increment__Value = 0;
-	context->Decrement__Value = 0;
+	context->Increment__Value = 0L;
+	context->Decrement__Value = 0L;
 	context->CurrentPageIndex = 0;
 	AppScreen__Usr_Time_Actor__Initializer(context);
 	AppScreen__Fixed_Positioning__Initializer(context);
@@ -966,9 +966,9 @@ void AppScreen_Start(AppScreen *context)
 	Ft_Esd_Widget_Start((Ft_Esd_Widget *)context);
 	Usr_Time_Actor_Start(&context->Usr_Time_Actor);
 	AppScreen__Usr_HomePage__Validate(context);
-	Ft_Esd_Widget_SetActive(context->Usr_HomePage, 1);
+	Ft_Esd_Widget_SetActive((Ft_Esd_Widget *)context->Usr_HomePage, 1);
 	AppScreen__Usr_FramePage__Validate(context);
-	Ft_Esd_Widget_SetActive(context->Usr_FramePage, 1);
+	Ft_Esd_Widget_SetActive((Ft_Esd_Widget *)context->Usr_FramePage, 1);
 }
 
 void AppScreen_Update__Builtin(AppScreen *context)

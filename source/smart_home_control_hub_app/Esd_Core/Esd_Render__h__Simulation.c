@@ -22,6 +22,15 @@ Simulation wrapper
 /* Simulation wrapper for 'Esd_Render_MultiGradient_Rounded' */
 
 
+/* Simulation wrapper for 'Esd_Render_MultiGradient_Rounded_ex' */
+
+
+/* Simulation wrapper for 'Esd_Render_MultiGradient_ex' */
+
+
+/* Simulation wrapper for 'Esd_Render_MultiRadiusRect' */
+
+
 /* Simulation wrapper for 'Esd_Render_Rect' */
 
 

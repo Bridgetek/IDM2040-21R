@@ -336,7 +336,7 @@ ft_argb32_t Ft_Esd_RingSlider_ESD_Partial_Ring_BorderColor__Property(void *c)
 				{
 					return context->BorderColor(owner);
 				}
-				case 1L:
+				default:
 				{
 					ft_argb32_t left_4 = context->ESD_Partial_Ring.SelectionColor(context->ESD_Partial_Ring.Owner);
 					ft_argb32_t right_4 = 0xff212121UL;
@@ -344,42 +344,15 @@ ft_argb32_t Ft_Esd_RingSlider_ESD_Partial_Ring_BorderColor__Property(void *c)
 					ft_argb32_t color_2 = (left_4 & 0x00ff00ff) + (right_4 & 0x00ff00ff);
 					return (((color_1 & 0x00ff00ff) << 8) | ((color_1 & 0x01000100) * 0xff)) | ((color_2 & 0x00ff00ff) | (((color_2 & 0x01000100) * 0xff) >> 8));
 				}
-				default:
-				{
-					return context->BorderColor(owner);
-				}
 			}
 		}
-		case 1L:
+		default:
 		{
 			ft_argb32_t left_5 = context->ESD_Partial_Ring.SelectionColor(context->ESD_Partial_Ring.Owner);
 			ft_argb32_t right_5 = 0xff141414UL;
 			ft_argb32_t color_3 = (((left_5 >> 8) & 0x00ff00ff) | 0x01000100) - ((right_5 >> 8) & 0x00ff00ff);
 			ft_argb32_t color_4 = ((left_5 & 0x00ff00ff) | 0x01000100) - (right_5 & 0x00ff00ff);
 			return (((color_3 & 0x00ff00ff) << 8) & ((color_3 & 0x01000100) * 0xff)) | ((color_4 & 0x00ff00ff) & (((color_4 & 0x01000100) * 0xff) >> 8));
-		}
-		default:
-		{
-			bool value_2 = Esd_TouchTag_Touching(&context->Touch_Tag_2);
-			switch (value_2)
-			{
-				case 0L:
-				{
-					return context->BorderColor(owner);
-				}
-				case 1L:
-				{
-					ft_argb32_t left_6 = context->ESD_Partial_Ring.SelectionColor(context->ESD_Partial_Ring.Owner);
-					ft_argb32_t right_6 = 0xff212121UL;
-					ft_argb32_t color_5 = ((left_6 >> 8) & 0x00ff00ff) + ((right_6 >> 8) & 0x00ff00ff);
-					ft_argb32_t color_6 = (left_6 & 0x00ff00ff) + (right_6 & 0x00ff00ff);
-					return (((color_5 & 0x00ff00ff) << 8) | ((color_5 & 0x01000100) * 0xff)) | ((color_6 & 0x00ff00ff) | (((color_6 & 0x01000100) * 0xff) >> 8));
-				}
-				default:
-				{
-					return context->BorderColor(owner);
-				}
-			}
 		}
 	}
 }

@@ -11,6 +11,15 @@ Bitmap info structure
 #include "Ft_Esd_GpuAlloc.h"
 #include "Ft_Esd_ResourceInfo.h"
 
+/* Legacy spellings of the specially loaded bitmap formats (Esd_BitmapInfo.h).
+ * The canonical values are unchanged; only the spellings were unified to the
+ * per-layer 565 names. */
+#define DXT1 DXT1_L1_RGB565
+#define DXT1L2 DXT1_L2_RGB565
+#define DXT1PALETTED DXT1_L2_PALETTED565
+#define DXT1_L1_PALETTED DXT1_L1_PALETTED565
+#define DXT1_L2_PALETTED DXT1_L2_PALETTED565
+
 ESD_TYPE(Ft_Esd_BitmapInfo, Native = Struct) // TODO: Struct support, expose values
 ESD_TYPE(Ft_Esd_BitmapInfo *, Native = Pointer, Edit = Library)
 #define Ft_Esd_BitmapInfo Esd_BitmapInfo

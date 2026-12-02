@@ -39,7 +39,7 @@ void Ft_Esd_Spinner__Initializer(Ft_Esd_Spinner *context)
 	context->Scale = ESD_SPINNER_SCALE_1X;
 }
 
-ESD_CORE_EXPORT void Esd_CoWidget_Spinner(void *, int16_t, int16_t, uint16_t, uint16_t);
+ESD_CORE_EXPORT void Esd_CoWidget_PopupSpinnerEx(int16_t, int16_t, uint16_t, uint16_t);
 
 void Ft_Esd_Spinner_Render(Ft_Esd_Spinner *context)
 {
@@ -47,7 +47,6 @@ void Ft_Esd_Spinner_Render(Ft_Esd_Spinner *context)
 	ft_bool_t if_1 = context->Started;
 	if (if_1)
 	{
-		void * owner_1 = 0x0;
 		ft_int16_t left = context->Widget.GlobalX;
 		ft_int16_t left_1 = context->Widget.GlobalWidth;
 		int right_1 = 2L;
@@ -60,7 +59,7 @@ void Ft_Esd_Spinner_Render(Ft_Esd_Spinner *context)
 		int y = left_2 + right_2;
 		ft_uint8_t style = context->Style;
 		ft_uint8_t scale = context->Scale;
-		Esd_CoWidget_Spinner(owner_1, x, y, style, scale);
+		Esd_CoWidget_PopupSpinnerEx(x, y, style, scale);
 	}
 	else
 	{

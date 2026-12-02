@@ -8,6 +8,8 @@ C Source
 
 extern ESD_CORE_EXPORT EVE_HalContext *Esd_Host;
 
+extern void Ft_Esd_CircleLine_Draw_Point(int x, int y, int radius);
+
 ESD_METHOD(Ft_Esd_Joypad_Render_Func, Context = Ft_Esd_Joypad)
 ESD_PARAMETER(x, Type = int)
 ESD_PARAMETER(y, Type = int)
@@ -82,13 +84,13 @@ void Ft_Esd_Knob_Render_Func(Ft_Esd_Joypad *context, int x, int y, int width, in
 	{
 		// Angle with reference
 		if (tempHeight >= 0 && tempWidth <= 0) // first
-			context->AngleValue = angle;
+			context->AngleValue = (int)angle;
 		else if (tempHeight >= 0 && tempWidth >= 0) // second
-			context->AngleValue = 180 - angle;
+			context->AngleValue = 180 - (int)angle;
 		else if (tempHeight <= 0 && tempWidth >= 0) // thrid
-			context->AngleValue = 180 + angle;
+			context->AngleValue = 180 + (int)angle;
 		else // fourth
-			context->AngleValue = 360 - angle;
+			context->AngleValue = 360 - (int)angle;
 
 		if (context->AngleValue < 0 || context->AngleValue > 360)
 			context->AngleValue = -1; // set to -1 as 0 is a valid angle
@@ -101,7 +103,7 @@ void Ft_Esd_Knob_Render_Func(Ft_Esd_Joypad *context, int x, int y, int width, in
 			Ft_Esd_CircleLine_Draw_Point(knobX + (width / 2), knobY + (height / 2), knobRadius);
 			context->KnobX_Value = knobX + (width / 2);
 			context->KnobY_Value = knobY + (height / 2);
-			context->DistanceFrCenterValue = distance;
+			context->DistanceFrCenterValue = (int)distance;
 		}
 		else // exit boundary
 		{

@@ -44,7 +44,7 @@ typedef struct
 	ESD_INPUT(Theme, Type = Ft_Esd_Theme *, Default = Ft_Esd_Theme_GetCurrent)
 	Ft_Esd_Theme *(* Theme)(void *context);
 	/* Corner's radius */
-	ESD_INPUT(Radius, Type = int, Min = 0, Default = 4)
+	ESD_INPUT(Radius, Type = int, Min = 0, Max = 255, Default = 4)
 	int(* Radius)(void *context);
 	ESD_INPUT(Raised, Type = ft_bool_t, Default = false)
 	ft_bool_t(* Raised)(void *context);

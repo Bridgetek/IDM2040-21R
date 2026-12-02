@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 /*
 ESD Framework
 Copyright (C) 2022  Bridgetek Pte Lte
@@ -46,6 +70,11 @@ ESD_TYPE(Esd_AnimationInfo *, Native = Pointer, Edit = Library)
 /// Use `EVE_CoCmd_animStart` with ESD_DL_GET_FLASH_ADDRESS or `EVE_CoCmd_animStartRam` depending on ESD_DL_IS_FLASH_ADDRESS
 /// Returns GA_INVALID if the animation cannot be loaded
 ESD_CORE_EXPORT uint32_t Esd_LoadAnimation(Esd_AnimationInfo *animationInfo);
+
+/// Internal: like Esd_LoadAnimation but reuses a caller-provided metadata buffer.
+/// `metadata[0]` must be '\0' on entry (see Esd_LoadResourceEx); allows the dynamic
+/// resource loader to pass already-read metadata instead of re-reading the sidecar.
+ESD_CORE_EXPORT uint32_t Esd_LoadAnimationEx(Esd_AnimationInfo *animationInfo, uint8_t *metadata);
 
 /// Remove any allocated RAM_G used by an animation
 /// Reset cached addresses of an animation when using flash filesystem

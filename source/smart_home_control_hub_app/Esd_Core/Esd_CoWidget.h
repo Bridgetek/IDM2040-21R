@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 
 #ifndef ESD_COWIDGET__H
 #define ESD_COWIDGET__H
@@ -47,6 +71,15 @@ This is useful when a blocking function will keep the system busy on the next fr
 ESD_FUNCTION(Esd_CoWidget_PopupSpinner, DisplayName = "Pop-up Spinner", Type = void, Attributes = ESD_CORE_EXPORT, Category = EsdUtilities, Include = "Esd_Core.h")
 ESD_CORE_EXPORT void Esd_CoWidget_PopupSpinner();
 
+/* Pops up the spinner at the end of the frame until the next frame starts or is ready.
+Same as `Esd_CoWidget_PopupSpinner` with all the parameters of `Esd_CoWidget_Spinner` */
+ESD_FUNCTION(Esd_CoWidget_PopupSpinnerEx, DisplayName = "Pop-up Spinner Ex", Type = void, Attributes = ESD_CORE_EXPORT, Category = EsdUtilities, Include = "Esd_Core.h")
+ESD_PARAMETER(x, Type = int16_t, Default = 0) // SCREEN_SIZE
+ESD_PARAMETER(y, Type = int16_t, Default = 0) // SCREEN_SIZE
+ESD_PARAMETER(style, Type = uint16_t, Default = 0) // TODO: Spinner style enum
+ESD_PARAMETER(scale, Type = uint16_t, Default = 0)
+ESD_CORE_EXPORT void Esd_CoWidget_PopupSpinnerEx(int16_t x, int16_t y, uint16_t style, uint16_t scale);
+
 /* Plays the specified Esd_BitmapInfo video in the background.
 Video only, not applicable to bitmap cell animation.
 Only one video can play in the background at a time.
@@ -55,7 +88,7 @@ ESD_FUNCTION(Esd_CoWidget_PlayBgVideo, Type = bool, Attributes = ESD_CORE_EXPORT
 ESD_PARAMETER(video, Type = Esd_BitmapCell)
 ESD_CORE_EXPORT bool Esd_CoWidget_PlayBgVideo(Esd_BitmapCell video);
 
-ESD_FUNCTION(Esd_CoWidget_StopBgVideo, Type = void, Attributes = ESD_CORE_EXPORT, Category = EsdUtilities, Include = "Esd_Core.h", Buffered)
+ESD_FUNCTION(Esd_CoWidget_StopBgVideo, Type = void, Attributes = ESD_CORE_EXPORT, Category = EsdUtilities, Include = "Esd_Core.h")
 ESD_CORE_EXPORT void Esd_CoWidget_StopBgVideo();
 
 ESD_ENUM(Esd_Opt_PlayVideo, Type = uint16_t, Include = "Esd_Core.h", Flags)
@@ -86,10 +119,24 @@ ESD_PARAMETER(addr, Type = uint32_t)
 ESD_PARAMETER(options, Type = Esd_Opt_PlayVideoEx, Default = OPT_FULLSCREEN | OPT_SOUND)
 ESD_CORE_EXPORT bool Esd_CoWidget_PlayVideoFlash(uint32_t addr, uint16_t options);
 
+/* Play video fullscreen from the EVE SD card, returns when the video is done playing. No interactivity */
+ESD_FUNCTION(Esd_CoWidget_PlayVideoSd, Type = bool, Attributes = ESD_CORE_EXPORT, Category = EsdUtilities, Include = "Esd_Core.h", Buffered)
+ESD_PARAMETER(filename, Type = const char *)
+ESD_PARAMETER(options, Type = Esd_Opt_PlayVideoEx, Default = OPT_FULLSCREEN | OPT_SOUND)
+ESD_CORE_EXPORT bool Esd_CoWidget_PlayVideoSd(const char *filename, uint16_t options);
+
+/* Play video fullscreen from embedded program memory, returns when the video is done playing. No interactivity.
+The video data is streamed inline through the command buffer (Harvard-safe, works on FT900 program memory) */
+ESD_FUNCTION(Esd_CoWidget_PlayVideoProgMem, Type = bool, Attributes = ESD_CORE_EXPORT, Category = EsdUtilities, Include = "Esd_Core.h", Buffered)
+ESD_PARAMETER(data, Type = eve_progmem_const uint8_t *)
+ESD_PARAMETER(size, Type = uint32_t)
+ESD_PARAMETER(options, Type = Esd_Opt_PlayVideoEx, Default = OPT_FULLSCREEN | OPT_SOUND)
+ESD_CORE_EXPORT bool Esd_CoWidget_PlayVideoProgMem(eve_progmem_const uint8_t *data, uint32_t size, uint16_t options);
+
 /* Play video fullscreen, returns when the video is done playing. No interactivity */
 ESD_FUNCTION(Esd_CoWidget_PlayVideo, Type = bool, Attributes = ESD_CORE_EXPORT, Category = EsdUtilities, Include = "Esd_Core.h", Buffered)
 ESD_PARAMETER(video, Type = Esd_BitmapCell)
-ESD_PARAMETER(options, Type = Esd_Opt_PlayVideoEx, Default = OPT_SOUND)
+ESD_PARAMETER(options, Type = Esd_Opt_PlayVideoEx, Default = OPT_FULLSCREEN | OPT_SOUND)
 ESD_CORE_EXPORT bool Esd_CoWidget_PlayVideo(Esd_BitmapCell video, uint16_t options);
 #endif /* #ifndef ESD_COWIDGET__H */
 

@@ -26,14 +26,15 @@ Touch input is supported.
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 Ft_Esd_Theme * Ft_Esd_SpinBox_Theme__Default(void *context) { return Ft_Esd_Theme_GetCurrent(); }
-int Ft_Esd_SpinBox_Step__Default(void *context) { return 1L; }
-uint8_t Ft_Esd_SpinBox_Font__Default(void *context) { return 31; }
+bool Ft_Esd_SpinBox_FontResourceType__Default(void *context) { return BUILT_IN_FONT; }
+Esd_FontHandle Ft_Esd_SpinBox_Font__Default(void *context) { return 31L; }
 Esd_FontInfo * Ft_Esd_SpinBox_FontResource__Default(void *context) { return 0; }
+int Ft_Esd_SpinBox_Step__Default(void *context) { return 1L; }
 void Ft_Esd_SpinBox_Changed__Noop(void *context, int value) { }
 
-static uint8_t Ft_Esd_SpinBox_Push_Up_Font__Property(void *context) { return 18; }
+static Esd_FontHandle Ft_Esd_SpinBox_Push_Up_Font__Property(void *context) { return 18L; }
 static const char * Ft_Esd_SpinBox_Push_Up_Text__Property(void *context);
-static uint8_t Ft_Esd_SpinBox_Push_Down_Font__Property(void *context) { return 18; }
+static Esd_FontHandle Ft_Esd_SpinBox_Push_Down_Font__Property(void *context) { return 18L; }
 static const char * Ft_Esd_SpinBox_Push_Down_Text__Property(void *context);
 
 static Ft_Esd_WidgetSlots s_Ft_Esd_SpinBox__Slots = {
@@ -161,11 +162,12 @@ void Ft_Esd_SpinBox__Initializer(Ft_Esd_SpinBox *context)
 	context->Widget.LocalWidth = 180;
 	context->Widget.LocalHeight = 60;
 	context->Theme = Ft_Esd_SpinBox_Theme__Default;
-	context->Step = Ft_Esd_SpinBox_Step__Default;
-	context->Increased = Esd_Noop;
+	context->FontResourceType = Ft_Esd_SpinBox_FontResourceType__Default;
 	context->Font = Ft_Esd_SpinBox_Font__Default;
 	context->FontResource = Ft_Esd_SpinBox_FontResource__Default;
 	context->Value = 0L;
+	context->Step = Ft_Esd_SpinBox_Step__Default;
+	context->Increased = Esd_Noop;
 	context->Changed = Ft_Esd_SpinBox_Changed__Noop;
 	context->Decreased = Esd_Noop;
 	context->Watch_Variables__0 = 0;
@@ -181,8 +183,8 @@ void Ft_Esd_SpinBox__Initializer(Ft_Esd_SpinBox *context)
 }
 
 void Ft_Esd_Elements_Panel(Ft_Esd_Theme *, ft_int16_t, ft_int16_t, ft_int16_t, ft_int16_t, ft_int16_t, ft_bool_t);
-ESD_CORE_EXPORT uint16_t Esd_GetFontXOffset(Esd_FontInfo *);
 ESD_CORE_EXPORT Esd_FontInfo *Esd_GetRomFont(uint8_t);
+ESD_CORE_EXPORT uint16_t Esd_GetFontXOffset(Esd_FontInfo *);
 void Ft_Esd_Widget_InsertTop(Ft_Esd_Widget *, Ft_Esd_Widget *);
 void Ft_Esd_Widget_InsertBottom(Ft_Esd_Widget *, Ft_Esd_Widget *);
 
@@ -284,7 +286,7 @@ void Ft_Esd_SpinBox_Number_Position_ForwardRender__Signal(void *c)
 	ft_int16_t left_3 = Ft_Esd_RenderForwarder_GlobalX(&context->Number_Position);
 	ft_int16_t right_2 = Ft_Esd_RenderForwarder_GlobalWidth(&context->Number_Position);
 	int left_2 = left_3 + right_2;
-	Esd_FontInfo * if_3 = context->FontResource(owner);
+	bool if_3 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo;
 	if (if_3)
 	{
@@ -292,7 +294,7 @@ void Ft_Esd_SpinBox_Number_Position_ForwardRender__Signal(void *c)
 	}
 	else
 	{
-		uint8_t i = context->Font(owner);
+		Esd_FontHandle i = context->Font(owner);
 		fontInfo = Esd_GetRomFont(i);
 	}
 	uint16_t right_3 = Esd_GetFontXOffset(fontInfo);
@@ -302,7 +304,7 @@ void Ft_Esd_SpinBox_Number_Position_ForwardRender__Signal(void *c)
 	int right_5 = 2L;
 	int right_4 = left_5 / right_5;
 	int y = left_4 + right_4;
-	Esd_FontInfo * if_4 = context->FontResource(owner);
+	bool if_4 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo_1;
 	if (if_4)
 	{
@@ -310,7 +312,7 @@ void Ft_Esd_SpinBox_Number_Position_ForwardRender__Signal(void *c)
 	}
 	else
 	{
-		uint8_t i_1 = context->Font(owner);
+		Esd_FontHandle i_1 = context->Font(owner);
 		fontInfo_1 = Esd_GetRomFont(i_1);
 	}
 	uint8_t font = Ft_Esd_Dl_Font_Setup(fontInfo_1);

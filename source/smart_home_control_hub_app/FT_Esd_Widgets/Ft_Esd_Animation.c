@@ -7,17 +7,19 @@ C Source
 
 void Ft_Esd_Animation_ReserveChannel(Ft_Esd_Animation *context)
 {
-	if (context->Channel < 0)
-	{
-		for (int i = 0; i < sizeof(Esd_CurrentContext->AnimationChannelsReserved); ++i)
-		{
-			if ((Esd_CurrentContext->AnimationChannelsReserved & (1UL << i)) == 0)
-			{
-				Esd_CurrentContext->AnimationChannelsReserved |= (1UL << i);
-				context->Channel = i;
-			}
-		}
-	}
+    if (context->Channel < 0)
+    {
+        int totalChannels = 32;
+        for (int i = 0; i < totalChannels; ++i)
+        {
+            if ((Esd_CurrentContext->AnimationChannelsReserved & (1UL << i)) == 0)
+            {
+                Esd_CurrentContext->AnimationChannelsReserved |= (1UL << i);
+                context->Channel = i;
+                break;
+            }
+        }
+    }
 }
 
 void Ft_Esd_Animation_FreeChannel(Ft_Esd_Animation *context)
@@ -135,8 +137,9 @@ void Ft_Esd_Animation_Render_Impl(Ft_Esd_Animation *context)
 	// Render
 	Ft_Esd_Rect16 alignedRect = Ft_Esd_Primitive_GetAlignedRect(
 	    context->Widget.GlobalRect.Size, animationInfo->Rect.Size, context->Align);
-	int32_t renderX = context->Widget.GlobalRect.X + alignedRect.X - animationInfo->Rect.X;
-	int32_t renderY = context->Widget.GlobalRect.Y + alignedRect.Y - animationInfo->Rect.Y;
+	
+	int32_t renderX = context->Widget.GlobalRect.X  + context->Widget.GlobalRect.Width/2;
+	int32_t renderY = context->Widget.GlobalRect.Y + context->Widget.GlobalRect.Height/2;
 	if (context->Playing)
 	{
 		/* WORKAROUND: Bitmap handle 0 (current handle) gets corrupted when starting the animation 4 times without stopping on BT817 HW */

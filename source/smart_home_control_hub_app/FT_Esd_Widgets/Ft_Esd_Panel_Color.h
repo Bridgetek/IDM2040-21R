@@ -42,7 +42,7 @@ typedef struct
 	ESD_INPUT(Color, Type = ft_argb32_t, Default = #7cadcf32)
 	ft_argb32_t(* Color)(void *context);
 	/* Corner's radius */
-	ESD_INPUT(Radius, Type = int, Default = 4)
+	ESD_INPUT(Radius, Type = int, Max = 255, Default = 4)
 	int(* Radius)(void *context);
 	ESD_INPUT(Raised, Type = ft_bool_t, Default = false)
 	ft_bool_t(* Raised)(void *context);

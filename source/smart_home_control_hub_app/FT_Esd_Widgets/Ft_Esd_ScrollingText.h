@@ -11,8 +11,8 @@ Header
 #include "Esd_Base.h"
 #include "Esd_Core.h"
 #include "Esd_FontInfo.h"
+#include "Esd_Math.h"
 #include "Ft_Esd.h"
-#include "Ft_Esd_Label.h"
 #include "Ft_Esd_Layout_Fixed.h"
 #include "Ft_Esd_Math.h"
 #include "Ft_Esd_Theme.h"
@@ -45,16 +45,26 @@ typedef struct
 		void *Owner;
 		Ft_Esd_Widget Widget;
 	};
+	ESD_INPUT(intOffSetWidth, DisplayName = "Offset X", Type = int)
+	int(* intOffSetWidth)(void *context);
+	Esd_Rect16 Esd_Scissor_Set;
+	ESD_INPUT(Color, Type = esd_argb32_t, Default = #ffffff)
+	esd_argb32_t(* Color)(void *context);
+	Esd_Rect16 Local_Method__Value;
 	ESD_VARIABLE(GlobalX, Type = int, Private)
 	int GlobalX;
+	ESD_VARIABLE(GlobalWidth, Type = int, Private)
+	int GlobalWidth;
 	ESD_VARIABLE(Theme, Type = Ft_Esd_Theme *, Default = Ft_Esd_Theme_GetCurrent, Public)
 	Ft_Esd_Theme * Theme;
 	ESD_VARIABLE(Variable_2, Type = int, Private)
 	int Variable_2;
-	ESD_VARIABLE(Font_Resource, Type = Esd_FontInfo *, Public)
-	Esd_FontInfo * Font_Resource;
-	ESD_VARIABLE(Font, Type = int, Default = 28, Public)
-	int Font;
+	ESD_INPUT(FontResourceType, DisplayName = "Font Resource", Type = Esd_FontResource, EditRole = Reload, Default = BUILT_IN_FONT)
+	bool(* FontResourceType)(void *context);
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = Esd_FontHandle, Min = 16, Max = 34, Default = 27)
+	Esd_FontHandle(* Font)(void *context);
+	ESD_INPUT(FontResource, DisplayName = "Custom Font", Type = Esd_FontInfo *)
+	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_VARIABLE(Text, Type = const char *, Default = "Welcome to EVE Screen Designer", Public)
 	const char * Text;
 	ESD_VARIABLE(Position, Type = Esd_ScrollText, Default = NONE, Public)
@@ -62,13 +72,15 @@ typedef struct
 	ESD_VARIABLE(Speed, Type = int, Min = 1, Max = 10, SingleStep = 1, Default = 1, Public)
 	int Speed;
 	Ft_Esd_Layout_Fixed Fixed_Positioning;
-	Ft_Esd_Label ESD_Label;
 } Ft_Esd_ScrollingText;
 
 void Ft_Esd_ScrollingText__Initializer(Ft_Esd_ScrollingText *context);
 
 ESD_SLOT(End)
 void Ft_Esd_ScrollingText_End(Ft_Esd_ScrollingText *context);
+
+ESD_SLOT(Render)
+void Ft_Esd_ScrollingText_Render(Ft_Esd_ScrollingText *context);
 
 ESD_SLOT(Update)
 void Ft_Esd_ScrollingText_Update(Ft_Esd_ScrollingText *context);

@@ -1,32 +1,32 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * @file EVE_Platform.h
+ * @brief Platform selector
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * @author Bridgetek
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * @date 2018
+ *
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #ifdef __cplusplus
@@ -50,9 +50,11 @@ extern "C" {
 #include "EVE_Cmd.h"
 #include "EVE_MediaFifo.h"
 #include "EVE_CoCmd.h"
+#include "EVE_CoCmd_Ext.h"
 #include "EVE_CoDl.h"
 #include "EVE_GpuDefs.h"
 #include "EVE_IDM2040_21R.h"
+#include "EVE_Compat.h"
 #include "EVE_Util.h"
 #include "EVE_LoadFile.h"
 
@@ -103,6 +105,10 @@ extern "C" {
 #define eve_sprintf(str, fmt, ...) sprintf(str, fmt, ##__VA_ARGS__)
 #endif
 
+#ifndef eve_sprintf_s
+#define eve_sprintf_s(str, size, fmt, ...) sprintf_s(str, size, fmt, ##__VA_ARGS__)
+#endif
+
 #if defined(_MSC_VER) && !defined(__clang__)
 #define eve_assume(cond) __assume(cond)
 #else
@@ -145,6 +151,17 @@ extern "C" {
 		}                                                                                                                                                   \
 		eve_assume(cond);                                                                                                                                   \
 	} while (false)
+#define eve_assert_noassume(cond)                                                                                                  \
+	do                                                                                                                             \
+	{                                                                                                                              \
+		if (!(cond))                                                                                                               \
+		{                                                                                                                          \
+			const char *str = #cond;                                                                                               \
+			const char *sf = __FILE__;                                                                                             \
+			eve_printf("EVE Assert Failed: %s (in file '%s' on line '%i')\n", str ? str : "<NULL>", sf ? sf : "<NULL>", __LINE__); \
+			eve_debug_break();                                                                                                     \
+		}                                                                                                                          \
+	} while (false)
 #define eve_assert_do(cond) eve_assert(cond)
 #define eve_trace(str)                                                                                                     \
 	do                                                                                                                     \
@@ -164,6 +181,7 @@ extern "C" {
 		r__assert = r__assert;   \
 		eve_assume(r__assert);   \
 	} while (false)
+#define eve_assert_noassume(cond) eve_noop()
 #define eve_trace(cond) eve_noop()
 #endif
 

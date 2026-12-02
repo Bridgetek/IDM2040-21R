@@ -31,7 +31,7 @@ Header
 #define Ft_Esd_Rectangle_CLASSID 0x6999826C
 ESD_SYMBOL(Ft_Esd_Rectangle_CLASSID, Type = esd_classid_t)
 
-ESD_WIDGET(Ft_Esd_Rectangle, Include = "Ft_Esd_Rectangle.h", Callback, DisplayName = "ESD Rectangle Widget", Category = EsdBasicWidgets, Icon = ":/icons/layer-shape.png", X = 33, Y = 42, Width = 400, Height = 300)
+ESD_WIDGET(Ft_Esd_Rectangle, Include = "Ft_Esd_Rectangle.h", Callback, DisplayName = "ESD Rectangle Widget", Category = EsdBasicWidgets, Icon = ":/icons/layer.png", X = 33, Y = 42, Width = 400, Height = 300)
 typedef struct
 {
 	union
@@ -40,7 +40,7 @@ typedef struct
 		Ft_Esd_Widget Widget;
 	};
 	/* corner radius */
-	ESD_INPUT(Radius, Type = ft_int32_t, Min = 0, Default = 1)
+	ESD_INPUT(Radius, Type = ft_int32_t, Min = 0, Max = 255, Default = 1)
 	ft_int32_t(* Radius)(void *context);
 	ESD_INPUT(Border_Width, DisplayName = "Border Width", Type = int, Default = 0)
 	int(* Border_Width)(void *context);

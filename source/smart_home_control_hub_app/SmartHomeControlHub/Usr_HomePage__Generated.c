@@ -15,37 +15,43 @@ ESD_CORE_EXPORT void Esd_Noop(void *context);
 static Ft_Esd_Theme * Usr_HomePage_ESD_Label_2_Theme__Property(void *context) { return Usr_GrayTextTheme(); }
 static const char * Usr_HomePage_ESD_Label_2_Text__Property(void *context) { return "Icons by Icons8"; }
 static ft_uint16_t Usr_HomePage_ESD_Label_2_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_HomePage_ESD_Label_1_Font__Property(void *context) { return 30; }
+static ft_uint16_t Usr_HomePage_ESD_Label_2_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HomePage_ESD_Label_1_Font__Property(void *context) { return 30L; }
 static const char * Usr_HomePage_ESD_Label_1_Text__Property(void *context) { return ":"; }
-static uint8_t Usr_HomePage_ESD_Label_Font__Property(void *context) { return 30; }
+static ft_uint16_t Usr_HomePage_ESD_Label_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HomePage_ESD_Label_Font__Property(void *context) { return 30L; }
 static const char * Usr_HomePage_ESD_Label_Text__Property(void *context) { return ":"; }
-static uint8_t Usr_HomePage_Second_Numeric_Label_Font__Property(void *context) { return 30; }
+static ft_uint16_t Usr_HomePage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HomePage_Second_Numeric_Label_Font__Property(void *context) { return 30L; }
+static ft_uint8_t Usr_HomePage_Second_Numeric_Label_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 static ft_int32_t Usr_HomePage_Second_Numeric_Label_Value__Property(void *context);
 static ft_bool_t Usr_HomePage_Second_Numeric_Label_EnablePadding__Property(void *context) { return 1; }
 static ft_int32_t Usr_HomePage_Second_Numeric_Label_NoOfDigits__Property(void *context) { return 2L; }
 static ft_bool_t Usr_HomePage_Second_Numeric_Label_IsZeroLeading__Property(void *context) { return 1; }
-static uint8_t Usr_HomePage_Hour_Numeric_Label_Font__Property(void *context) { return 30; }
+static Esd_FontHandle Usr_HomePage_Hour_Numeric_Label_Font__Property(void *context) { return 30L; }
+static ft_uint8_t Usr_HomePage_Hour_Numeric_Label_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 static ft_int32_t Usr_HomePage_Hour_Numeric_Label_Value__Property(void *context);
 static ft_bool_t Usr_HomePage_Hour_Numeric_Label_EnablePadding__Property(void *context) { return 1; }
 static ft_int32_t Usr_HomePage_Hour_Numeric_Label_NoOfDigits__Property(void *context) { return 2L; }
 static ft_bool_t Usr_HomePage_Hour_Numeric_Label_IsZeroLeading__Property(void *context) { return 1; }
-static uint8_t Usr_HomePage_Minutes_Numeric_Label_Font__Property(void *context) { return 30; }
+static Esd_FontHandle Usr_HomePage_Minutes_Numeric_Label_Font__Property(void *context) { return 30L; }
+static ft_uint8_t Usr_HomePage_Minutes_Numeric_Label_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 static ft_int32_t Usr_HomePage_Minutes_Numeric_Label_Value__Property(void *context);
 static ft_bool_t Usr_HomePage_Minutes_Numeric_Label_EnablePadding__Property(void *context) { return 1; }
 static ft_int32_t Usr_HomePage_Minutes_Numeric_Label_NoOfDigits__Property(void *context) { return 2L; }
 static ft_bool_t Usr_HomePage_Minutes_Numeric_Label_IsZeroLeading__Property(void *context) { return 1; }
 static Ft_Esd_Theme * Usr_HomePage_ESD_Toggle_3_Theme__Property(void *context) { return Usr_Toogle_Theme(); }
 static const char * Usr_HomePage_ESD_Toggle_3_Text__Property(void *context) { return ""; }
-static uint8_t Usr_HomePage_ESD_Toggle_3_Font__Property(void *context) { return 22; }
+static Esd_FontHandle Usr_HomePage_ESD_Toggle_3_Font__Property(void *context) { return 22L; }
 static Ft_Esd_Theme * Usr_HomePage_ESD_Toggle_2_Theme__Property(void *context) { return Usr_Toogle_Theme(); }
 static const char * Usr_HomePage_ESD_Toggle_2_Text__Property(void *context) { return ""; }
-static uint8_t Usr_HomePage_ESD_Toggle_2_Font__Property(void *context) { return 22; }
+static Esd_FontHandle Usr_HomePage_ESD_Toggle_2_Font__Property(void *context) { return 22L; }
 static Ft_Esd_Theme * Usr_HomePage_ESD_Toggle_1_Theme__Property(void *context) { return Usr_Toogle_Theme(); }
 static const char * Usr_HomePage_ESD_Toggle_1_Text__Property(void *context) { return ""; }
-static uint8_t Usr_HomePage_ESD_Toggle_1_Font__Property(void *context) { return 22; }
+static Esd_FontHandle Usr_HomePage_ESD_Toggle_1_Font__Property(void *context) { return 22L; }
 static Ft_Esd_Theme * Usr_HomePage_ESD_Toggle_Theme__Property(void *context) { return Usr_Toogle_Theme(); }
 static const char * Usr_HomePage_ESD_Toggle_Text__Property(void *context) { return ""; }
-static uint8_t Usr_HomePage_ESD_Toggle_Font__Property(void *context) { return 22; }
+static Esd_FontHandle Usr_HomePage_ESD_Toggle_Font__Property(void *context) { return 22L; }
 static ft_argb32_t Usr_HomePage_ESD_Touch_Panel_1_1_1_Color__Property(void *context) { return 0x181818UL; }
 static int Usr_HomePage_ESD_Touch_Panel_1_1_1_Radius__Property(void *context) { return 40L; }
 static ft_bool_t Usr_HomePage_ESD_Touch_Panel_1_1_1_ShowBorder__Property(void *context) { return 0; }
@@ -65,14 +71,18 @@ static ft_argb32_t Usr_HomePage_ESD_Rectangle_Widget_4_Color__Property(void *con
 static Ft_Esd_BitmapCell Usr_HomePage_ESD_Image_5_BitmapCell__Property(void *context) { return floor_heating2_0(); }
 static Ft_Esd_BitmapCell Usr_HomePage_ESD_Image_8_BitmapCell__Property(void *context) { return LightOn_0(); }
 static ft_int32_t Usr_HomePage_ESD_Rectangle_Widget_3_Radius__Property(void *context) { return 10L; }
-static uint8_t Usr_HomePage_Label_Light_1_1_1_Font__Property(void *context) { return 28; }
+static Esd_FontHandle Usr_HomePage_Label_Light_1_1_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_HomePage_Label_Light_1_1_1_Text__Property(void *context) { return "Heating"; }
-static uint8_t Usr_HomePage_Label_Light_1_1_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_HomePage_Label_Light_1_1_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HomePage_Label_Light_1_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_HomePage_Label_Light_1_1_Text__Property(void *context) { return "Curtain"; }
-static uint8_t Usr_HomePage_Label_Light_1_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_HomePage_Label_Light_1_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HomePage_Label_Light_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_HomePage_Label_Light_1_Text__Property(void *context) { return "Air con"; }
-static uint8_t Usr_HomePage_Label_Light_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_HomePage_Label_Light_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_HomePage_Label_Light_Font__Property(void *context) { return 28L; }
 static const char * Usr_HomePage_Label_Light_Text__Property(void *context) { return "Light"; }
+static ft_uint16_t Usr_HomePage_Label_Light_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_int32_t Usr_HomePage_Rectangle_Heating_Radius__Property(void *context) { return 40L; }
 static ft_argb32_t Usr_HomePage_Rectangle_Heating_Color__Property(void *context) { return 0x3ae8f1f9UL; }
 static ft_int32_t Usr_HomePage_Rectangle_Curtain_Radius__Property(void *context) { return 40L; }
@@ -125,9 +135,11 @@ void Usr_HomePage__ESD_Label_2__Initializer(Usr_HomePage *context)
 	object->Widget.LocalY = 428;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Theme = Usr_HomePage_ESD_Label_2_Theme__Property;
 	object->Text = Usr_HomePage_ESD_Label_2_Text__Property;
 	object->AlignX = Usr_HomePage_ESD_Label_2_AlignX__Property;
+	object->AlignY = Usr_HomePage_ESD_Label_2_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -141,8 +153,10 @@ void Usr_HomePage__ESD_Label_1__Initializer(Usr_HomePage *context)
 	object->Widget.LocalY = 31;
 	object->Widget.LocalWidth = 17;
 	object->Widget.LocalHeight = 35;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HomePage_ESD_Label_1_Font__Property;
 	object->Text = Usr_HomePage_ESD_Label_1_Text__Property;
+	object->AlignY = Usr_HomePage_ESD_Label_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -156,8 +170,10 @@ void Usr_HomePage__ESD_Label__Initializer(Usr_HomePage *context)
 	object->Widget.LocalY = 31;
 	object->Widget.LocalWidth = 17;
 	object->Widget.LocalHeight = 35;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HomePage_ESD_Label_Font__Property;
 	object->Text = Usr_HomePage_ESD_Label_Text__Property;
+	object->AlignY = Usr_HomePage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -172,6 +188,7 @@ void Usr_HomePage__Second_Numeric_Label__Initializer(Usr_HomePage *context)
 	object->Widget.LocalWidth = 31;
 	object->Widget.LocalHeight = 36;
 	object->Font = Usr_HomePage_Second_Numeric_Label_Font__Property;
+	object->AutoResize = Usr_HomePage_Second_Numeric_Label_AutoResize__Property;
 	object->Value = Usr_HomePage_Second_Numeric_Label_Value__Property;
 	object->EnablePadding = Usr_HomePage_Second_Numeric_Label_EnablePadding__Property;
 	object->NoOfDigits = Usr_HomePage_Second_Numeric_Label_NoOfDigits__Property;
@@ -190,6 +207,7 @@ void Usr_HomePage__Hour_Numeric_Label__Initializer(Usr_HomePage *context)
 	object->Widget.LocalWidth = 32;
 	object->Widget.LocalHeight = 36;
 	object->Font = Usr_HomePage_Hour_Numeric_Label_Font__Property;
+	object->AutoResize = Usr_HomePage_Hour_Numeric_Label_AutoResize__Property;
 	object->Value = Usr_HomePage_Hour_Numeric_Label_Value__Property;
 	object->EnablePadding = Usr_HomePage_Hour_Numeric_Label_EnablePadding__Property;
 	object->NoOfDigits = Usr_HomePage_Hour_Numeric_Label_NoOfDigits__Property;
@@ -208,6 +226,7 @@ void Usr_HomePage__Minutes_Numeric_Label__Initializer(Usr_HomePage *context)
 	object->Widget.LocalWidth = 33;
 	object->Widget.LocalHeight = 36;
 	object->Font = Usr_HomePage_Minutes_Numeric_Label_Font__Property;
+	object->AutoResize = Usr_HomePage_Minutes_Numeric_Label_AutoResize__Property;
 	object->Value = Usr_HomePage_Minutes_Numeric_Label_Value__Property;
 	object->EnablePadding = Usr_HomePage_Minutes_Numeric_Label_EnablePadding__Property;
 	object->NoOfDigits = Usr_HomePage_Minutes_Numeric_Label_NoOfDigits__Property;
@@ -510,8 +529,10 @@ void Usr_HomePage__Label_Light_1_1_1__Initializer(Usr_HomePage *context)
 	object->Widget.LocalY = 265;
 	object->Widget.LocalWidth = 82;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HomePage_Label_Light_1_1_1_Font__Property;
 	object->Text = Usr_HomePage_Label_Light_1_1_1_Text__Property;
+	object->AlignY = Usr_HomePage_Label_Light_1_1_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -525,8 +546,10 @@ void Usr_HomePage__Label_Light_1_1__Initializer(Usr_HomePage *context)
 	object->Widget.LocalY = 265;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HomePage_Label_Light_1_1_Font__Property;
 	object->Text = Usr_HomePage_Label_Light_1_1_Text__Property;
+	object->AlignY = Usr_HomePage_Label_Light_1_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -540,8 +563,10 @@ void Usr_HomePage__Label_Light_1__Initializer(Usr_HomePage *context)
 	object->Widget.LocalY = 101;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HomePage_Label_Light_1_Font__Property;
 	object->Text = Usr_HomePage_Label_Light_1_Text__Property;
+	object->AlignY = Usr_HomePage_Label_Light_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -555,8 +580,10 @@ void Usr_HomePage__Label_Light__Initializer(Usr_HomePage *context)
 	object->Widget.LocalY = 101;
 	object->Widget.LocalWidth = 76;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_HomePage_Label_Light_Font__Property;
 	object->Text = Usr_HomePage_Label_Light_Text__Property;
+	object->AlignY = Usr_HomePage_Label_Light_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

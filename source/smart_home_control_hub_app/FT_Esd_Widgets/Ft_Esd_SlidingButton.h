@@ -42,7 +42,7 @@ typedef struct
 		void *Owner;
 		Ft_Esd_Widget Widget;
 	};
-	ESD_INPUT(Font, Type = uint8_t, Min = 16, Max = 34, Default = 29)
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = uint8_t, Min = 16, Max = 34, Default = 29)
 	uint8_t(* Font)(void *context);
 	ESD_VARIABLE(Text, DisplayName = "Text", Type = const char *, Default = "Display Text", Public)
 	const char * Text;

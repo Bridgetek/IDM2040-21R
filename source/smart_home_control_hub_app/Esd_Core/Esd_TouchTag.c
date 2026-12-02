@@ -1,8 +1,37 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 
 #include "Esd_TouchTag.h"
 #include "Esd_Context.h"
+#include "Esd_RenderTargetState.h"
 
-static uint32_t s_LastTagFrame = ~0;
+#ifndef ESD_TOUCHTAG_DEBUG
+#define ESD_TOUCHTAG_DEBUG 0
+#endif
+
+static uint32_t s_LastTagUpdate = ~0;
 #if defined(_MSC_VER) && (_MSC_VER < 1800)
 /* Designated initializers not supported in older Visual Studio versions */
 static Esd_TouchTag s_NullTag = {
@@ -26,6 +55,9 @@ static bool s_SuppressCurrentTags = 0;
 static uint8_t s_GpuRegTouchTag = 0;
 static uint8_t s_TagDown = 0;
 static uint8_t s_TagUp = 0;
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820)
+static bool s_LiveTouchActive = false;
+#endif
 typedef union
 {
 	uint32_t XY;
@@ -81,16 +113,41 @@ ESD_CORE_EXPORT void Esd_TouchTag_Update(Esd_TouchTag *context)
 {
 	EVE_HalContext *phost = Esd_GetHost();
 	(void)phost;
-	if (s_LastTagFrame != Esd_CurrentContext->Frame)
+	if (s_LastTagUpdate != Esd_CurrentContext->UpdateCount)
 	{
 		uint32_t regTouchXY;
 		uint8_t regTouchTag;
+		uint32_t prevTouchXY = s_TouchPos.XY;
+		uint8_t prevGpuRegTouchTag = s_GpuRegTouchTag;
+		uint8_t prevTagDown = s_TagDown;
+		uint8_t prevTagUp = s_TagUp;
+		bool requestRender;
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820) || ESD_TOUCHTAG_DEBUG
+		uint32_t liveTouchXY;
+#endif
+#if ESD_TOUCHTAG_DEBUG
+		static bool logInitialized = false;
+		static uint32_t lastLogMs = 0;
+		static uint32_t lastLiveTouchXY = 0;
+		static uint32_t lastTagXY = 0;
+		static uint32_t lastHardwareTag = 0;
+		static bool lastRequestRender = false;
+		uint32_t hardwareTag;
+		uint32_t logMs;
+#endif
 
 		// Global tag update
-		s_LastTagFrame = Esd_CurrentContext->Frame;
+		s_LastTagUpdate = Esd_CurrentContext->UpdateCount;
 
 		// Read registers
 		regTouchXY = EVE_Hal_rd32(Esd_Host, REG_TOUCH_TAG_XY);
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820) || ESD_TOUCHTAG_DEBUG
+		// Live coordinates can change while BT82x tag lookup is waiting for a render.
+		liveTouchXY = EVE_Hal_rd32(phost, REG_TOUCH_SCREEN_XY);
+#endif
+#if ESD_TOUCHTAG_DEBUG
+		hardwareTag = EVE_Hal_rd32(phost, REG_TOUCH_TAG);
+#endif
 		if (regTouchXY & 0x80008000)
 		{
 			// No touch
@@ -120,7 +177,6 @@ ESD_CORE_EXPORT void Esd_TouchTag_Update(Esd_TouchTag *context)
 				s_TouchPosXDelta = s_TouchPos.X - prevPos.X;
 				s_TouchPosYDelta = s_TouchPos.Y - prevPos.Y;
 			}
-			Esd_CurrentContext->HW_updated = true;
 		}
 
 		// Update up and down tags
@@ -137,16 +193,49 @@ ESD_CORE_EXPORT void Esd_TouchTag_Update(Esd_TouchTag *context)
 		}
 
 		s_GpuRegTouchTag = regTouchTag;
-	}
-	if (s_TagUp != 0)
-	{
-		Esd_CurrentContext->HW_updated = true;
+		requestRender = prevTouchXY != s_TouchPos.XY || prevGpuRegTouchTag != s_GpuRegTouchTag
+		    || prevTagDown != s_TagDown || prevTagUp != s_TagUp
+		    || !(regTouchXY & 0x80008000) || s_TagDown;
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820)
+		if (EVE_CHIPID >= EVE_BT820)
+		{
+			bool liveTouchActive = !(liveTouchXY & 0x80008000);
+			// Start tag evaluation on a new press, keep it refreshed while held,
+			// and render the release even if no widget tag was acquired.
+			requestRender = requestRender || liveTouchActive || liveTouchActive != s_LiveTouchActive;
+			s_LiveTouchActive = liveTouchActive;
+		}
+#endif
+#if ESD_TOUCHTAG_DEBUG
+		logMs = EVE_millis();
+		// Log changes immediately, plus one heartbeat per second while idle.
+		if (!logInitialized || liveTouchXY != lastLiveTouchXY || regTouchXY != lastTagXY
+		    || hardwareTag != lastHardwareTag || prevGpuRegTouchTag != s_GpuRegTouchTag
+		    || prevTagDown != s_TagDown || prevTagUp != s_TagUp
+		    || requestRender != lastRequestRender || (uint32_t)(logMs - lastLogMs) >= 1000)
+		{
+			printf("[TouchTag] update=%lu frame=%lu screenXY=0x%08lX live=%u tagXY=0x%08lX tag32=0x%08lX used=%u down=%u up=%u request=%u dirty=%u\n\n",
+			    (unsigned long)Esd_CurrentContext->UpdateCount, (unsigned long)Esd_CurrentContext->Frame,
+			    (unsigned long)liveTouchXY, (unsigned int)!(liveTouchXY & 0x80008000),
+			    (unsigned long)regTouchXY, (unsigned long)hardwareTag,
+			    (unsigned int)s_GpuRegTouchTag, (unsigned int)s_TagDown, (unsigned int)s_TagUp,
+			    (unsigned int)requestRender, (unsigned int)Esd_CurrentContext->RenderRequested);
+			logInitialized = true;
+			lastLogMs = logMs;
+			lastLiveTouchXY = liveTouchXY;
+			lastTagXY = regTouchXY;
+			lastHardwareTag = hardwareTag;
+			lastRequestRender = requestRender;
+		}
+#endif
+		if (requestRender)
+		{
+			Esd_RequestRender();
+		}
 	}
 
 	if (!context)
 		return;
-
-	Esd_CurrentContext->HW_updated = true;
 
 	if (s_TagHandlers[context->Tag] != context)
 	{
@@ -158,6 +247,7 @@ ESD_CORE_EXPORT void Esd_TouchTag_Update(Esd_TouchTag *context)
 	if (!context->Tag)
 		return;
 
+
 	// Tag is set
 	if (context->Set)
 	{
@@ -165,10 +255,16 @@ ESD_CORE_EXPORT void Esd_TouchTag_Update(Esd_TouchTag *context)
 		if (s_TagDown != context->Tag)
 		{
 			context->Set = false;
+#if ESD_TOUCHTAG_DEBUG
+			printf("[TouchTag] Up tag=%u\n", (unsigned int)context->Tag);
+#endif
 			context->Up(context->Owner);
 			if (s_TagUp == context->Tag)
 			{
 				// Down and up were the same, tap (TODO: Allow to supress tap when user was swiping)
+#if ESD_TOUCHTAG_DEBUG
+				printf("[TouchTag] Tap tag=%u\n", (unsigned int)context->Tag);
+#endif
 				context->Tap(context->Owner);
 			}
 		}
@@ -179,6 +275,9 @@ ESD_CORE_EXPORT void Esd_TouchTag_Update(Esd_TouchTag *context)
 		if (s_TagDown == context->Tag)
 		{
 			context->Set = true;
+#if ESD_TOUCHTAG_DEBUG
+			printf("[TouchTag] Down tag=%u\n", (unsigned int)context->Tag);
+#endif
 			context->Down(context->Owner);
 		}
 	}
@@ -201,7 +300,6 @@ ESD_CORE_EXPORT void Esd_TouchTag_End(Esd_TouchTag *context)
 		}
 		context->Tag = 0;
 	}
-	Esd_CurrentContext->HW_updated = true;
 }
 
 ESD_CORE_EXPORT bool Esd_TouchTag_Touching(Esd_TouchTag *context)
@@ -224,7 +322,7 @@ ESD_CORE_EXPORT uint8_t Esd_TouchTag_Tag(Esd_TouchTag *context)
 	if (context->Tag)
 		return context->Tag;
 	else
-		return 255; // Always return non-tag value if no tag
+		return EVE_TAG_NONE; // Always return non-tag value if no tag
 }
 
 ESD_CORE_EXPORT uint8_t Esd_TouchTag_CurrentTag(Esd_TouchTag *context)

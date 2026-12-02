@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <assert.h>
+#include <math.h>
 
 int getFilledBar(int min, int max, int bar, int current)
 {

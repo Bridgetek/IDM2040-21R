@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo LampBase__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 77, /* Padded to 78, REPEAT will not work as expected */
+	.Width = 78,
 	.Height = 62,
 	.Format = L4,
 	.Stride = 39,
 	.Size = 2418,
 	.ProgMem = LampBase_bin,
-	.StorageSize = ((747 + 3) >> 2),
+	.StorageSize = ((744 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,

@@ -1,50 +1,40 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * MIT License
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
  *
- * Abstract: ILI9488 driver source
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
  *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #include "EVE_Platform.h"
 
 
-#define LCD_SPI1_CS    17
-#define LCD_SPI1_SCK   10
-#define LCD_SPI1_MOSI  11
-#define LCD_RESET      22
+#define LCD_SPI1_CS 17
+#define LCD_SPI1_SCK 10
+#define LCD_SPI1_MOSI 11
+#define LCD_RESET 22
 
-#define BUTTON_PIN     21
-#define ENCODER_PIN_A  23
-#define ENCODER_PIN_B  24
-static int16_t encoder = 0; // save the encoder change for polling
-static int16_t button = 0; // save button change for polling
+#define BUTTON_PIN 21
+#define ENCODER_PIN_A 23
+#define ENCODER_PIN_B 24
+static int16_t encoder = 0; /* save the encoder change for polling */
+static int16_t button = 0; /* save button change for polling */
 
 /********************************* LCD related *************************************/
 void send_data(uint8_t data, bool cmd)
@@ -57,14 +47,14 @@ void send_data(uint8_t data, bool cmd)
 		trans = data << 7;
 	else
 		trans = 0x8000 | data << 7;
-	spi_write16_blocking(spi1, &trans, 1);// 9 data bits 
+	spi_write16_blocking(spi1, &trans, 1); /* 9 data bits */
 	EVE_sleep(1);
 	gpio_put(LCD_SPI1_CS, 1);
 }
 
-void spi_write(spi_inst_t* spi, uint8_t* data, uint32_t length)
+void spi_write(spi_inst_t *spi, uint8_t *data, uint32_t length)
 {
-	//send command
+	/* send command */
 	send_data(data[0], true);
 
 	if (length > 1)
@@ -106,16 +96,18 @@ void LCD_init()
 	uint8_t data26[3] = { 0xE7, 0x22, 0x00 };
 	uint8_t data27[17] = { 0xE8, 0x06, 0xED, 0xA0, 0xA0, 0x08, 0xEF, 0xA0, 0xA0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 	uint8_t data28[8] = { 0xEB, 0x00, 0x00, 0x40, 0x40, 0x00, 0x00, 0x00 };
-	uint8_t data29[17] = { 0xED, 0xFF, 0xFF, 0xFF, 0xBA, 0x0A, 0xBF, 0x45, 0xFF, 0xFF, 0x54, 0xFB, 0xA0, 0xAB, 0xFF, 0xFF,0xFF};
+	uint8_t data29[17] = { 0xED, 0xFF, 0xFF, 0xFF, 0xBA, 0x0A, 0xBF, 0x45, 0xFF, 0xFF, 0x54, 0xFB, 0xA0, 0xAB, 0xFF, 0xFF, 0xFF };
 	uint8_t data30[7] = { 0xEF, 0x10, 0x0D, 0x04, 0x08, 0x3F, 0x1F };
 	uint8_t data31[6] = { 0xFF, 0x77, 0x01, 0x00, 0x00, 0x13 };
 	uint8_t data32[2] = { 0xEF, 0x08 };
 	uint8_t data33[6] = { 0xFF, 0x77, 0x01, 0x00, 0x00, 0x00 };
 	uint8_t data34[2] = { 0x36, 0x00 };
-	uint8_t data35[2] = { 0x3A, 0x66,  };
+	uint8_t data35[2] = {
+		0x3A,
+		0x66,
+	};
 	uint8_t data36 = 0x11;
 	uint8_t data37 = 0x29;
-
 
 	spi_init(spi1, 1000 * 1000);
 	gpio_set_function(LCD_SPI1_SCK, GPIO_FUNC_SPI);
@@ -127,7 +119,7 @@ void LCD_init()
 	gpio_set_dir(LCD_SPI1_CS, GPIO_OUT);
 	gpio_put(LCD_SPI1_CS, 1);
 
-	// reset LCD
+	/* reset LCD */
 	gpio_init(LCD_RESET);
 	gpio_set_dir(LCD_RESET, GPIO_OUT);
 	gpio_put(LCD_RESET, 1);
@@ -177,7 +169,6 @@ void LCD_init()
 	spi_write(spi1, &data36, 1);
 	EVE_sleep(100);
 	spi_write(spi1, &data37, 1);
-
 }
 
 /*************************** GPIO event process (encoder & button) *******************************/
@@ -234,9 +225,9 @@ void gpio_callback(uint gpio, uint32_t events)
 }
 
 /********************************* encoder related *************************************/
-void encoder_read(int* data)
+void encoder_read(int *data)
 {
-	static int16_t prev = 0; // save the value from last polling
+	static int16_t prev = 0; /* save the value from last polling */
 
 	if (encoder != prev)
 	{
@@ -250,17 +241,15 @@ void encoder_read(int* data)
 		*data = 0;
 }
 
-
 void encoder_init()
 {
 	gpio_set_irq_enabled_with_callback(ENCODER_PIN_A, GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true, &gpio_callback);
-
 }
 
 /********************************* button related *************************************/
-void button_read(int* data)
+void button_read(int *data)
 {
-	static int16_t prev = 0; // save the value from last polling
+	static int16_t prev = 0; /* save the value from last polling */
 
 	if (button != prev)
 	{

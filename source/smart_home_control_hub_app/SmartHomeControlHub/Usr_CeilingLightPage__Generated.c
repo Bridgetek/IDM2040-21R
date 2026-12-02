@@ -19,9 +19,10 @@ static ft_int16_t Usr_CeilingLightPage_ESD_RangeSlider_Min__Property(void *conte
 static ft_int16_t Usr_CeilingLightPage_ESD_RangeSlider_Max__Property(void *context) { return 255; }
 static ft_int16_t Usr_CeilingLightPage_ESD_RangeSlider_Step__Property(void *context) { return 10; }
 static ft_int16_t Usr_CeilingLightPage_ESD_RangeSlider_Value__Property(void *context);
-static uint8_t Usr_CeilingLightPage_ESD_Label_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_CeilingLightPage_ESD_Label_Font__Property(void *context) { return 29L; }
 static const char * Usr_CeilingLightPage_ESD_Label_Text__Property(void *context) { return "Ceiling Light"; }
 static ft_uint16_t Usr_CeilingLightPage_ESD_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_CeilingLightPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_uint8_t Usr_CeilingLightPage_ESD_Image_Button_2_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_CeilingLightPage_ESD_Image_Button_2_BitmapNormal__Property(void *context) { return power_circle_64_0(); }
 static ft_uint8_t Usr_CeilingLightPage_ESD_Image_Button_MinAlpha__Property(void *context) { return 0; }
@@ -119,9 +120,11 @@ void Usr_CeilingLightPage__ESD_Label__Initializer(Usr_CeilingLightPage *context)
 	object->Widget.LocalY = 407;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CeilingLightPage_ESD_Label_Font__Property;
 	object->Text = Usr_CeilingLightPage_ESD_Label_Text__Property;
 	object->AlignX = Usr_CeilingLightPage_ESD_Label_AlignX__Property;
+	object->AlignY = Usr_CeilingLightPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

@@ -20,12 +20,16 @@ static Ft_Esd_BitmapCell Usr_AirConPage_ESD_Image_1_BitmapCell__Property(void *c
 static Ft_Esd_BitmapCell Usr_AirConPage_ESD_Image_BitmapCell__Property(void *context) { return snow_icon_0(); }
 static const char * Usr_AirConPage_ESD_Label_2_1_1_1_Text__Property(void *context) { return "Fan"; }
 static ft_uint16_t Usr_AirConPage_ESD_Label_2_1_1_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_AirConPage_ESD_Label_2_1_1_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static const char * Usr_AirConPage_ESD_Label_2_1_1_Text__Property(void *context) { return "Heat"; }
 static ft_uint16_t Usr_AirConPage_ESD_Label_2_1_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_AirConPage_ESD_Label_2_1_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static const char * Usr_AirConPage_ESD_Label_2_1_Text__Property(void *context) { return "Cool"; }
 static ft_uint16_t Usr_AirConPage_ESD_Label_2_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_AirConPage_ESD_Label_2_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static const char * Usr_AirConPage_ESD_Label_2_Text__Property(void *context) { return "Humid"; }
 static ft_uint16_t Usr_AirConPage_ESD_Label_2_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_AirConPage_ESD_Label_2_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static Ft_Esd_Theme * Usr_AirConPage_Humid_Button_Theme__Property(void *context) { return Ft_Esd_Theme_LightBlue(); }
 static const char * Usr_AirConPage_Humid_Button_Text__Property(void *context) { return ""; }
 static Ft_Esd_Theme * Usr_AirConPage_Fan_Button_Theme__Property(void *context) { return Ft_Esd_Theme_LightBlue(); }
@@ -34,8 +38,9 @@ static Ft_Esd_Theme * Usr_AirConPage_Heat_Button_Theme__Property(void *context) 
 static const char * Usr_AirConPage_Heat_Button_Text__Property(void *context) { return ""; }
 static Ft_Esd_Theme * Usr_AirConPage_Cool_Button_Theme__Property(void *context) { return Ft_Esd_Theme_LightBlue(); }
 static const char * Usr_AirConPage_Cool_Button_Text__Property(void *context) { return ""; }
-static uint8_t Usr_AirConPage_ESD_Label_Font__Property(void *context) { return 30; }
+static Esd_FontHandle Usr_AirConPage_ESD_Label_Font__Property(void *context) { return 30L; }
 static const char * Usr_AirConPage_ESD_Label_Text__Property(void *context) { return "Air conditioner"; }
+static ft_uint16_t Usr_AirConPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_int32_t Usr_AirConPage_ESD_Rectangle_Widget_4_Radius__Property(void *context) { return 24L; }
 static ft_argb32_t Usr_AirConPage_ESD_Rectangle_Widget_4_Color__Property(void *context) { return 0x59000000UL; }
 
@@ -196,8 +201,10 @@ void Usr_AirConPage__ESD_Label_2_1_1_1__Initializer(Usr_AirConPage *context)
 	object->Widget.LocalY = 350;
 	object->Widget.LocalWidth = 78;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Text = Usr_AirConPage_ESD_Label_2_1_1_1_Text__Property;
 	object->AlignX = Usr_AirConPage_ESD_Label_2_1_1_1_AlignX__Property;
+	object->AlignY = Usr_AirConPage_ESD_Label_2_1_1_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -211,8 +218,10 @@ void Usr_AirConPage__ESD_Label_2_1_1__Initializer(Usr_AirConPage *context)
 	object->Widget.LocalY = 350;
 	object->Widget.LocalWidth = 78;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Text = Usr_AirConPage_ESD_Label_2_1_1_Text__Property;
 	object->AlignX = Usr_AirConPage_ESD_Label_2_1_1_AlignX__Property;
+	object->AlignY = Usr_AirConPage_ESD_Label_2_1_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -226,8 +235,10 @@ void Usr_AirConPage__ESD_Label_2_1__Initializer(Usr_AirConPage *context)
 	object->Widget.LocalY = 350;
 	object->Widget.LocalWidth = 78;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Text = Usr_AirConPage_ESD_Label_2_1_Text__Property;
 	object->AlignX = Usr_AirConPage_ESD_Label_2_1_AlignX__Property;
+	object->AlignY = Usr_AirConPage_ESD_Label_2_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -241,8 +252,10 @@ void Usr_AirConPage__ESD_Label_2__Initializer(Usr_AirConPage *context)
 	object->Widget.LocalY = 350;
 	object->Widget.LocalWidth = 78;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Text = Usr_AirConPage_ESD_Label_2_Text__Property;
 	object->AlignX = Usr_AirConPage_ESD_Label_2_AlignX__Property;
+	object->AlignY = Usr_AirConPage_ESD_Label_2_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -329,8 +342,10 @@ void Usr_AirConPage__ESD_Label__Initializer(Usr_AirConPage *context)
 	object->Widget.LocalY = 48;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_AirConPage_ESD_Label_Font__Property;
 	object->Text = Usr_AirConPage_ESD_Label_Text__Property;
+	object->AlignY = Usr_AirConPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

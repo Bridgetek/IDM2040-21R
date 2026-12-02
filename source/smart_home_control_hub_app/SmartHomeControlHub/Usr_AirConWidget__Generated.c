@@ -10,14 +10,14 @@ C Source
 #include "Esd_Context.h"
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
-static int Usr_AirConWidget_ESD_Line_Widget_1_2_linewidth__Property(void *context);
 static ft_argb32_t Usr_AirConWidget_ESD_Line_Widget_1_2_color__Property(void *context) { return 0xff00aaffUL; }
-static int Usr_AirConWidget_ESD_Line_Widget_1_1_linewidth__Property(void *context);
+static int Usr_AirConWidget_ESD_Line_Widget_1_2_linewidth__Property(void *context);
 static ft_argb32_t Usr_AirConWidget_ESD_Line_Widget_1_1_color__Property(void *context) { return 0xff00aaffUL; }
-static int Usr_AirConWidget_ESD_Line_Widget_1_linewidth__Property(void *context);
+static int Usr_AirConWidget_ESD_Line_Widget_1_1_linewidth__Property(void *context);
 static ft_argb32_t Usr_AirConWidget_ESD_Line_Widget_1_color__Property(void *context) { return 0xff00aaffUL; }
-static int Usr_AirConWidget_ESD_Line_Widget_linewidth__Property(void *context);
+static int Usr_AirConWidget_ESD_Line_Widget_1_linewidth__Property(void *context);
 static ft_argb32_t Usr_AirConWidget_ESD_Line_Widget_color__Property(void *context) { return 0xff00aaffUL; }
+static int Usr_AirConWidget_ESD_Line_Widget_linewidth__Property(void *context);
 static ft_int32_t Usr_AirConWidget_ESD_Rectangle_Widget_2_Radius__Property(void *context);
 static ft_argb32_t Usr_AirConWidget_ESD_Rectangle_Widget_2_Color__Property(void *context) { return 0xffd1e3ebUL; }
 static ft_int32_t Usr_AirConWidget_AirConCase_Radius__Property(void *context);
@@ -57,8 +57,8 @@ void Usr_AirConWidget__ESD_Line_Widget_1_2__Initializer(Usr_AirConWidget *contex
 	object->Widget.LocalY = 54;
 	object->Widget.LocalWidth = -7;
 	object->Widget.LocalHeight = 18;
-	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_1_2_linewidth__Property;
 	object->color = Usr_AirConWidget_ESD_Line_Widget_1_2_color__Property;
+	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_1_2_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Positioning);
 }
 
@@ -72,8 +72,8 @@ void Usr_AirConWidget__ESD_Line_Widget_1_1__Initializer(Usr_AirConWidget *contex
 	object->Widget.LocalY = 54;
 	object->Widget.LocalWidth = -7;
 	object->Widget.LocalHeight = 18;
-	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_1_1_linewidth__Property;
 	object->color = Usr_AirConWidget_ESD_Line_Widget_1_1_color__Property;
+	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_1_1_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Positioning);
 }
 
@@ -87,8 +87,8 @@ void Usr_AirConWidget__ESD_Line_Widget_1__Initializer(Usr_AirConWidget *context)
 	object->Widget.LocalY = 54;
 	object->Widget.LocalWidth = -7;
 	object->Widget.LocalHeight = 18;
-	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_1_linewidth__Property;
 	object->color = Usr_AirConWidget_ESD_Line_Widget_1_color__Property;
+	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_1_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Positioning);
 }
 
@@ -102,8 +102,8 @@ void Usr_AirConWidget__ESD_Line_Widget__Initializer(Usr_AirConWidget *context)
 	object->Widget.LocalY = 53;
 	object->Widget.LocalWidth = -7;
 	object->Widget.LocalHeight = 18;
-	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_linewidth__Property;
 	object->color = Usr_AirConWidget_ESD_Line_Widget_color__Property;
+	object->linewidth = Usr_AirConWidget_ESD_Line_Widget_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Positioning);
 }
 

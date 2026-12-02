@@ -31,7 +31,7 @@ Header
 #define Ft_Esd_Line_CLASSID 0xCE50BCE9
 ESD_SYMBOL(Ft_Esd_Line_CLASSID, Type = esd_classid_t)
 
-ESD_WIDGET(Ft_Esd_Line, Include = "Ft_Esd_Line.h", Callback, DisplayName = "ESD Line Widget", Category = EsdBasicWidgets, Icon = ":/icons/layer-shape-line.png", X = 0, Y = 0, Width = 400, Height = 300)
+ESD_WIDGET(Ft_Esd_Line, Include = "Ft_Esd_Line.h", Callback, DisplayName = "ESD Line Widget", Category = EsdBasicWidgets, Icon = ":/icons/layer-shape-line.png", X = 71, Y = 48, Width = 273, Height = 300)
 typedef struct
 {
 	union
@@ -39,11 +39,12 @@ typedef struct
 		void *Owner;
 		Ft_Esd_Widget Widget;
 	};
-	/* line width */
-	ESD_INPUT(linewidth, Type = int, Default = 16)
-	int(* linewidth)(void *context);
 	ESD_INPUT(color, Type = ft_argb32_t, Default = #fafafa)
 	ft_argb32_t(* color)(void *context);
+	ESD_INPUT(linewidth, DisplayName = "Line Thickness", Type = int, Min = 1, Max = 500, Default = 16)
+	int(* linewidth)(void *context);
+	ESD_INPUT(LineDirection, DisplayName = "Line Direction", Type = Esd_LineDirection, Default = ESD_LINE_SLANT_RIGHT_LEFT)
+	ft_uint8_t(* LineDirection)(void *context);
 } Ft_Esd_Line;
 
 void Ft_Esd_Line__Initializer(Ft_Esd_Line *context);

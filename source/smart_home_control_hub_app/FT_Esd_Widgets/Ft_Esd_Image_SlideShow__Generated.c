@@ -17,7 +17,7 @@ This part is Right to Left.
 #include "Esd_Math.h"
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
-int Ft_Esd_Image_SlideShow_Array_Input__Default(void *context, size_t *size) { *size = 0; return NULL; }
+Esd_BitmapCell *Ft_Esd_Image_SlideShow_Array_Input__Default(void *context, size_t *size) { *size = 0; return NULL; }
 
 static Ft_Esd_BitmapCell Ft_Esd_Image_SlideShow_ESD_Image_2_BitmapCell__Property(void *context);
 static Ft_Esd_BitmapCell Ft_Esd_Image_SlideShow_ESD_Image_BitmapCell__Property(void *context);
@@ -157,13 +157,13 @@ void Ft_Esd_Image_SlideShow_Update__Builtin(Ft_Esd_Image_SlideShow *context)
 	void *owner = context->Owner;
 	int 	arrayIndex = context->Variable_3;
 	size_t sizeAry = 0;
-	Esd_BitmapCell* ptrAry = context->Array_Input(context, &sizeAry);
+	Esd_BitmapCell *ptrAry = context->Array_Input(context, &sizeAry);
 	int update_variable = sizeAry;
 	context->totalNum = update_variable;
 	int 	arrayIndex_1 = context->Variable_3;
 	if(arrayIndex_1<0)  arrayIndex_1=0;
 	size_t sizeAry_1 = 0;
-	Esd_BitmapCell* ptrAry_1 = context->Array_Input(context, &sizeAry_1);
+	Esd_BitmapCell *ptrAry_1 = context->Array_Input(context, &sizeAry_1);
 	Esd_BitmapCell update_variable_1;
 	if(sizeAry_1 > 0) {
 		arrayIndex_1 = arrayIndex_1%sizeAry_1;

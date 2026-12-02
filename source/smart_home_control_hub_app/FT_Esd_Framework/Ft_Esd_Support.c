@@ -32,15 +32,15 @@
 #include "Ft_Esd_Core.h"
 
 /// A function to get milliseconds for current frame
-ESD_FUNCTION(Ft_Esd_GetMillis, Type = ft_uint32_t, DisplayName = "Get Milliseconds", Category = EsdUtilities)
+ESD_FUNCTION(Ft_Esd_GetMillis, Type = ft_uint32_t, DisplayName = "Get Milliseconds", Category = _GroupHidden)
 ft_uint32_t Ft_Esd_GetMillis() { return Esd_CurrentContext->Millis; }
 
 /// A function to get the difference in milliseconds since last frame Update call
-ESD_FUNCTION(Ft_Esd_GetDeltaMs, Type = ft_uint32_t, DisplayName = "Get Delta Ms", Category = EsdUtilities)
+ESD_FUNCTION(Ft_Esd_GetDeltaMs, Type = ft_uint32_t, DisplayName = "Get Delta Ms", Category = _GroupHidden)
 ft_uint32_t Ft_Esd_GetDeltaMs() { return Esd_CurrentContext->DeltaMs; }
 
 /// A function to get the current HAL context data structure
-ESD_FUNCTION(Ft_Esd_GetHost, Type = EVE_HalContext *, DisplayName = "Get EVE Host", Category = EsdUtilities)
+ESD_FUNCTION(Ft_Esd_GetHost, Type = EVE_HalContext *, DisplayName = "Get EVE Host", Category = _GroupHidden)
 EVE_HalContext *Ft_Esd_GetHost() { return Ft_Esd_Host; }
 
 

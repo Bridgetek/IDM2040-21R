@@ -57,6 +57,7 @@ void Ft_Esd_Layout_Switch_Update(Ft_Esd_Layout_Switch *context)
 						context->Next = child;
 						Esd_CoWidget_PopupSpinner();
 						context->Widget.Recalculate = 1;
+						Esd_RequestRender();
 						break;
 					}
 					current = child;

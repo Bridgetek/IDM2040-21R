@@ -1,7 +1,7 @@
 /*
 BT8XX Emulator Library
 Copyright (C) 2013-2016  Future Technology Devices International Ltd
-Copyright (C) 2016-2022  Bridgetek Pte Lte
+Copyright (C) 2016-2024  Bridgetek Pte Lte
 Author: Jan Boon <jan.boon@kaetemi.be>
 */
 
@@ -24,8 +24,15 @@ typedef char eve_tchar_t;
 #endif
 #endif
 
-// API version is increased whenever BT8XXEMU_EmulatorParameters format changes or functions are modified
-#define BT8XXEMU_VERSION_API 12
+#ifdef _WIN32
+#define EVE_TCHAR_UTF16
+#endif
+
+/**
+* API version is increased whenever BT8XXEMU_EmulatorParameters format changes or functions are modified.
+* Current release DLL can also be dropped into existing applications targeting older API versions 11, 12, 16 and 19 using the older headers.
+*/
+#define BT8XXEMU_VERSION_API 20
 
 #ifdef BT8XXEMU_REMOTE
 #ifndef _WIN32
@@ -40,7 +47,7 @@ typedef char eve_tchar_t;
 #ifdef _WIN32
 #define BT8XXEMU_API __declspec(dllexport)
 #else
-#define BT8XXEMU_API
+#define BT8XXEMU_API __attribute__((visibility("default")))
 #endif
 #else
 #ifdef _WIN32
@@ -55,24 +62,27 @@ typedef char eve_tchar_t;
 
 #ifdef __cplusplus
 
-namespace BT8XXEMU
-{
+namespace BT8XXEMU {
 class Emulator;
 class Flash;
+class SleepWake;
 }
 
 typedef BT8XXEMU::Emulator BT8XXEMU_Emulator;
 typedef BT8XXEMU::Flash BT8XXEMU_Flash;
+typedef BT8XXEMU::SleepWake BT8XXEMU_SleepWake;
 
 #elif defined(BT8XXEMU_REMOTE)
 
 typedef struct BT8XXEMUC_Remote BT8XXEMU_Emulator;
 typedef struct BT8XXEMUC_Remote BT8XXEMU_Flash;
+typedef struct BT8XXEMUC_Remote BT8XXEMU_SleepWake;
 
 #else
 
 typedef void BT8XXEMU_Emulator;
 typedef void BT8XXEMU_Flash;
+typedef void BT8XXEMU_SleepWake;
 
 #endif /* #ifdef __cplusplus */
 
@@ -99,6 +109,8 @@ typedef enum
 	BT8XXEMU_EmulatorBT816 = 0x0816,
 	BT8XXEMU_EmulatorBT817 = 0x0817,
 	BT8XXEMU_EmulatorBT818 = 0x0818,
+	BT8XXEMU_EmulatorBT819 = 0x0819,
+	BT8XXEMU_EmulatorBT820 = 0x0820,
 } BT8XXEMU_EmulatorMode;
 
 typedef enum
@@ -129,8 +141,43 @@ typedef enum
 	BT8XXEMU_EmulatorEnableBackgroundPerformance = 0x800,
 	// enable performance adjustments for the main MCU thread (default: on)
 	BT8XXEMU_EmulatorEnableMainPerformance = 0x1000,
-	// enable HSF preview (default: on for bt817 and up, off otherwise)
+	// enable HSF preview (default: on for bt817 and up, off otherwise, not applicable to bt820)
 	BT8XXEMU_EmulatorEnableHSFPreview = 0x2000,
+	// enable SD card write protection (default: on, applicable to bt820 only)
+	// can be changed at runtime when switching SD card image
+	BT8XXEMU_EmulatorEnableSDCardReadOnly = 0x4000,
+	// enable RAM_G to reserve the maximum 2GB address space, regardless of the actual size (default: on)
+	// this is useful for guarding the program against overflows in the render engine
+	// does not actually use more RAM, since it is merely a reserved virtual address space
+	BT8XXEMU_EmulatorEnableRamGMaxReserve = 0x8000,
+	// enable RAM_G to commit the maximum 2GB address space (default: off)
+	// this will allocate the full address space, which will use more RAM
+	// may be used to mitigate any overflows in the render engine
+	// on Linux, this setting makes no difference, as the kernel commits on demand
+	BT8XXEMU_EmulatorEnableRamGMaxCommit = 0x10000,
+	// BT820: when REG_SO_SOURCE is SWAPCHAIN_0, send each frame to the Graphics callback or window immediately after rendering
+	// (default: off). This reduces tool latency while preserving swapchain advancement and frame pacing at scanout.
+	// If no render callback occurred since the previous scanout, scanout sends an unchanged-frame callback to maintain the
+	// callback rate. Other scanout sources, including direct RAM addresses, are still presented at scanout
+	BT8XXEMU_EmulatorEnableFastForwardSwapchain = 0x20000,
+	// [API 19] With an all-zero RendererDeviceUuid, prefer a discrete GPU if one is available (default: on).
+	// Takes priority over BT8XXEMU_EmulatorHybridIntegratedRenderer. Use BT8XXEMU_getRenderer to query the selected renderer
+	BT8XXEMU_EmulatorPreferDedicatedRenderer = 0x40000,
+	// [API 19] enable hybrid mode when an integrated renderer is selected (default: on)
+	// with an all zero RendererDeviceUuid, also makes integrated renderers eligible for automatic selection when no discrete
+	// renderer was chosen. Without this flag, automatic selection falls back to software when no discrete renderer was chosen
+	// a selected integrated renderer runs alone when hybrid mode is unavailable, or when explicitly selected without this flag
+	BT8XXEMU_EmulatorHybridIntegratedRenderer = 0x80000,
+	// [API 19] turn the default output window back from the rotation each frame was rendered with: REG_ROTATE, or on BT820
+	// the REG_RE_ROTATE of the presented frame (default: off). A portrait UI then shows upright and mirrors are undone, and the
+	// mouse touches the panel pixel it shows. The Graphics callback receives the panel output unturned. Can be changed at
+	// runtime, BT8XXEMU_setWindowRotate selects a fixed rotation instead
+	BT8XXEMU_EmulatorEnableWindowRotate = 0x100000,
+	// [API 20] On Windows, let the graphics render workers use time-critical priority and follow the graphics master's
+	// priority adjustments (default: off). This can delay other threads, including the host application's UI when the
+	// emulator runs in-process. When disabled, render workers stay at normal priority. Dynamic priority boosting is
+	// disabled in either mode. This flag has no effect on Linux
+	BT8XXEMU_EmulatorRealtimeRenderThreads = 0x200000,
 
 } BT8XXEMU_EmulatorFlags;
 
@@ -144,6 +191,13 @@ typedef enum
 	BT8XXEMU_FrameChanged = 0x04,
 	// frame rendered right after display list swap
 	BT8XXEMU_FrameSwap = 0x08,
+	// [API 19] the current render state still matches the state used for rendering the frame. On BT820, rendering
+	// an intermediate target clears this flag; rendering a display target sets it again. Always set on EVE1 to EVE4
+	BT8XXEMU_FrameCurrentState = 0x10,
+	// [API 19] the renderer device of BT8XXEMU_getRenderer rendered the frame, alone or together with the CPU in hybrid
+	// mode. Clear when the software renderer did, e.g. while a renderer device is still starting up or failed to render.
+	// On BT820 the flag follows the pixels: a frame copied from one rendered on the device keeps it
+	BT8XXEMU_FrameAccelerated = 0x20,
 
 	// NOTE: Difference between FrameChanged and FrameBufferChanged is that
 	// FrameChanged will only be true if the content of the frame changed,
@@ -167,9 +221,41 @@ typedef enum
 
 } BT8XXEMU_FrameFlags;
 
+// [API 19] Flags of a BT8XXEMU_RenderTarget
+typedef enum
+{
+	// the buffer is used for scanout, as configured by REG_SO_SOURCE. Clear for an intermediate render target
+	BT8XXEMU_RenderTargetScanout = 0x01,
+	// the display list swap changed the contents of the render target buffer. Clear otherwise, or when the target is invalid
+	BT8XXEMU_RenderTargetChanged = 0x02,
+	// the renderer device of BT8XXEMU_getRenderer rendered the pixels of the target, alone or together with the CPU in
+	// hybrid mode. Clear when the software renderer did, e.g. while a renderer device is still starting up or failed to render.
+	// A target copied from, or left unchanged as, an earlier render keeps the flag of that render
+	BT8XXEMU_RenderTargetAccelerated = 0x04,
+
+} BT8XXEMU_RenderTargetFlags;
+
+// [API 19] Target rendered by EVE5 after a display list swap, see BT8XXEMU_EmulatorParameters::RenderTarget
 typedef struct
 {
-	// Microcontroller main function. This will be run on a new thread managed by the emulator. When not provided the calling thread is assumed to be the MCU thread
+	// The address in RAM_G where the render engine wrote the frame. REG_RE_DEST, or the PTR of a SWAPCHAIN_0 entry
+	uint32_t Address;
+	// REG_RE_FORMAT
+	uint32_t Format;
+	// The size as written by the render engine. REG_RE_W rounded down to a multiple of 16 (1 to 15 counts as 2048), and REG_RE_H
+	uint32_t Width;
+	uint32_t Height;
+	// REG_RE_ROTATE and REG_RE_DITHER
+	uint32_t Rotate;
+	uint32_t Dither;
+	// See BT8XXEMU_RenderTargetFlags
+	BT8XXEMU_RenderTargetFlags Flags;
+} BT8XXEMU_RenderTarget;
+
+typedef struct
+{
+	// Microcontroller main function. This will be run on a new thread managed by the emulator.
+	// When not provided the calling thread is assumed to be the MCU thread
 	void (*Main)(BT8XXEMU_Emulator *sender, void *context);
 	// See EmulatorFlags.
 	int Flags;
@@ -179,24 +265,45 @@ typedef struct
 	// The default mouse pressure, default 0 (maximum).
 	// See REG_TOUCH_RZTRESH, etc.
 	uint32_t MousePressure;
-	// External frequency. See CLK, etc.
+	// External frequency in Hz. See CLK, etc. Default 0 uses internal clock.
+	// On BT820 this refers to the input to SYSPLL (PLL1). Default 0 uses the
+	// default oscillator value of 38.4 MHz. The SYSPLL output value is passed through 
+	// the SYSCLK divider to obtain the system clock, and through TXCLK for PCLK.
+	// The default SYSPLL multiplier 15 gives a 576 MHz SYSPLL output.
+	// For SYSCLK, the default divider 8 results in a 72 MHz system clock,
+	// configured from (SYSCLKDIV+1). The pixel clock, or scan clock,
+	// is configured from (TXCLKDIV+1), also with a default divider of 8,
+	// resulting in a 72 MHz pixel clock. Using the pixel clock, the frame
+	// rate can be calculated as (72 MHz / (HCYCLE * VCYCLE)).
 	uint32_t ExternalFrequency;
 
 	// Reduce graphics processor threads by specified number, default 0
 	// Necessary when doing very heavy work on the MCU or Coprocessor
 	uint32_t ReduceGraphicsThreads;
 
-	// Sleep function for MCU thread usage throttle. Defaults to generic system sleep
+	// [API 19] UUID of the GPU to use, from BT8XXEMU_rendererDevices.
+	// An all-zero UUID (the default) selects a renderer using BT8XXEMU_EmulatorPreferDedicatedRenderer and
+	// BT8XXEMU_EmulatorHybridIntegratedRenderer. With neither flag set, it selects the CPU renderer.
+	// On Windows, automatic GPU selection prefers Direct3D 12 for NVIDIA and Intel GPUs, and Vulkan for other vendors.
+	uint8_t RendererDeviceUuid[16];
+
+	// Sleep function for MCU thread usage throttle, defaults to BT8XXEMU_SleepWake implementation.
+	// This must implement a high resolution sleep function.
+	// A corresponding wake function must be provided.
+	// For reference, see:
+	// - https://randomascii.wordpress.com/2020/10/04/windows-timer-resolution-the-great-rule-change/
+	// - https://github.com/python/cpython/issues/89592
 	void (*MCUSleep)(BT8XXEMU_Emulator *sender, void *context, int ms);
 
+	// Wake function for MCU thread usage throttle, defaults to BT8XXEMU_SleepWake implementation.
+	// This may be called whenever registers that the MCU is waiting for are written to.
+	void (*MCUWake)(BT8XXEMU_Emulator *sender, void *context);
+
 	// Replaces the default builtin ROM with a custom ROM from a file.
-	// NOTE: String is copied and may be deallocated after call to run(...)
 	eve_tchar_t RomFilePath[260];
 	// Replaces the default builtin OTP with a custom OTP from a file.
-	// NOTE: String is copied and may be deallocated after call to run(...)
 	eve_tchar_t OtpFilePath[260];
 	// Replaces the builtin coprocessor ROM.
-	// NOTE: String is copied and may be deallocated after call to run(...)
 	eve_tchar_t CoprocessorRomFilePath[260];
 
 	// Graphics driverless mode
@@ -210,16 +317,33 @@ typedef struct
 	// The output parameter is false (0) when the display is turned off.
 	// The contents of the buffer pointer are undefined after this
 	// function returns. Create a copy to use it on another thread.
+	// On BT820 the device state during the Graphics callback corresponds to the state at scanout
+	// (except when fast-forward is enabled), not to the render engine state of the buffer.
 	// Return false (0) when the application must exit, otherwise return true (1).
 	int (*Graphics)(BT8XXEMU_Emulator *sender, void *context, int output, const argb8888 *buffer, uint32_t hsize, uint32_t vsize, BT8XXEMU_FrameFlags flags);
 
-	// Interrupt handler
-	// void (*Interrupt)(void *sender, void *context);
+	// [API 19] BT820 render-engine callback. Called on the render thread after processing each display list swap,
+	// for both intermediate and display targets, including copied or unchanged targets.
+	// The rendered buffer is guaranteed to exist in RAM_G at the reported address until this call returns,
+	// unless the address is written to outside of the render process.
+	void (*RenderTarget)(BT8XXEMU_Emulator *sender, void *context, const BT8XXEMU_RenderTarget *target);
+
+	// [API 19] Interrupt callback, called when INT_N asserts: REG_INT_EN is set, and a flag of REG_INT_FLAGS is set in REG_INT_MASK.
+	// May run on an emulator thread or on a caller's thread, for example during an SPI write to REG_INT_EN.
+	// Return immediately without blocking or calling back into the emulator. Notify the interrupt-service thread,
+	// which should read REG_INT_FLAGS to identify and acknowledge the sources, as a hardware host would.
+	// Concurrent interrupt sources may cause extra callbacks; use the flags to determine what needs servicing.
+	// Reading REG_INT_FLAGS clears the flags except for sources held active. In particular, INT_TAG stays set after
+	// a render changes REG_TOUCH_TAG until the next render. If enabled in REG_INT_MASK, it keeps INT_N asserted.
+	// See BT8XXEMU_hasInterrupt for the current level
+	void (*Interrupt)(BT8XXEMU_Emulator *sender, void *context);
 
 	// Log callback
 	void (*Log)(BT8XXEMU_Emulator *sender, void *context, BT8XXEMU_LogType type, const char *message);
 
-	// Safe exit. Called when the emulator window is closed
+	// Safe exit. Called when the emulator window is closed.
+	// When using sleep functions in the main thread, it may be necessary to wake the thread when this is called.
+	// The application should set one or more flags to exit the main loop once all emulator windows are closed.
 	void (*Close)(BT8XXEMU_Emulator *sender, void *context);
 
 	// User context that will be passed along to callbacks
@@ -228,33 +352,139 @@ typedef struct
 	// Flash device to connect with, default NULL
 	BT8XXEMU_Flash *Flash;
 
+	// RAM_G size in bytes, applicable to 5th gen EVE (BT820 series) only, default 1GiB
+	ptrdiff_t RamGSizeBytes;
+
+	// SD card image file to mount (BT820 series), the file must already exist, defaults to an empty string
+	eve_tchar_t SDCardFilePath[260];
+
 } BT8XXEMU_EmulatorParameters;
+
+// Device type reported by the driver for an entry in BT8XXEMU_rendererDevices
+typedef enum
+{
+	BT8XXEMU_RendererOther = 0,
+	BT8XXEMU_RendererIntegrated = 1,
+	BT8XXEMU_RendererDiscrete = 2,
+	BT8XXEMU_RendererVirtual = 3,
+	BT8XXEMU_RendererCpu = 4, // A CPU implementation of the graphics API, such as WARP
+	BT8XXEMU_RendererSoftware = 5, // The emulator's own CPU renderer, all zero Uuid, from BT8XXEMU_getRenderer
+} BT8XXEMU_RendererType;
+
+// [API 19] Flags returned by BT8XXEMU_getRenderer
+typedef enum
+{
+	// the renderer device renders together with the CPU (BT8XXEMU_EmulatorHybridIntegratedRenderer)
+	BT8XXEMU_RendererStateHybrid = 0x01,
+	// the renderer device is still starting up, and the CPU renders the frames until it is ready, without BT8XXEMU_FrameAccelerated
+	BT8XXEMU_RendererStateStarting = 0x02,
+
+} BT8XXEMU_RendererState;
 
 typedef struct
 {
-	// Device type, by library name, default "mx25lemu"
+	// Device name, UTF-8
+	char Name[256];
+	// Identifies the device across processes and runs, for BT8XXEMU_EmulatorParameters RendererDeviceUuid
+	uint8_t Uuid[16];
+	BT8XXEMU_RendererType Type;
+	// PCI vendor and device ID where applicable
+	uint32_t VendorId;
+	uint32_t DeviceId;
+
+} BT8XXEMU_RendererDevice;
+
+// [API 20] How a flash instance stores its array
+typedef enum
+{
+	// The backing of BT8XXEMU_Flash_defaultsEx for the EVE generation: Sparse for the BT820,
+	// Memory otherwise. Without a generation, BT8XXEMU_Flash_defaults and the flash library
+	// take it as Memory
+	BT8XXEMU_FlashBackingDefault = 0,
+	// A flat buffer in memory, loaded from the data file. Writes are lost with the instance
+	BT8XXEMU_FlashBackingMemory,
+	// The data file memory mapped as the flat buffer, grown to the flash size. Writes persist
+	// to the file; a folder volume is written into it as well
+	BT8XXEMU_FlashBackingFile,
+	// A flat buffer in a temporary file that is memory mapped and deleted with the instance.
+	// Writes are lost. The file holds the array, so the pages the emulator does not touch
+	// stay out of memory
+	BT8XXEMU_FlashBackingTemporary,
+	// No flat buffer. Reads use modified pages first, then the folder volume where it applies,
+	// then the data file, with erased bytes beyond the file's end. BT8XXEMU_Flash_data returns NULL.
+	// The BT815 to BT819 graphics processor requires a flat buffer to render bitmaps from flash.
+	// The coprocessor can read every backing through SPI
+	BT8XXEMU_FlashBackingSparse,
+
+} BT8XXEMU_FlashBacking;
+
+// [API 20] The filesystem a folder volume is laid out as
+typedef enum
+{
+	// No folder volume, as without a folder path
+	BT8XXEMU_FlashFilesystemNone = 0,
+	// FAT32 volume built by bt8xxemu_fat32. Pass its byte offset to CMD_FLASHFSATTACH in the
+	// BT819 ROM or BT820 flashfs patch. Volumes below 32.5 MiB have fewer than 65525 clusters;
+	// the coprocessor can read these, but host FAT readers reject them
+	BT8XXEMU_FlashFilesystemFat32,
+	// LittleFS using the same flash geometry as EVE_LittleFS and the ESD flash builder.
+	// The volume extends from VolumeOffset to the end of flash. Each filesystem block is
+	// one erase block (4 KiB on NOR); the read unit is 64 bytes and the program unit is one page
+	// (256 bytes on NOR). Files use contiguous reservations that the device reads by
+	// address; .esdm sidecars are regular files
+	BT8XXEMU_FlashFilesystemLittleFs,
+
+} BT8XXEMU_FlashFilesystem;
+
+typedef struct
+{
+	// [API 19] Flash library, default "btflashemu", which contains every
+	// bundled flash chip. A custom flash library is named by its file name
+	// without extension. Blank selects "btflashemu"
+	eve_tchar_t LibraryName[26];
+
+	// Exact part name or family name from the device list of the library
+	// (BT8XXEMU_Flash_list), default blank. Blank selects the part that
+	// works with the default flash driver blob at the requested size.
+	// The former library names "mx25l" and "mx25lemu" are treated as blank
 	eve_tchar_t DeviceType[26];
 
-	// Size of the flash memory in bytes, default 8MB
+	// Size of the flash memory in bytes, default 8MB. With an exact part
+	// name, 0 selects the size of that part, and another size selects the
+	// family of the part at that size
 	ptrdiff_t SizeBytes;
 
 	// Data file to load onto the flash, default NULL
 	eve_tchar_t DataFilePath[260];
 
-	// Internal flash status file, device specific, default NULL
+	// Internal flash status file, device specific, default NULL.
+	// With the File backing, the file is memory mapped and changes are saved
 	eve_tchar_t StatusFilePath[260];
 
-	// Write actions to the flash are persisted to the used file.
-	// This is accomplished by memory mapping the file, instead of
-	// the file being copied to memory. Default false
-	int Persistent;
+	// [API 20] Host folder to expose as a Filesystem volume on flash, default NULL.
+	// The volume overrides the data file from VolumeOffset to the end of flash.
+	// Flash creation fails if the folder does not fit
+	eve_tchar_t FolderPath[260];
+
+	// [API 20] Filesystem of the folder volume, default None: no volume
+	BT8XXEMU_FlashFilesystem Filesystem;
+
+	// [API 20] Byte offset of the folder volume, a multiple of 4096. 0 selects
+	// the default: 4096 bytes, after the flash firmware blob. For LittleFS on
+	// NAND, the default is the start of the second erase block, matching EVE_LittleFS
+	ptrdiff_t VolumeOffset;
+
+	// [API 20] How the array is stored, see BT8XXEMU_FlashBacking. Default
+	// (0) is the backing BT8XXEMU_Flash_defaultsEx selects for the EVE
+	// generation, Memory without one. Replaces Persistent of API 19, whose
+	// nonzero value is the File backing
+	BT8XXEMU_FlashBacking Backing;
 
 	// Print log to standard output. Default false
 	int StdOut;
 
 	// Data buffer that is written to the flash initially,
-	// overriding any existing contents that may have been
-	// loaded from a flash file already, default NULL and 0
+	// overriding the data file and the folder volume, default NULL and 0
 	void *Data;
 	ptrdiff_t DataSizeBytes;
 
@@ -265,6 +495,37 @@ typedef struct
 	void *UserContext;
 
 } BT8XXEMU_FlashParameters;
+
+// [API 19] A flash chip of a flash library
+typedef struct
+{
+	// Exact part name, for example "W25Q64JV", usable as DeviceType
+	eve_tchar_t PartName[26];
+
+	// Family name, for example "W25Q-JV", usable as DeviceType with any SizeBytes
+	eve_tchar_t FamilyName[26];
+
+	// Manufacturer, for example "Winbond"
+	eve_tchar_t ManufacturerName[26];
+
+	// Size of the part in bytes
+	ptrdiff_t SizeBytes;
+
+	// Readable description for a device list in a user interface, for example "Winbond W25Q64JV (8 MiB)"
+	eve_tchar_t Description[64];
+
+} BT8XXEMU_FlashDevice;
+
+// [API 19] The flash chip emulated by a flash emulator instance
+typedef struct
+{
+	// Flash library of the instance
+	eve_tchar_t LibraryName[26];
+
+	// Part and size emulated. PartName is blank when the size is not that of a listed part
+	BT8XXEMU_FlashDevice Device;
+
+} BT8XXEMU_FlashInfo;
 
 #ifdef __cplusplus
 extern "C" {
@@ -279,6 +540,18 @@ BT8XXEMU_API extern const char *BT8XXEMU_version();
 
 // Initialize the default emulator parameters
 BT8XXEMU_API extern void BT8XXEMU_defaults(uint32_t versionApi, BT8XXEMU_EmulatorParameters *params, BT8XXEMU_EmulatorMode mode);
+
+// [API 19] List the host GPUs the renderer can use: the Vulkan 1.1 devices with a compute queue, then on Windows the Direct3D 12
+// devices, named with a " (Direct3D 12)" suffix. On Windows, Intel GPUs are listed as Direct3D 12 devices only.
+// Does not require an emulator instance.
+// Writes up to maxDevices entries into devices, which may be NULL, and returns the number of devices. Returns 0 when no renderer is available.
+BT8XXEMU_API extern int BT8XXEMU_rendererDevices(uint32_t versionApi, BT8XXEMU_RendererDevice *devices, int maxDevices);
+
+// [API 19] Write the selected renderer to device. CPU rendering, including fallback after a GPU failure, is reported as
+// BT8XXEMU_RendererSoftware with an all-zero UUID. Returns BT8XXEMU_RendererState flags: hybrid CPU/GPU rendering
+// (BT8XXEMU_EmulatorHybridIntegratedRenderer), and starting while the device is prepared in the background and the CPU
+// renders the frames. Returns 0 otherwise
+BT8XXEMU_API extern int BT8XXEMU_getRenderer(BT8XXEMU_Emulator *emulator, BT8XXEMU_RendererDevice *device);
 
 // Run the emulator on the current thread. Returns when the emulator is fully stopped when a Main function is supplied, returns when the emulator is fully started otherwise. Parameter versionApi must be set to BT8XXEMU_VERSION_API
 BT8XXEMU_API extern void BT8XXEMU_run(uint32_t versionApi, BT8XXEMU_Emulator **emulator, const BT8XXEMU_EmulatorParameters *params);
@@ -302,7 +575,7 @@ BT8XXEMU_API extern uint8_t BT8XXEMU_transfer(BT8XXEMU_Emulator *emulator, uint8
 // Set chip select. Must be set to 1 to start data transfer, 0 to end. See FT8XX documentation for CS_N
 BT8XXEMU_API extern void BT8XXEMU_chipSelect(BT8XXEMU_Emulator *, int cs);
 
-// Returns 1 if there is an interrupt flag set. Depends on mask. See FT8XX documentation for INT_N
+// Returns 1 while INT_N is asserted: REG_INT_EN is set, and a flag of REG_INT_FLAGS is set in REG_INT_MASK. See FT8XX documentation for INT_N
 BT8XXEMU_API extern int BT8XXEMU_hasInterrupt(BT8XXEMU_Emulator *emulator);
 
 //////////////
@@ -315,8 +588,48 @@ BT8XXEMU_API extern void BT8XXEMU_touchSetXY(BT8XXEMU_Emulator *emulator, int id
 // Reset touch XY. Call once no longer touching when using custom graphics output
 BT8XXEMU_API extern void BT8XXEMU_touchResetXY(BT8XXEMU_Emulator *emulator, int idx);
 
-// Set a single emulation flag on or off. Only PWM and HSF options can be changed at runtime. Returns the value of the flag after the operation
+// Reset the touch transform matrix to default identity, applying current display rotation and mirroring (ROTATE, HSIZE, VSIZE). Call after CMD_CALIBRATE to restore to pixel perfect settings
+BT8XXEMU_API extern void BT8XXEMU_touchTransformReset(BT8XXEMU_Emulator *emulator);
+
+// Set a single emulation flag on or off. Only PWM, HSF and window rotate options can be changed at runtime. Returns the value of the flag after the operation
 BT8XXEMU_API extern int BT8XXEMU_setFlag(BT8XXEMU_Emulator *emulator, BT8XXEMU_EmulatorFlags flag, int value);
+
+// [API 19] Turn the default output window back from a fixed rotation, a CMD_SETROTATE value from 0 to 7 (0 shows the panel
+// output as it is), or with -1 from the rotation of each frame, as BT8XXEMU_EmulatorEnableWindowRotate does. A fixed turn
+// suits an application whose mirror is meant to be seen, such as a right to left layout drawn with a mirrored rotation.
+// Does not affect the Graphics callback
+BT8XXEMU_API extern void BT8XXEMU_setWindowRotate(BT8XXEMU_Emulator *emulator, int rotate);
+
+/////////////
+// SD HOST //
+/////////////
+
+// Use an filesystem image as virtual SD card. BT820 and up only. Returns 1 on success
+BT8XXEMU_API extern int BT8XXEMU_insertSDCardImage(BT8XXEMU_Emulator *emulator, const eve_tchar_t *filePath, int readOnly);
+
+// Mount a folder as a virtual SD card. Writes are stored in-memory and discarded on exit. BT820 and up only. Returns image size on success.
+// The image is the smallest power of two from 64 MiB that holds the folder, or minimumSize if that is larger
+BT8XXEMU_API extern ptrdiff_t BT8XXEMU_insertSDCardFolder(BT8XXEMU_Emulator *emulator, const eve_tchar_t *folderPath, ptrdiff_t minimumSize, int readOnly);
+
+// Ejects the current virtual SD card
+BT8XXEMU_API extern void BT8XXEMU_ejectSDCard(BT8XXEMU_Emulator *emulator);
+
+////////////
+// LVDSRX //
+////////////
+
+// Set behaviour of LVDSRX emulation. State 0: manual, 1: automatic test pattern (TODO)
+// This function also doubles as a disconnection flag, LVDSRX status will read as connected once a writing pointer is requested
+BT8XXEMU_API extern void BT8XXEMU_setLvdsRXState(BT8XXEMU_Emulator *emulator, int state, int width, int height, double freq);
+
+// Get raw pointer to the LVDSRX frame buffer RAM area for writing. Discards any queued frame if the swapchain is full
+// Returns NULL in case the memory area is invalid, or in case the LVDSRX is not enabled or not capturing
+// User is responsible for writing in the correct pixel format (RGB8 / RGB565) and supplying frames at the expected rate
+// This function is thread safe, but the user must ensure that the emulator is not destroyed while the pointer is in use
+BT8XXEMU_API extern void *BT8XXEMU_lvdsRXWp(BT8XXEMU_Emulator *emulator, ptrdiff_t size);
+
+// Commit a frame written to the LVDSRX frame buffer RAM area
+BT8XXEMU_API extern void BT8XXEMU_advanceLvdsRXWp(BT8XXEMU_Emulator *emulator);
 
 ///////////
 // FLASH //
@@ -324,8 +637,19 @@ BT8XXEMU_API extern int BT8XXEMU_setFlag(BT8XXEMU_Emulator *emulator, BT8XXEMU_E
 
 #ifndef BT8XXEMU_FLASH_LIBRARY
 
-// Initialize the default flash emulator parameters
+// Initialize the default flash emulator parameters: the "btflashemu" library, no device type, 8MB
 BT8XXEMU_API extern void BT8XXEMU_Flash_defaults(uint32_t versionApi, BT8XXEMU_FlashParameters *params);
+
+// [API 19] Initialize the flash emulator parameters with defaults that works with the default
+// flash firmware blob or ROM firmware of the specified emulator mode at the given size.
+// Returns 1 when the mode and size have a known working part, 0 when the parameters are set to the nearest valid configuration
+// Size 0 selects the flash chip fitted on the development boards of the emulated chip generation
+BT8XXEMU_API extern int BT8XXEMU_Flash_defaultsEx(uint32_t versionApi, BT8XXEMU_FlashParameters *params, BT8XXEMU_EmulatorMode mode, ptrdiff_t sizeBytes);
+
+// [API 19] List the flash chips of a flash library (NULL or blank for "btflashemu"). Fills up to
+// count entries of devices and returns the total number of chips of the library, or a negative
+// value when the library cannot be loaded
+BT8XXEMU_API extern int BT8XXEMU_Flash_list(uint32_t versionApi, const eve_tchar_t *libraryName, BT8XXEMU_FlashDevice *devices, int count);
 
 // Create flash emulator instance
 BT8XXEMU_API extern BT8XXEMU_Flash *BT8XXEMU_Flash_create(uint32_t versionApi, const BT8XXEMU_FlashParameters *params);
@@ -333,10 +657,38 @@ BT8XXEMU_API extern BT8XXEMU_Flash *BT8XXEMU_Flash_create(uint32_t versionApi, c
 // Destroy flash emulator instance
 BT8XXEMU_API extern void BT8XXEMU_Flash_destroy(BT8XXEMU_Flash *flash);
 
+// [API 19] Get the library and the chip emulated by a flash emulator instance. Returns 1 on success
+BT8XXEMU_API extern int BT8XXEMU_Flash_info(BT8XXEMU_Flash *flash, BT8XXEMU_FlashInfo *info);
+
 // Transfer data using SPI or Quad SPI protocol. Bit 0:3 are data, bit 4 is cable select (0 active), SCK is clock. In single mode bit 0 is MOSI and bit 1 is MISO
 BT8XXEMU_API extern uint8_t BT8XXEMU_Flash_transferSpi4(BT8XXEMU_Flash *flash, uint8_t signal);
 
+// [API 20] Read size bytes from the flash array at address into buffer. Supports every backing.
+// Returns 1 on success, or 0 when the range lies outside the array
+BT8XXEMU_API extern int BT8XXEMU_Flash_read(BT8XXEMU_Flash *flash, size_t address, void *buffer, size_t size);
+
+// [API 20] Replace size bytes of the flash array at address with buffer and mark the affected pages dirty for the renderer.
+// The flash instance has no reference to the emulator. To request another render, call BT8XXEMU_pokeFlashRange with
+// notify set afterwards. Returns 1 on success, or 0 when the range lies outside the array
+BT8XXEMU_API extern int BT8XXEMU_Flash_write(BT8XXEMU_Flash *flash, size_t address, const void *buffer, size_t size);
+
 #endif
+
+///////////////
+// SLEEPWAKE //
+///////////////
+
+// Create wakeable sleep object. This implements high resolution sleep, one object is usable from a single thread. Use instead of standard sleep for sleep < 14ms
+BT8XXEMU_API extern BT8XXEMU_SleepWake *BT8XXEMU_SleepWake_create();
+
+// Destroy wakeable sleep object
+BT8XXEMU_API extern void BT8XXEMU_SleepWake_destroy(BT8XXEMU_SleepWake *sleepWake);
+
+// Wake up from sleep. Can be called from any thread. If the thread is not sleeping, this will wake up the thread immediately next time it sleeps
+BT8XXEMU_API extern void BT8XXEMU_SleepWake_wake(BT8XXEMU_SleepWake *sleepWake);
+
+// Sleep for a number of milliseconds. Can only be used from the thread that owns the sleep object
+BT8XXEMU_API extern void BT8XXEMU_SleepWake_sleep(BT8XXEMU_SleepWake *sleepWake, int ms);
 
 #ifdef __cplusplus
 } /* extern "C" */

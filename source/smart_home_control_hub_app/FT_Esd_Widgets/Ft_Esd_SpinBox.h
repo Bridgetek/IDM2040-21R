@@ -52,16 +52,18 @@ typedef struct
 	};
 	ESD_INPUT(Theme, Type = Ft_Esd_Theme *, Default = Ft_Esd_Theme_GetCurrent)
 	Ft_Esd_Theme *(* Theme)(void *context);
+	ESD_INPUT(FontResourceType, DisplayName = "Font Resource", Type = Esd_FontResource, EditRole = Reload, Default = BUILT_IN_FONT)
+	bool(* FontResourceType)(void *context);
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = Esd_FontHandle, Min = 16, Max = 34, Default = 31)
+	Esd_FontHandle(* Font)(void *context);
+	ESD_INPUT(FontResource, DisplayName = "Custom Font", Type = Esd_FontInfo *)
+	Esd_FontInfo *(* FontResource)(void *context);
+	ESD_VARIABLE(Value, Type = int, Public)
+	int Value;
 	ESD_INPUT(Step, Type = int, Default = 1)
 	int(* Step)(void *context);
 	ESD_SIGNAL(Increased)
 	void(* Increased)(void *context);
-	ESD_INPUT(Font, Type = uint8_t, Min = 16, Max = 34, Default = 31)
-	uint8_t(* Font)(void *context);
-	ESD_INPUT(FontResource, DisplayName = "Font Resource", Type = Esd_FontInfo *)
-	Esd_FontInfo *(* FontResource)(void *context);
-	ESD_VARIABLE(Value, Type = int, Public)
-	int Value;
 	ESD_WRITER(Changed, Type = int)
 	void(* Changed)(void *context, int value);
 	ESD_SIGNAL(Decreased)

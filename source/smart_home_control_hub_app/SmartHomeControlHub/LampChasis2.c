@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo LampChasis2__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 97, /* Padded to 98, REPEAT will not work as expected */
+	.Width = 98,
 	.Height = 11,
 	.Format = L4,
 	.Stride = 49,
 	.Size = 539,
 	.ProgMem = LampChasis2_bin,
-	.StorageSize = ((199 + 3) >> 2),
+	.StorageSize = ((205 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,

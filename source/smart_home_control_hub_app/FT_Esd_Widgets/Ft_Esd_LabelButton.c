@@ -1,5 +1,6 @@
 #include "Ft_Esd.h"
 #include "Ft_Esd_LabelButton.h"
+#include "Ft_Esd_Text.h"
 
 ESD_METHOD(Ft_Esd_LabelButton_GetOptionUpdatePosition, Context = Ft_Esd_LabelButton, Type = Ft_CoPro_Opt)
 ft_uint16_t Ft_Esd_LabelButton_GetOptionUpdatePosition(Ft_Esd_LabelButton *context)
@@ -37,7 +38,7 @@ ft_uint16_t Ft_Esd_LabelButton_GetOptionUpdatePosition(Ft_Esd_LabelButton *conte
 	}
 	else if (isVBottom)
 	{
-		context->Y = context->Widget.GlobalY + context->Widget.GlobalHeight; // - context->FontHeight;
+		context->Y = context->Widget.GlobalY + context->Widget.GlobalHeight;
 	}
 	else // if (isVCenter)
 	{
@@ -46,4 +47,27 @@ ft_uint16_t Ft_Esd_LabelButton_GetOptionUpdatePosition(Ft_Esd_LabelButton *conte
 	}
 
 	return op;
+}
+
+ESD_METHOD(Ft_Esd_LabelButton_RenderText, Context = Ft_Esd_LabelButton)
+ESD_PARAMETER(fontInfo, Type = Esd_FontInfo *)
+void Ft_Esd_LabelButton_RenderText(Ft_Esd_LabelButton *context, Esd_FontInfo *fontInfo)
+{
+	// Generated function arguments may be evaluated before the options getter.
+	// Update coordinates before reading X/Y rather than relying on that getter's side effect.
+	uint16_t options = Ft_Esd_LabelButton_GetOptionUpdatePosition(context);
+	bool bottom = (context->AlignY(context->Owner) & OPT_ALIGN_BOTTOM) != 0;
+	Ft_Esd_RenderTextCaps(context->X, context->Y, fontInfo, options, bottom, context->Text(context->Owner));
+}
+
+ESD_METHOD(Ft_Esd_LabelButton_UpdateWidth, Context = Ft_Esd_LabelButton)
+ESD_PARAMETER(fontInfo, Type = Esd_FontInfo *)
+void Ft_Esd_LabelButton_UpdateWidth(Ft_Esd_LabelButton *context, Esd_FontInfo *fontInfo)
+{
+	if (context->AutoResize(context->Owner) & ESD_AUTORESIZE_WIDTH)
+	{
+		int16_t width = Ft_Esd_TextWidth(fontInfo, context->Text(context->Owner));
+		if (width >= 0)
+			Ft_Esd_Widget_SetWidth(&context->Widget, width);
+	}
 }

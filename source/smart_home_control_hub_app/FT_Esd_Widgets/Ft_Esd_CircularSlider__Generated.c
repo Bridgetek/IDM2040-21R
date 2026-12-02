@@ -410,13 +410,9 @@ ft_int16_t Ft_Esd_CircularSlider_ESD_Ring_Angle__Property(void *c)
 		{
 			return 0L;
 		}
-		case 1L:
-		{
-			return context->ClampedNewAngle;
-		}
 		default:
 		{
-			return 0L;
+			return context->ClampedNewAngle;
 		}
 	}
 }
@@ -488,17 +484,13 @@ ft_argb32_t Ft_Esd_CircularSlider_ESD_Ring_BorderColor__Property(void *c)
 		{
 			return context->BorderColor(owner);
 		}
-		case 1L:
+		default:
 		{
 			ft_argb32_t left_14 = context->ESD_Ring.SelectionColor(context->ESD_Ring.Owner);
 			ft_argb32_t right_14 = 0xff303030UL;
 			ft_argb32_t color = ((left_14 >> 8) & 0x00ff00ff) + ((right_14 >> 8) & 0x00ff00ff);
 			ft_argb32_t color_1 = (left_14 & 0x00ff00ff) + (right_14 & 0x00ff00ff);
 			return (((color & 0x00ff00ff) << 8) | ((color & 0x01000100) * 0xff)) | ((color_1 & 0x00ff00ff) | (((color_1 & 0x01000100) * 0xff) >> 8));
-		}
-		default:
-		{
-			return context->BorderColor(owner);
 		}
 	}
 }

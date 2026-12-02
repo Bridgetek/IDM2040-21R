@@ -38,7 +38,7 @@
 #define Ft_Esd_Layout_Dynamic_Switch_CLASSID 0x66221688
 ESD_SYMBOL(Ft_Esd_Layout_Dynamic_Switch_CLASSID, Type = esd_classid_t)
 
-// Layout which only keeps the topmost widget active, and automatically disables any other child widgets
+// Layout which only keeps the topmost widget active, and automatically disables any other child widgets with fade-in/fade-out transitions
 ESD_WIDGET(Ft_Esd_Layout_Dynamic_Switch, DisplayName = "Dynamic Switch Page", Icon = ":/icons/layers-stack-arrange.png", Include = "Ft_Esd_Layout_Dynamic_Switch.h", Category = EsdLayouts, Width = 50, Height = 50, Callback, Layout, BackToFront)
 typedef struct
 {

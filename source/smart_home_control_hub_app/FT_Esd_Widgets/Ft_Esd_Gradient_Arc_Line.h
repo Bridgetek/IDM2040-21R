@@ -10,7 +10,7 @@ Header
 
 #include "Esd_Base.h"
 #include "Ft_Esd.h"
-#include "Ft_Esd_RenderForwarder.h"
+#include "Ft_Esd_Math.h"
 #include "Ft_Esd_Widget.h"
 
 #ifndef ESD_LOGIC
@@ -39,14 +39,6 @@ typedef struct
 		void *Owner;
 		Ft_Esd_Widget Widget;
 	};
-	ESD_VARIABLE(G_X, Type = int, Private)
-	int G_X;
-	ESD_VARIABLE(G_Y, Type = int, Private)
-	int G_Y;
-	ESD_VARIABLE(G_W, Type = int, Private)
-	int G_W;
-	ESD_VARIABLE(G_H, Type = int, Private)
-	int G_H;
 	ESD_VARIABLE(Border, Type = int, Default = 20, Public)
 	int Border;
 	ESD_VARIABLE(Start_Color, Type = esd_argb32_t, Default = #00ff00, Public)
@@ -63,16 +55,14 @@ typedef struct
 	bool ShowEndPoint;
 	ESD_VARIABLE(ShowStartPoint, Type = bool, Default = true, Public)
 	bool ShowStartPoint;
-	Ft_Esd_RenderForwarder Render_Forwarder;
+	ESD_VARIABLE(AntiAlias, Type = bool, Default = true, Public)
+	bool AntiAlias;
 } Ft_Esd_Gradient_Arc_Line;
 
 void Ft_Esd_Gradient_Arc_Line__Initializer(Ft_Esd_Gradient_Arc_Line *context);
 
-ESD_SLOT(Update)
-void Ft_Esd_Gradient_Arc_Line_Update(Ft_Esd_Gradient_Arc_Line *context);
-
-ESD_SLOT(End)
-void Ft_Esd_Gradient_Arc_Line_End(Ft_Esd_Gradient_Arc_Line *context);
+ESD_SLOT(Render)
+void Ft_Esd_Gradient_Arc_Line_Render(Ft_Esd_Gradient_Arc_Line *context);
 
 #endif /* Ft_Esd_Gradient_Arc_Line__H */
 

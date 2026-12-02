@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo LightCase__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 77, /* Padded to 78, REPEAT will not work as expected */
+	.Width = 78,
 	.Height = 43,
 	.Format = L4,
 	.Stride = 39,
 	.Size = 1677,
 	.ProgMem = LightCase_bin,
-	.StorageSize = ((358 + 3) >> 2),
+	.StorageSize = ((356 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,

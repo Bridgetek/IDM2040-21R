@@ -7,6 +7,8 @@ void Ft_Esd_Timer_Process(Ft_Esd_Timer *context)
 	while (context->RemainingMs <= 0L)
 	{
 		context->Fired(context->Owner);
+		// Request the next frame after all Fired handlers have updated their state.
+		Esd_RequestRender();
 		if (context->Repeat)
 		{
 			context->RemainingMs += context->TimeoutMs;

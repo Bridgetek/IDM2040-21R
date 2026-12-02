@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo floor_heating2__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 55, /* Padded to 56, REPEAT will not work as expected */
+	.Width = 56,
 	.Height = 36,
 	.Format = L4,
 	.Stride = 28,
 	.Size = 1008,
 	.ProgMem = floor_heating2_bin,
-	.StorageSize = ((596 + 3) >> 2),
+	.StorageSize = ((582 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,

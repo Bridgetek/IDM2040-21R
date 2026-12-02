@@ -15,7 +15,7 @@ void GradientManual_PeriodicUpdate(Ft_Esd_Gradient *context, ft_argb32_t color1,
 		return;
 
 	Esd_Rect16 state = Esd_Scissor_Set(context->Widget.GlobalRect);
-	EVE_CoCmd_gradient(phost, context->Point_1_X, context->Point_1_Y, color1, context->Point_2_X, context->Point_2_Y, color2);
+	EVE_CoCmd_gradient(phost, context->Point_1_X + context->Widget.GlobalX, context->Point_1_Y + context->Widget.GlobalY, color1, context->Point_2_X + context->Widget.GlobalX, context->Point_2_Y + context->Widget.GlobalY, color2);
 	Esd_Scissor_Reset(state);
 
 }

@@ -1,21 +1,38 @@
-/*
-BT8XX Emulator Library
-Copyright (C) 2017  Bridgetek Pte Lte
-Author: Jan Boon <jan@no-break.space>
-*/
-
-/*
-Redistributable file to use the emulator using a separate "bt8xxemus" process.
-Should be compiled as part of the EVE HAL with BT8XXEMU_REMOTE enabled in the
-compiler options. When enabled, do not link to the "bt8xxemu" library.
-This implements the communication channel with the separated process.
-The "bt8xxemus" process provides a graphical debugging user interface.
-*/
+/**
+ * @file EVE_HalImpl_BT8XXEMUC.c
+ * @brief BT8XX Emulator Library
+ *
+ * @author Jan Boon <jan@no-break.space>
+ *
+ * @date 2017
+ *
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 
 #ifdef _MSC_VER
 #pragma warning(push)
-#pragma warning(disable : 26812) // Unscoped enum
-#pragma warning(disable : 6262) // Large stack
+#pragma warning(disable : 26812) /* Unscoped enum */
+#pragma warning(disable : 6262) /* Large stack */
 #endif
 
 #ifdef BT8XXEMU_REMOTE
@@ -31,9 +48,9 @@ The "bt8xxemus" process provides a graphical debugging user interface.
 #define NOMINMAX
 #endif
 #if !defined(NTDDI_VERSION) && !defined(_WIN32_WINNT) && !defined(WINVER)
-#define NTDDI_VERSION 0x05010000 /* NTDDI_WINXP */
-#define _WIN32_WINNT 0x0501 /* _WIN32_WINNT_WINXP */
-#define WINVER 0x0501 /* _WIN32_WINNT_WINXP */
+#define NTDDI_VERSION 0x05010000 /**< NTDDI_WINXP */
+#define _WIN32_WINNT 0x0501 /**< _WIN32_WINNT_WINXP */
+#define WINVER 0x0501 /**< _WIN32_WINNT_WINXP */
 #endif
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -117,7 +134,7 @@ typedef union
 				BT8XXEMUC_RemoteEmulatorParameters remoteParams;
 				BT8XXEMU_EmulatorMode mode;
 			};
-			// BT8XXEMU_FlashParameters flashParams;
+			/* BT8XXEMU_FlashParameters flashParams; */
 			BT8XXEMUC_RemoteFlashParameters remoteFlashParams;
 			char str[1024];
 			uint8_t data;
@@ -145,7 +162,7 @@ static void BT8XXEMUC_readParams(BT8XXEMU_EmulatorParameters *params, const BT8X
 	wcscpy(params->CoprocessorRomFilePath, remoteParams->coprocessorRomFilePath);
 	params->UserContext = (void *)(intptr_t)remoteParams->userContext;
 	assert(remoteParams->flash == 0);
-	// params->Flash = 0;
+	/* params->Flash = 0; */
 }
 
 static void BT8XXEMUC_writeParams(BT8XXEMUC_RemoteEmulatorParameters *remoteParams, const BT8XXEMU_EmulatorParameters *params)
@@ -201,7 +218,7 @@ static void BT8XXEMUC_unlockProcessPipe()
 	InterlockedExchange(&s_AtomicLock, 0);
 }
 
-// Open a new process if it has not been opened yet, uses reference counting
+/** Open a new process if it has not been opened yet, uses reference counting */
 static bool BT8XXEMUC_openProcess()
 {
 	BT8XXEMUC_lockProcessPipe();
@@ -255,7 +272,7 @@ static bool BT8XXEMUC_openProcess()
 	return true;
 }
 
-// Reduce the reference count of the process, and closes it when done
+/** Reduce the reference count of the process, and closes it when done */
 static void BT8XXEMUC_closeProcess()
 {
 	BT8XXEMUC_lockProcessPipe();
@@ -296,8 +313,9 @@ static void BT8XXEMUC_closeProcess()
 	BT8XXEMUC_unlockProcessPipe();
 }
 
-// Open an additional pipe on the open process. Must be closed
-// before closing the process
+/** Open an additional pipe on the open process.Must be closed
+ * before closing the process
+ */
 static HANDLE BT8XXEMUC_openPipe()
 {
 	BT8XXEMUC_lockProcessPipe();
@@ -341,7 +359,7 @@ static void BT8XXEMUC_unlockPipe(BT8XXEMUC_Remote *emulator)
 	InterlockedExchange(&emulator->atomicLock, 0);
 }
 
-// Close a pipe
+/** Close a pipe */
 static void BT8XXEMUC_closePipe(BT8XXEMUC_Remote *emulator)
 {
 	BT8XXEMUC_lockPipe(emulator);
@@ -406,7 +424,7 @@ void BT8XXEMU_defaults(uint32_t versionApi, BT8XXEMU_EmulatorParameters *params,
 
 		data.messageType = BT8XXEMU_CALL_DEFAULTS;
 		data.versionApi = BT8XXEMU_VERSION_API;
-		// BT8XXEMUC_writeParams(&data.remoteParams, params);
+		/* BT8XXEMUC_writeParams(&data.remoteParams, params); */
 		memset(&data.remoteParams, 0, sizeof(BT8XXEMUC_RemoteEmulatorParameters));
 		data.mode = mode;
 		len = MESSAGE_SIZE(mode);
@@ -445,7 +463,7 @@ void BT8XXEMU_run(uint32_t versionApi, BT8XXEMU_Emulator **emulator, const BT8XX
 	    || params->Log
 	    || params->MCUSleep)
 	{
-		// TODO: Callback handling
+		/* TODO: Callback handling */
 		*emulator = NULL;
 		return;
 	}
@@ -459,7 +477,7 @@ void BT8XXEMU_run(uint32_t versionApi, BT8XXEMU_Emulator **emulator, const BT8XX
 			return;
 		}
 		memset(*emulator, 0, sizeof(BT8XXEMU_Emulator));
-		(*emulator)->pipe = BT8XXEMUC_openPipe(); // Create a separate pipe for each emulator instance
+		(*emulator)->pipe = BT8XXEMUC_openPipe(); /* Create a separate pipe for each emulator instance */
 
 		if ((*emulator)->pipe == INVALID_HANDLE_VALUE)
 		{
@@ -478,8 +496,8 @@ void BT8XXEMU_run(uint32_t versionApi, BT8XXEMU_Emulator **emulator, const BT8XX
 		BT8XXEMUC_writeParams(&data.remoteParams, params);
 		len = MESSAGE_SIZE(remoteParams);
 
-		// data.params.Main = NULL;
-		// data.params.Close = NULL; // Temporary
+		/* data.params.Main = NULL; */
+		/* data.params.Close = NULL; // Temporary */
 
 		if (!WriteFile((*emulator)->pipe, data.buffer, len, &nb, NULL) || len != nb
 		    || !ReadFile((*emulator)->pipe, data.buffer, BUFSIZE, &nb, NULL))
@@ -519,7 +537,7 @@ void BT8XXEMU_stop(BT8XXEMU_Emulator *emulator)
 	if (!WriteFile(emulator->pipe, data.buffer, len, &nb, NULL) || len != nb
 	    || !ReadFile(emulator->pipe, data.buffer, BUFSIZE, &nb, NULL))
 	{
-		// ...
+		/* ... */
 	}
 
 	BT8XXEMUC_unlockPipe(emulator);
@@ -540,7 +558,7 @@ void BT8XXEMU_destroy(BT8XXEMU_Emulator *emulator)
 	if (!WriteFile(emulator->pipe, data.buffer, len, &nb, NULL) || len != nb
 	    || !ReadFile(emulator->pipe, data.buffer, BUFSIZE, &nb, NULL))
 	{
-		// ...
+		/* ... */
 	}
 
 	BT8XXEMUC_unlockPipe(emulator);
@@ -613,7 +631,7 @@ void BT8XXEMU_chipSelect(BT8XXEMU_Emulator *emulator, int cs)
 	if (!WriteFile(emulator->pipe, data.buffer, len, &nb, NULL) || len != nb
 	    || !ReadFile(emulator->pipe, data.buffer, BUFSIZE, &nb, NULL))
 	{
-		// ...
+		/* ... */
 	}
 
 	BT8XXEMUC_unlockPipe(emulator);
@@ -654,7 +672,7 @@ void BT8XXEMU_Flash_defaults(uint32_t versionApi, BT8XXEMU_FlashParameters *para
 
 		data.messageType = BT8XXEMU_CALL_FLASH_DEFAULTS;
 		data.versionApi = BT8XXEMU_VERSION_API;
-		// BT8XXEMUC_writeFlashParams(&data.remoteFlashParams, params);
+		/* BT8XXEMUC_writeFlashParams(&data.remoteFlashParams, params); */
 		memset(&data.remoteFlashParams, 0, sizeof(BT8XXEMUC_RemoteFlashParameters));
 		len = MESSAGE_SIZE(remoteFlashParams);
 
@@ -685,7 +703,7 @@ BT8XXEMU_Flash *BT8XXEMU_Flash_create(uint32_t versionApi, const BT8XXEMU_FlashP
 		if (!flash)
 			return NULL;
 		memset(flash, 0, sizeof(BT8XXEMU_Flash));
-		flash->pipe = BT8XXEMUC_openPipe(); // Create a separate pipe for each emulator instance
+		flash->pipe = BT8XXEMUC_openPipe(); /* Create a separate pipe for each emulator instance */
 
 		if (flash->pipe == INVALID_HANDLE_VALUE)
 		{
@@ -735,7 +753,7 @@ void BT8XXEMU_Flash_destroy(BT8XXEMU_Flash *flash)
 	if (!WriteFile(flash->pipe, data.buffer, len, &nb, NULL) || len != nb
 	    || !ReadFile(flash->pipe, data.buffer, BUFSIZE, &nb, NULL))
 	{
-		// ...
+		/* ... */
 	}
 
 	BT8XXEMUC_unlockPipe(flash);

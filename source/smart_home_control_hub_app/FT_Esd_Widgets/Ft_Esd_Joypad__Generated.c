@@ -136,7 +136,7 @@ void Ft_Esd_Joypad_Start(Ft_Esd_Joypad *context)
 	Ft_Esd_Widget_Start((Ft_Esd_Widget *)context);
 	Ft_Esd_TouchTag_Start(&context->Touch_Tag);
 	Ft_Esd_Joypad__ESD_Image__Validate(context);
-	Ft_Esd_Widget_SetActive(context->ESD_Image, 1);
+	Ft_Esd_Widget_SetActive((Ft_Esd_Widget *)context->ESD_Image, 1);
 }
 
 void Ft_Esd_Joypad_Update(Ft_Esd_Joypad *context)
@@ -259,7 +259,7 @@ void Ft_Esd_Joypad_Render_Forwarder_ForwardRender__Signal(void *c)
 	ft_argb32_t knobColor = context->KnobColor(owner);
 	Ft_Esd_Knob_Render_Func(context, x_1, y_1, width_1, height_1, tagID, knobX, knobY, knobRadius, knobColor);
 	EVE_HalContext * phost_1 = Esd_GetHost();
-	uint8_t s_1 = 255;
+	eve_tag_t s_1 = 255UL;
 	EVE_CoDl_tag(phost_1, s_1);
 	bool if_3 = context->IsDown;
 	if (if_3)

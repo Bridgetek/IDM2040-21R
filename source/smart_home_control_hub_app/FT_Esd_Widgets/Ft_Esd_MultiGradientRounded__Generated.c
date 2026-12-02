@@ -8,14 +8,14 @@ C Source
 /*
 Comment :
 Introduction:
-This widget draws a four-color gradient rectangle.
+Gradient Type selects Spectrum (edge-center colors) or Four Corner (corner colors).
+Four Corner maps Center Top/Right/Bottom/Left to Top Left/Top Right/Bottom Right/Bottom Left.
 Alpha channel can be changed.
 */
 
 #include "Ft_Esd_MultiGradientRounded.h"
 
 #include "Esd_Context.h"
-#include "Esd_Core.h"
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
@@ -39,17 +39,18 @@ void Ft_Esd_MultiGradientRounded__Initializer(Ft_Esd_MultiGradientRounded *conte
 	context->Widget.Slots = &s_Ft_Esd_MultiGradientRounded__Slots;
 	context->Widget.LocalX = 0;
 	context->Widget.LocalY = 0;
-	context->Widget.LocalWidth = 230;
-	context->Widget.LocalHeight = 200;
+	context->Widget.LocalWidth = 400;
+	context->Widget.LocalHeight = 300;
 	context->Alpha = 255;
 	context->Radius = (4 * (1 << 4) + 0x0);
-	context->TopLeft = 0xff0012UL;
-	context->TopRight = 0x31ff00UL;
-	context->BottomLeft = 0x6700ffUL;
-	context->BottomRight = 0xd1ffUL;
+	context->GradientType = ESD_FOUR_CORNER;
+	context->Color1 = 0xff0000UL;
+	context->Color2 = 0xff00UL;
+	context->Color3 = 0xffffUL;
+	context->Color4 = 0xffUL;
 }
 
-ESD_CORE_EXPORT void Esd_Render_MultiGradient_Rounded(int16_t, int16_t, int16_t, int16_t, esd_int32_f4_t, uint8_t, esd_rgb32_t, esd_rgb32_t, esd_rgb32_t, esd_rgb32_t);
+ESD_CORE_EXPORT void Esd_Render_MultiGradient_Rounded_ex(int16_t, int16_t, int16_t, int16_t, esd_int32_f4_t, uint8_t, ft_uint8_t, esd_rgb32_t, esd_rgb32_t, esd_rgb32_t, esd_rgb32_t);
 
 void Ft_Esd_MultiGradientRounded_Render(Ft_Esd_MultiGradientRounded *context)
 {
@@ -60,11 +61,12 @@ void Ft_Esd_MultiGradientRounded_Render(Ft_Esd_MultiGradientRounded *context)
 	ft_int16_t height = context->Widget.GlobalHeight;
 	ft_int32_f4_t radius = context->Radius;
 	ft_uint8_t alpha = context->Alpha;
-	ft_rgb32_t topLeft = context->TopLeft;
-	ft_rgb32_t topRight = context->TopRight;
-	ft_rgb32_t bottomLeft = context->BottomLeft;
-	ft_rgb32_t bottomRight = context->BottomRight;
-	Esd_Render_MultiGradient_Rounded(x, y, width, height, radius, alpha, topLeft, topRight, bottomLeft, bottomRight);
+	ft_uint8_t type = context->GradientType;
+	ft_rgb32_t color1 = context->Color1;
+	ft_rgb32_t color2 = context->Color2;
+	ft_rgb32_t color3 = context->Color3;
+	ft_rgb32_t color4 = context->Color4;
+	Esd_Render_MultiGradient_Rounded_ex(x, y, width, height, radius, alpha, type, color1, color2, color3, color4);
 	Ft_Esd_Widget_Render((Ft_Esd_Widget *)context);
 }
 

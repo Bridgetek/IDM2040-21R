@@ -35,7 +35,7 @@ Header
 ESD_SYMBOL(Ft_Esd_TextBox_CLASSID, Type = esd_classid_t)
 
 /* Multiple line Text Widget */
-ESD_WIDGET(Ft_Esd_TextBox, Include = "Ft_Esd_TextBox.h", Callback, DisplayName = "ESD TextBox", Category = EsdWidgets, Icon = ":/icons/ui-labels.png", X = 248, Y = -141, Width = 400, Height = 300)
+ESD_WIDGET(Ft_Esd_TextBox, Include = "Ft_Esd_TextBox.h", Callback, DisplayName = "ESD TextBox", Category = EsdWidgets, Icon = ":/icons/ui-labels.png", X = 53, Y = 26, Width = 400, Height = 300)
 typedef struct
 {
 	union
@@ -43,14 +43,16 @@ typedef struct
 		void *Owner;
 		Ft_Esd_Widget Widget;
 	};
-	ESD_INPUT(Font, Type = uint8_t, Min = 16, Max = 34, Default = 27)
-	uint8_t(* Font)(void *context);
 	ESD_INPUT(Theme, Type = Ft_Esd_Theme *, Default = Ft_Esd_Theme_GetCurrent)
 	Ft_Esd_Theme *(* Theme)(void *context);
+	ESD_INPUT(FontResourceType, DisplayName = "Font Resource", Type = Esd_FontResource, EditRole = Reload, Default = BUILT_IN_FONT)
+	bool(* FontResourceType)(void *context);
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = Esd_FontHandle, Min = 16, Max = 34, Default = 27)
+	Esd_FontHandle(* Font)(void *context);
+	ESD_INPUT(FontResource, DisplayName = "Custom Font", Type = Esd_FontInfo *)
+	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_INPUT(Text, Type = cstring, Default = "TextBox")
 	cstring(* Text)(void *context);
-	ESD_INPUT(FontResource, DisplayName = "Font Resource", Type = Esd_FontInfo *)
-	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_VARIABLE(Radius, Type = int, Default = 0, Public)
 	int Radius;
 	ESD_VARIABLE(Raised, Type = ft_bool_t, Default = false, Public)

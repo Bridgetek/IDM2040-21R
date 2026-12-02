@@ -10,15 +10,16 @@ C Source
 #include "Esd_Context.h"
 #include "Esd_BitmapHandle.h"
 #include "Ft_Esd_BitmapHandle.h"
-#include "Ft_Esd_CoCmd.h"
 #include "Ft_Esd_Dl.h"
 #include "Ft_Esd_Elements.h"
+#include "Ft_Esd_Text.h"
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
-uint8_t Ft_Esd_TextBox_Font__Default(void *context) { return 27; }
 Ft_Esd_Theme * Ft_Esd_TextBox_Theme__Default(void *context) { return Ft_Esd_Theme_GetCurrent(); }
-cstring Ft_Esd_TextBox_Text__Default(void *context) { return "TextBox"; }
+bool Ft_Esd_TextBox_FontResourceType__Default(void *context) { return BUILT_IN_FONT; }
+Esd_FontHandle Ft_Esd_TextBox_Font__Default(void *context) { return 27L; }
 Esd_FontInfo * Ft_Esd_TextBox_FontResource__Default(void *context) { return 0; }
+cstring Ft_Esd_TextBox_Text__Default(void *context) { return "TextBox"; }
 ft_uint16_t Ft_Esd_TextBox_AlignX__Default(void *context) { return OPT_ALIGN_LEFT; }
 ft_uint16_t Ft_Esd_TextBox_AlignY__Default(void *context) { return OPT_ALIGN_TOP; }
 
@@ -40,14 +41,15 @@ void Ft_Esd_TextBox__Initializer(Ft_Esd_TextBox *context)
 	Ft_Esd_Widget__Initializer((Ft_Esd_Widget *)context);
 	context->Widget.ClassId = Ft_Esd_TextBox_CLASSID;
 	context->Widget.Slots = &s_Ft_Esd_TextBox__Slots;
-	context->Widget.LocalX = 248;
-	context->Widget.LocalY = -141;
+	context->Widget.LocalX = 53;
+	context->Widget.LocalY = 26;
 	context->Widget.LocalWidth = 400;
 	context->Widget.LocalHeight = 300;
-	context->Font = Ft_Esd_TextBox_Font__Default;
 	context->Theme = Ft_Esd_TextBox_Theme__Default;
-	context->Text = Ft_Esd_TextBox_Text__Default;
+	context->FontResourceType = Ft_Esd_TextBox_FontResourceType__Default;
+	context->Font = Ft_Esd_TextBox_Font__Default;
 	context->FontResource = Ft_Esd_TextBox_FontResource__Default;
+	context->Text = Ft_Esd_TextBox_Text__Default;
 	context->Radius = 0L;
 	context->Raised = 0;
 	context->AlignX = Ft_Esd_TextBox_AlignX__Default;
@@ -61,12 +63,13 @@ static uint16_t Ft_Esd_TextBox_Get_Font_Height__return(Ft_Esd_TextBox *context);
 
 void Ft_Esd_TextBox_Set_Fill_Width(Ft_Esd_TextBox *context);
 void Ft_Esd_Elements_Panel(Ft_Esd_Theme *, ft_int16_t, ft_int16_t, ft_int16_t, ft_int16_t, ft_int16_t, ft_bool_t);
+void Ft_Esd_RenderTextCaps(int16_t, int16_t, Esd_FontInfo *, uint16_t, bool, const char *);
 ESD_CORE_EXPORT uint16_t Esd_GetFontHeight(Esd_FontInfo *);
 ESD_CORE_EXPORT Esd_FontInfo *Esd_GetRomFont(uint8_t);
-ESD_CORE_EXPORT uint16_t Esd_GetFontBaseLine(Esd_FontInfo *);
-ESD_CORE_EXPORT uint16_t Esd_GetFontCapsHeight(Esd_FontInfo *);
+uint16_t Ft_Esd_GetFontCapsHeight(Esd_FontInfo *);
 ESD_CORE_EXPORT uint16_t Esd_GetFontXOffset(Esd_FontInfo *);
 
+static ft_rgb32_t Ft_Esd_TextBox_Local_Method(Ft_Esd_TextBox *context, ft_argb32_t x);
 static int Ft_Esd_TextBox_RadiusValue(Ft_Esd_TextBox *context, ft_int32_t inputRadius);
 static int Ft_Esd_TextBox_GetLineNumber(Ft_Esd_TextBox *context, const char *s);
 
@@ -78,6 +81,13 @@ void Ft_Esd_TextBox_Update(Ft_Esd_TextBox *context)
 	int update_variable = left == right;
 	context->isCenterX = update_variable;
 	Ft_Esd_Widget_Update((Ft_Esd_Widget *)context);
+}
+
+static ft_rgb32_t Ft_Esd_TextBox_Local_Method(Ft_Esd_TextBox *context, ft_argb32_t x)
+{
+	void *owner = context->Owner;
+	x &=0xffffff;
+	return x;
 }
 
 void Ft_Esd_TextBox_Render(Ft_Esd_TextBox *context)
@@ -92,10 +102,11 @@ void Ft_Esd_TextBox_Render(Ft_Esd_TextBox *context)
 	int radius = Ft_Esd_TextBox_RadiusValue(context, inputRadius);
 	ft_bool_t raised = context->Raised;
 	Ft_Esd_Elements_Panel(theme, x, y, width, height, radius, raised);
-	ft_argb32_t c_1 = 0xffffffffUL;
-	Ft_Esd_Dl_COLOR_ARGB(c_1);
+	Ft_Esd_Theme * theme_1 = context->Theme(owner);
+	ft_argb32_t x_1 = Ft_Esd_Theme_GetTextColor(theme_1);
+	ft_rgb32_t c_1 = Ft_Esd_TextBox_Local_Method(context, x_1);
+	Ft_Esd_Dl_COLOR_RGB(c_1);
 	Ft_Esd_TextBox_Set_Fill_Width(context);
-	EVE_HalContext * phost = Ft_Esd_GetHost();
 	ft_uint16_t value = context->AlignX(owner);
 	ft_int16_t left_1;
 	switch (value)
@@ -128,7 +139,7 @@ void Ft_Esd_TextBox_Render(Ft_Esd_TextBox *context)
 		}
 	}
 	int right_4 = context->AdjustX;
-	int x_1 = left_1 + right_4;
+	int x_2 = left_1 + right_4;
 	ft_uint16_t value_1 = context->AlignY(owner);
 	ft_int16_t left_5;
 	switch (value_1)
@@ -180,7 +191,7 @@ void Ft_Esd_TextBox_Render(Ft_Esd_TextBox *context)
 	}
 	int right_16 = context->AdjustY;
 	int y_1 = left_5 + right_16;
-	Esd_FontInfo * if_1 = context->FontResource(owner);
+	bool if_1 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo;
 	if (if_1)
 	{
@@ -188,10 +199,9 @@ void Ft_Esd_TextBox_Render(Ft_Esd_TextBox *context)
 	}
 	else
 	{
-		uint8_t i = context->Font(owner);
+		Esd_FontHandle i = context->Font(owner);
 		fontInfo = Esd_GetRomFont(i);
 	}
-	uint8_t font = Ft_Esd_Dl_Font_Setup(fontInfo);
 	ft_uint16_t left_19 = context->AlignX(owner);
 	ft_uint16_t right_17 = OPT_ALIGN_LEFT;
 	int if_2 = left_19 == right_17;
@@ -232,7 +242,15 @@ void Ft_Esd_TextBox_Render(Ft_Esd_TextBox *context)
 	ft_uint16_t left_22 = context->AlignY(owner);
 	ft_uint16_t right_22 = OPT_ALIGN_BOTTOM;
 	int bottom = left_22 == right_22;
-	Esd_FontInfo * if_5 = context->FontResource(owner);
+	cstring s_2 = context->Text(owner);
+	Ft_Esd_RenderTextCaps(x_2, y_1, fontInfo, options, bottom, s_2);
+	Ft_Esd_Widget_Render((Ft_Esd_Widget *)context); 
+}
+
+uint16_t Ft_Esd_TextBox_Get_Font_Height__return(Ft_Esd_TextBox *context)
+{
+	void *owner = context->Owner;
+	bool if_5 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo_1;
 	if (if_5)
 	{
@@ -240,54 +258,10 @@ void Ft_Esd_TextBox_Render(Ft_Esd_TextBox *context)
 	}
 	else
 	{
-		uint8_t i_1 = context->Font(owner);
+		Esd_FontHandle i_1 = context->Font(owner);
 		fontInfo_1 = Esd_GetRomFont(i_1);
 	}
-	uint16_t baseLine = Esd_GetFontBaseLine(fontInfo_1);
-	Esd_FontInfo * if_6 = context->FontResource(owner);
-	Esd_FontInfo *fontInfo_2;
-	if (if_6)
-	{
-		fontInfo_2 = context->FontResource(owner);
-	}
-	else
-	{
-		uint8_t i_2 = context->Font(owner);
-		fontInfo_2 = Esd_GetRomFont(i_2);
-	}
-	uint16_t capsHeight = Esd_GetFontCapsHeight(fontInfo_2);
-	Esd_FontInfo * if_7 = context->FontResource(owner);
-	Esd_FontInfo *fontInfo_3;
-	if (if_7)
-	{
-		fontInfo_3 = context->FontResource(owner);
-	}
-	else
-	{
-		uint8_t i_3 = context->Font(owner);
-		fontInfo_3 = Esd_GetRomFont(i_3);
-	}
-	uint16_t xOffset = Esd_GetFontXOffset(fontInfo_3);
-	cstring s_2 = context->Text(owner);
-	Ft_Gpu_CoCmd_Text_Ex(phost, x_1, y_1, font, options, bottom, baseLine, capsHeight, xOffset, s_2);
-	Ft_Esd_Widget_Render((Ft_Esd_Widget *)context); 
-}
-
-uint16_t Ft_Esd_TextBox_Get_Font_Height__return(Ft_Esd_TextBox *context)
-{
-	void *owner = context->Owner;
-	Esd_FontInfo * if_8 = context->FontResource(owner);
-	Esd_FontInfo *fontInfo_4;
-	if (if_8)
-	{
-		fontInfo_4 = context->FontResource(owner);
-	}
-	else
-	{
-		uint8_t i_4 = context->Font(owner);
-		fontInfo_4 = Esd_GetRomFont(i_4);
-	}
-	return Esd_GetFontHeight(fontInfo_4);
+	return Esd_GetFontHeight(fontInfo_1);
 }
 
 static int Ft_Esd_TextBox_RadiusValue(Ft_Esd_TextBox *context, ft_int32_t inputRadius)

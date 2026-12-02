@@ -1,5 +1,6 @@
 #include "Ft_Esd.h"
 #include "Ft_Esd_NumericLabel.h"
+#include "Ft_Esd_Text.h"
 
 #define MAX_Digit (11) // when negative, 10 digits only
 #define Size_Buffer (MAX_Digit + 3) // null char required, 0x for hex
@@ -102,4 +103,18 @@ void Ft_Esd_NumericLabel_End_Signal(Ft_Esd_NumericLabel *context)
 {
 	esd_free(context->Number);
 	context->Number = 0;
+}
+
+ESD_METHOD(Ft_Esd_NumericLabel_UpdateWidth, Context = Ft_Esd_NumericLabel)
+ESD_PARAMETER(fontInfo, Type = Esd_FontInfo *)
+void Ft_Esd_NumericLabel_UpdateWidth(Ft_Esd_NumericLabel *context, Esd_FontInfo *fontInfo)
+{
+	if (context->AutoResize(context->Owner) & ESD_AUTORESIZE_WIDTH)
+	{
+		if (!context->Number)
+			return;
+		int16_t width = Ft_Esd_TextWidth(fontInfo, context->Number);
+		if (width >= 0)
+			Ft_Esd_Widget_SetWidth(&context->Widget, width);
+	}
 }

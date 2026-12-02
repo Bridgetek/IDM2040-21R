@@ -26,18 +26,22 @@ static Ft_Esd_BitmapCell Usr_LightPage_ESD_Image_2_2_1_BitmapCell__Property(void
 static Ft_Esd_BitmapCell Usr_LightPage_ESD_Image_2_1_BitmapCell__Property(void *context) { return light_page_on_0(); }
 static Ft_Esd_BitmapCell Usr_LightPage_ESD_Image_2_2_BitmapCell__Property(void *context) { return light_case_level1_0(); }
 static Ft_Esd_BitmapCell Usr_LightPage_ESD_Image_2_BitmapCell__Property(void *context) { return light_case_level1_0(); }
-static uint8_t Usr_LightPage_ESD_Label_1_1_1_Font__Property(void *context) { return 28; }
+static Esd_FontHandle Usr_LightPage_ESD_Label_1_1_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_LightPage_ESD_Label_1_1_1_Text__Property(void *context) { return "Warm"; }
 static ft_uint16_t Usr_LightPage_ESD_Label_1_1_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_LightPage_ESD_Label_1_1_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_LightPage_ESD_Label_1_1_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_LightPage_ESD_Label_1_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_LightPage_ESD_Label_1_1_Text__Property(void *context) { return "Celing"; }
 static ft_uint16_t Usr_LightPage_ESD_Label_1_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_LightPage_ESD_Label_1_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_LightPage_ESD_Label_1_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_LightPage_ESD_Label_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_LightPage_ESD_Label_1_Text__Property(void *context) { return "Livingroom"; }
 static ft_uint16_t Usr_LightPage_ESD_Label_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_LightPage_ESD_Label_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_LightPage_ESD_Label_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_LightPage_ESD_Label_Font__Property(void *context) { return 28L; }
 static const char * Usr_LightPage_ESD_Label_Text__Property(void *context) { return "Bedroom"; }
 static ft_uint16_t Usr_LightPage_ESD_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_LightPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static Ft_Esd_BitmapCell Usr_LightPage_ESD_Image_Button_1_1_1_BitmapNormal__Property(void *context) { return power_white_icon_0(); }
 static Ft_Esd_BitmapCell Usr_LightPage_ESD_Image_Button_1_1_BitmapNormal__Property(void *context) { return power_white_icon_0(); }
 static Ft_Esd_BitmapCell Usr_LightPage_ESD_Image_Button_1_BitmapNormal__Property(void *context) { return power_white_icon_0(); }
@@ -50,9 +54,10 @@ static ft_int32_t Usr_LightPage_Rectangle_Light_1_Radius__Property(void *context
 static ft_argb32_t Usr_LightPage_Rectangle_Light_1_Color__Property(void *context) { return 0x3ae8f1f9UL; }
 static ft_int32_t Usr_LightPage_Rectangle_Light_Radius__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_LightPage_Rectangle_Light_Color__Property(void *context) { return 0x3ae8f1f9UL; }
-static uint8_t Usr_LightPage_Light_Control_Label_Font__Property(void *context) { return 30; }
+static Esd_FontHandle Usr_LightPage_Light_Control_Label_Font__Property(void *context) { return 30L; }
 static const char * Usr_LightPage_Light_Control_Label_Text__Property(void *context) { return "Light Control"; }
 static ft_uint16_t Usr_LightPage_Light_Control_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_LightPage_Light_Control_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_int32_t Usr_LightPage_ESD_Rectangle_Widget_4_Radius__Property(void *context) { return 24L; }
 static ft_argb32_t Usr_LightPage_ESD_Rectangle_Widget_4_Color__Property(void *context) { return 0x59000000UL; }
 
@@ -275,9 +280,11 @@ void Usr_LightPage__ESD_Label_1_1_1__Initializer(Usr_LightPage *context)
 	object->Widget.LocalY = 353;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_LightPage_ESD_Label_1_1_1_Font__Property;
 	object->Text = Usr_LightPage_ESD_Label_1_1_1_Text__Property;
 	object->AlignX = Usr_LightPage_ESD_Label_1_1_1_AlignX__Property;
+	object->AlignY = Usr_LightPage_ESD_Label_1_1_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -291,9 +298,11 @@ void Usr_LightPage__ESD_Label_1_1__Initializer(Usr_LightPage *context)
 	object->Widget.LocalY = 277;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_LightPage_ESD_Label_1_1_Font__Property;
 	object->Text = Usr_LightPage_ESD_Label_1_1_Text__Property;
 	object->AlignX = Usr_LightPage_ESD_Label_1_1_AlignX__Property;
+	object->AlignY = Usr_LightPage_ESD_Label_1_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -307,9 +316,11 @@ void Usr_LightPage__ESD_Label_1__Initializer(Usr_LightPage *context)
 	object->Widget.LocalY = 200;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_LightPage_ESD_Label_1_Font__Property;
 	object->Text = Usr_LightPage_ESD_Label_1_Text__Property;
 	object->AlignX = Usr_LightPage_ESD_Label_1_AlignX__Property;
+	object->AlignY = Usr_LightPage_ESD_Label_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -323,9 +334,11 @@ void Usr_LightPage__ESD_Label__Initializer(Usr_LightPage *context)
 	object->Widget.LocalY = 131;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_LightPage_ESD_Label_Font__Property;
 	object->Text = Usr_LightPage_ESD_Label_Text__Property;
 	object->AlignX = Usr_LightPage_ESD_Label_AlignX__Property;
+	object->AlignY = Usr_LightPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -455,9 +468,11 @@ void Usr_LightPage__Light_Control_Label__Initializer(Usr_LightPage *context)
 	object->Widget.LocalY = 50;
 	object->Widget.LocalWidth = 234;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_LightPage_Light_Control_Label_Font__Property;
 	object->Text = Usr_LightPage_Light_Control_Label_Text__Property;
 	object->AlignX = Usr_LightPage_Light_Control_Label_AlignX__Property;
+	object->AlignY = Usr_LightPage_Light_Control_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

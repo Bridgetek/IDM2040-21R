@@ -1,3 +1,27 @@
+/**
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 
 #ifndef ESD_RENDER__H
 #define ESD_RENDER__H
@@ -47,6 +71,8 @@ ESD_PARAMETER(a, Type = uint8_t, Default = 255)
 #define ESD_ARGB_WHITE 0xFFFFFFFF
 #define ESD_ARGB_BLACK 0xFF000000
 
+ESD_CORE_EXPORT void Esd_Render_Rect_Grad(int32_t x, int32_t y, esd_int32_f4_t w, esd_int32_f4_t h, esd_argb32_t color1, esd_argb32_t color2, int16_t direction, uint8_t style);
+
 // Rectangular gradient with four colored corners
 ESD_RENDER(Esd_Render_MultiGradient, Type = void, Attributes = ESD_CORE_EXPORT, DisplayName = "ESD Multi Gradient", Include = "Esd_Core.h", Category = EsdPrimitives)
 ESD_PARAMETER(x, Type = int16_t, Default = 0)
@@ -55,9 +81,22 @@ ESD_PARAMETER(width, Type = int16_t, Default = 0)
 ESD_PARAMETER(height, Type = int16_t, Default = 0)
 ESD_PARAMETER(topLeft, Type = esd_argb32_t, DisplayName = "Top Left", Default = #FFFF0000)
 ESD_PARAMETER(topRight, Type = esd_argb32_t, DisplayName = "Top Right", Default = #FF00FF00)
-ESD_PARAMETER(bottomLeft, Type = esd_argb32_t, DisplayName = "Bottom Left", Default = #FF0000FF)
-ESD_PARAMETER(bottomRight, Type = esd_argb32_t, DisplayName = "Bottom Right", Default = #FF000000)
+ESD_PARAMETER(bottomLeft, Type = esd_argb32_t, DisplayName = "Bottom Left", Default = #FF00FFFF)
+ESD_PARAMETER(bottomRight, Type = esd_argb32_t, DisplayName = "Bottom Right", Default = #FF0000FF)
 ESD_CORE_EXPORT void Esd_Render_MultiGradient(int16_t x, int16_t y, int16_t width, int16_t height, esd_argb32_t topLeft, esd_argb32_t topRight, esd_argb32_t bottomLeft, esd_argb32_t bottomRight);
+
+
+ESD_RENDER(Esd_Render_MultiGradient_ex, Type = void, Attributes = ESD_CORE_EXPORT, DisplayName = "ESD Multi Gradient Ex", Include = "Esd_Core.h", Category = EsdPrimitives)
+ESD_PARAMETER(x, Type = int16_t, Default = 0)
+ESD_PARAMETER(y, Type = int16_t, Default = 0)
+ESD_PARAMETER(width, Type = int16_t, Default = 0)
+ESD_PARAMETER(height, Type = int16_t, Default = 0)
+ESD_PARAMETER(type, Type = Esd_MultiGradientType, DisplayName = "Gradient Type", Default = ESD_FOUR_CORNER)
+ESD_PARAMETER(color1, Type = esd_argb32_t, DisplayName = "Color 1", Default = #FFFF0000)
+ESD_PARAMETER(color2, Type = esd_argb32_t, DisplayName = "Color 2", Default = #FF00FF00)
+ESD_PARAMETER(color3, Type = esd_argb32_t, DisplayName = "Color 3", Default = #FF00FFFF)
+ESD_PARAMETER(color4, Type = esd_argb32_t, DisplayName = "Color 4", Default = #FF0000FF)
+ESD_CORE_EXPORT void Esd_Render_MultiGradient_ex(int16_t x, int16_t y, int16_t width, int16_t height, uint8_t type, esd_argb32_t color1, esd_argb32_t color2, esd_argb32_t color3, esd_argb32_t color4);
 
 // Rounded rectangular gradient with four colored corners
 ESD_RENDER(Esd_Render_MultiGradient_Rounded, Type = void, Attributes = ESD_CORE_EXPORT, DisplayName = "ESD Multi Gradient (Rounded)", Include = "Esd_Core.h", Category = EsdPrimitives)
@@ -72,6 +111,22 @@ ESD_PARAMETER(topRight, Type = esd_rgb32_t, DisplayName = "Top Right", Default =
 ESD_PARAMETER(bottomLeft, Type = esd_rgb32_t, DisplayName = "Bottom Left", Default = #6700FF)
 ESD_PARAMETER(bottomRight, Type = esd_rgb32_t, DisplayName = "Bottom Right", Default = #00D1FF)
 ESD_CORE_EXPORT void Esd_Render_MultiGradient_Rounded(int16_t x, int16_t y, int16_t width, int16_t height, esd_int32_f4_t radius, uint8_t alpha, esd_argb32_t topLeft, esd_argb32_t topRight, esd_argb32_t bottomLeft, esd_argb32_t bottomRight);
+
+// Select edge-center Spectrum colors or Four Corner colors in clockwise order.
+// The simulation wrapper needs Ft_Esd.h for the enum's ft_uint8_t underlying type.
+ESD_RENDER(Esd_Render_MultiGradient_Rounded_ex, Type = void, Attributes = ESD_CORE_EXPORT, DisplayName = "ESD Multi Gradient Ex (Rounded)", Include = "Ft_Esd.h", Category = EsdPrimitives)
+ESD_PARAMETER(x, Type = int16_t, Default = 0)
+ESD_PARAMETER(y, Type = int16_t, Default = 0)
+ESD_PARAMETER(width, Type = int16_t, Default = 0)
+ESD_PARAMETER(height, Type = int16_t, Default = 0)
+ESD_PARAMETER(radius, Type = esd_int32_f4_t, DisplayName = "Radius", Default = 4)
+ESD_PARAMETER(alpha, Type = uint8_t, DisplayName = "Alpha", Default = 255)
+ESD_PARAMETER(type, Type = Esd_MultiGradientType, DisplayName = "Gradient Type", Default = ESD_FOUR_CORNER)
+ESD_PARAMETER(color1, Type = esd_rgb32_t, DisplayName = "Color 1", Default = #FF0000)
+ESD_PARAMETER(color2, Type = esd_rgb32_t, DisplayName = "Color 2", Default = #00FF00)
+ESD_PARAMETER(color3, Type = esd_rgb32_t, DisplayName = "Color 3", Default = #00FFFF)
+ESD_PARAMETER(color4, Type = esd_rgb32_t, DisplayName = "Color 4", Default = #0000FF)
+ESD_CORE_EXPORT void Esd_Render_MultiGradient_Rounded_ex(int16_t x, int16_t y, int16_t width, int16_t height, esd_int32_f4_t radius, uint8_t alpha, uint8_t type, esd_argb32_t color1, esd_argb32_t color2, esd_argb32_t color3, esd_argb32_t color4);
 
 // Circle stroke
 ESD_CORE_EXPORT void Esd_Render_Circle_Stroke(
@@ -146,6 +201,26 @@ static inline void Esd_Render_Rect(int32_t x, int32_t y, int32_t w, int32_t h, i
 	Esd_Render_RectF(x << 4, y << 4, w << 4, h << 4, radius << 4, color);
 }
 
+// Rectangle with a single radius and per-corner on/off toggle.
+// Corners flagged off are squared by overdrawing a filled rectangle of the same color.
+ESD_RENDER(Esd_Render_MultiRadiusRect, Type = void, Attributes = ESD_CORE_EXPORT, DisplayName = "ESD Multi Radius Rectangle", Include = "Esd_Core.h", Category = EsdPrimitives)
+ESD_PARAMETER(x, Type = int32_t, Default = 0)
+ESD_PARAMETER(y, Type = int32_t, Default = 0)
+ESD_PARAMETER(width, Type = int32_t, Default = 120)
+ESD_PARAMETER(height, Type = int32_t, Default = 60)
+ESD_PARAMETER(radius, Type = int32_t, DisplayName = "Radius", Default = 16)
+ESD_PARAMETER(roundTopLeft, Type = bool, DisplayName = "Round Top-Left", Default = true)
+ESD_PARAMETER(roundTopRight, Type = bool, DisplayName = "Round Top-Right", Default = true)
+ESD_PARAMETER(roundBottomRight, Type = bool, DisplayName = "Round Bottom-Right", Default = true)
+ESD_PARAMETER(roundBottomLeft, Type = bool, DisplayName = "Round Bottom-Left", Default = true)
+ESD_PARAMETER(color, Type = esd_argb32_t, DisplayName = "Color", Default = #FFFFFFFF)
+ESD_CORE_EXPORT void Esd_Render_MultiRadiusRect(
+    int32_t x, int32_t y, int32_t width, int32_t height,
+    int32_t radius,
+    bool roundTopLeft, bool roundTopRight,
+    bool roundBottomRight, bool roundBottomLeft,
+    esd_argb32_t color);
+
 // Basic line rendering with fixed point precision
 ESD_RENDER(Esd_Render_LineF, Type = void, Attributes = ESD_CORE_EXPORT, DisplayName = "ESD Line (Fixed Point)", Include = "Esd_Core.h", Category = EsdPrimitives)
 ESD_PARAMETER(x0, Type = esd_int32_f4_t, Default = 0)
@@ -174,6 +249,8 @@ ESD_CORE_EXPORT Esd_Size16 Esd_Math_GetScaledSize(Esd_Size16 boundary, Esd_Size1
 
 // Get alignment position
 ESD_CORE_EXPORT Esd_Rect16 Esd_Math_GetAlignedRect(Esd_Size16 boundary, Esd_Size16 size, uint8_t align);
+
+ESD_CORE_EXPORT void Esd_CoDl_Bitmap_Vertex(int16_t x, int16_t y, uint8_t handle, uint16_t cell);
 
 ESD_ENUM(Esd_Orientation, Type = uint8_t, Include = "Esd_Core.h")
 #define ESD_ORIENTATION_HORIZONTAL (1)
@@ -242,6 +319,7 @@ ESD_ENUM(Esd_Stroke, Type = uint8_t, Include = "Esd_Core.h")
 #define ESD_STROKE_CENTER (3)
 ESD_END()
 
+// FIXME: Use ESD_ prefixes for enums
 ESD_ENUM(Esd_ImageAnimation, Type = int, Include = "Esd_Core.h")
 #define IMAGE_RIGHT_TO_LEFT (0)
 #define IMAGE_LEFT_TO_RIGHT (1)
@@ -251,11 +329,16 @@ ESD_ENUM(Esd_ImageAnimation, Type = int, Include = "Esd_Core.h")
 #define IMAGE_FADE_OUT (5)
 ESD_END()
 
-
+// FIXME: Use ESD_ prefixes for enums
 ESD_ENUM(Esd_ScrollText, Type = int, Include = "Esd_Core.h")
 #define NONE (0)
 #define RIGHT_TO_LEFT (-1)
 #define LEFT_TO_RIGHT (1)
+ESD_END()
+
+ESD_ENUM(Esd_MultiGradientType, Type = ft_uint8_t)
+#define ESD_SPECTRUM (0)
+#define ESD_FOUR_CORNER (1)
 ESD_END()
 
 ESD_ENUM(Esd_PerpendicularGradientStyle, Type = ft_uint8_t, Include = "Esd_Core.h")

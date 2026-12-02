@@ -21,6 +21,14 @@ Resource info structure
 #define FT_ESD_BITMAPHANDLE_INVALID ESD_BITMAPHANDLE_INVALID
 #define FT_ESD_BITMAPHANDLE_VALID ESD_BITMAPHANDLE_VALID
 
+/* Legacy spelling of the relocatable asset compression type (ESD 5.x interim
+ * naming, emitted by older Font/Animation converter output). Same value;
+ * assets load through CMD_LOADASSET either way. */
+#define ESD_RESOURCE_RELOC ESD_RESOURCE_ASSET
+
+/* Legacy spelling of the EVE-connected SD card resource check */
+#define ESD_RESOURCE_IS_EVE_SDCARD(resourceType) ESD_RESOURCE_IS_SD(resourceType)
+
 #endif /* #ifndef ESD_FONTINFO_H */
 
 /* end of file */

@@ -30,15 +30,18 @@ ESD_CORE_EXPORT void Esd_Noop(void *context);
 Ft_Esd_Theme * Ft_Esd_CheckBox_Theme__Default(void *context) { return Ft_Esd_Theme_GetCurrent(); }
 ft_uint8_t Ft_Esd_CheckBox_Alpha__Default(void *context) { return 255; }
 void Ft_Esd_CheckBox_Changed__Noop(void *context, ft_bool_t value) { }
-uint8_t Ft_Esd_CheckBox_Font__Default(void *context) { return 27; }
+bool Ft_Esd_CheckBox_FontResourceType__Default(void *context) { return BUILT_IN_FONT; }
+Esd_FontHandle Ft_Esd_CheckBox_Font__Default(void *context) { return 27L; }
 Esd_FontInfo * Ft_Esd_CheckBox_FontResource__Default(void *context) { return 0; }
 char * Ft_Esd_CheckBox_Text__Default(void *context) { return "Option"; }
 
 static Ft_Esd_Theme * Ft_Esd_CheckBox_ESD_Label_Button_Theme__Property(void *context);
-static uint8_t Ft_Esd_CheckBox_ESD_Label_Button_Font__Property(void *context);
+static bool Ft_Esd_CheckBox_ESD_Label_Button_FontResourceType__Property(void *context);
+static Esd_FontHandle Ft_Esd_CheckBox_ESD_Label_Button_Font__Property(void *context);
 static Esd_FontInfo * Ft_Esd_CheckBox_ESD_Label_Button_FontResource__Property(void *context);
 static const char * Ft_Esd_CheckBox_ESD_Label_Button_Text__Property(void *context);
 static ft_bool_t Ft_Esd_CheckBox_ESD_Label_Button_Primary__Property(void *context) { return 0; }
+static ft_uint8_t Ft_Esd_CheckBox_ESD_Label_Button_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 
 static Ft_Esd_WidgetSlots s_Ft_Esd_CheckBox__Slots = {
 	(void(*)(void *))Ft_Esd_Widget_Initialize,
@@ -86,10 +89,12 @@ void Ft_Esd_CheckBox__ESD_Label_Button__Initializer(Ft_Esd_CheckBox *context)
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
 	object->Theme = Ft_Esd_CheckBox_ESD_Label_Button_Theme__Property;
+	object->FontResourceType = Ft_Esd_CheckBox_ESD_Label_Button_FontResourceType__Property;
 	object->Font = Ft_Esd_CheckBox_ESD_Label_Button_Font__Property;
 	object->FontResource = Ft_Esd_CheckBox_ESD_Label_Button_FontResource__Property;
 	object->Text = Ft_Esd_CheckBox_ESD_Label_Button_Text__Property;
 	object->Primary = Ft_Esd_CheckBox_ESD_Label_Button_Primary__Property;
+	object->AutoResize = Ft_Esd_CheckBox_ESD_Label_Button_AutoResize__Property;
 	object->Pushed = Ft_Esd_CheckBox_ESD_Label_Button_Pushed__Signal;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
@@ -108,6 +113,7 @@ void Ft_Esd_CheckBox__Initializer(Ft_Esd_CheckBox *context)
 	context->Value = 0;
 	context->Toggled = Esd_Noop;
 	context->Changed = Ft_Esd_CheckBox_Changed__Noop;
+	context->FontResourceType = Ft_Esd_CheckBox_FontResourceType__Default;
 	context->Font = Ft_Esd_CheckBox_Font__Default;
 	context->FontResource = Ft_Esd_CheckBox_FontResource__Default;
 	context->Text = Ft_Esd_CheckBox_Text__Default;
@@ -160,7 +166,7 @@ void Ft_Esd_CheckBox_Update(Ft_Esd_CheckBox *context)
 	{
 		left_3 = context->Widget.GlobalHeight;
 	}
-	Esd_FontInfo * if_3 = context->FontResource(owner);
+	bool if_3 = context->FontResourceType(owner);
 	Esd_FontInfo *fontInfo;
 	if (if_3)
 	{
@@ -168,7 +174,7 @@ void Ft_Esd_CheckBox_Update(Ft_Esd_CheckBox *context)
 	}
 	else
 	{
-		uint8_t i = context->Font(owner);
+		Esd_FontHandle i = context->Font(owner);
 		fontInfo = Esd_GetRomFont(i);
 	}
 	uint16_t right_3 = Esd_GetFontCapsHeight(fontInfo);
@@ -565,7 +571,14 @@ Ft_Esd_Theme * Ft_Esd_CheckBox_ESD_Label_Button_Theme__Property(void *c)
 	return Ft_Esd_CheckBox_Local_Method(context, theme_3);
 }
 
-uint8_t Ft_Esd_CheckBox_ESD_Label_Button_Font__Property(void *c)
+bool Ft_Esd_CheckBox_ESD_Label_Button_FontResourceType__Property(void *c)
+{
+	Ft_Esd_CheckBox *context = (Ft_Esd_CheckBox *)c;
+	void *owner = context->Owner;
+	return context->FontResourceType(owner);
+}
+
+Esd_FontHandle Ft_Esd_CheckBox_ESD_Label_Button_Font__Property(void *c)
 {
 	Ft_Esd_CheckBox *context = (Ft_Esd_CheckBox *)c;
 	void *owner = context->Owner;

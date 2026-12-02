@@ -12,12 +12,14 @@ C Source
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
-static uint8_t Usr_Fan_Page_ESD_Label_Button_1_Font__Property(void *context) { return 31; }
+static Esd_FontHandle Usr_Fan_Page_ESD_Label_Button_1_Font__Property(void *context) { return 31L; }
 static const char * Usr_Fan_Page_ESD_Label_Button_1_Text__Property(void *context) { return "-"; }
 static ft_uint16_t Usr_Fan_Page_ESD_Label_Button_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_Fan_Page_ESD_Label_Button_Font__Property(void *context) { return 31; }
+static ft_uint8_t Usr_Fan_Page_ESD_Label_Button_1_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
+static Esd_FontHandle Usr_Fan_Page_ESD_Label_Button_Font__Property(void *context) { return 31L; }
 static const char * Usr_Fan_Page_ESD_Label_Button_Text__Property(void *context) { return "+"; }
 static ft_uint16_t Usr_Fan_Page_ESD_Label_Button_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint8_t Usr_Fan_Page_ESD_Label_Button_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 static Ft_Esd_BitmapCell Usr_Fan_Page_Usr_CircleImageButton_3_1_1_BitmapNormal__Property(void *context) { return back_white_icon_0(); }
 static Ft_Esd_BitmapCell Usr_Fan_Page_Usr_CircleImageButton_3_1_BitmapNormal__Property(void *context) { return fan_white_icon_0(); }
 static int Usr_Fan_Page_Usr_CircullarSlider_RingWidth__Property(void *context) { return 1L; }
@@ -27,12 +29,14 @@ static ft_argb32_t Usr_Fan_Page_Usr_CircullarSlider_BorderColor__Property(void *
 static ft_argb32_t Usr_Fan_Page_Usr_CircullarSlider_SelectionColor__Property(void *context) { return 0xff171916UL; }
 static ft_argb32_t Usr_Fan_Page_Usr_CircullarSlider_BackgroundColor__Property(void *context) { return 0xff171916UL; }
 static ft_argb32_t Usr_Fan_Page_Usr_CircullarSlider_ValueColor__Property(void *context) { return 0xff171916UL; }
-static uint8_t Usr_Fan_Page_Mode_Selected_Label_Font__Property(void *context) { return 30; }
+static Esd_FontHandle Usr_Fan_Page_Mode_Selected_Label_Font__Property(void *context) { return 30L; }
 static const char * Usr_Fan_Page_Mode_Selected_Label_Text__Property(void *context);
 static ft_uint16_t Usr_Fan_Page_Mode_Selected_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_Fan_Page_Fan_Label_Font__Property(void *context) { return 31; }
+static ft_uint16_t Usr_Fan_Page_Mode_Selected_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_Fan_Page_Fan_Label_Font__Property(void *context) { return 31L; }
 static const char * Usr_Fan_Page_Fan_Label_Text__Property(void *context) { return "Fan"; }
 static ft_uint16_t Usr_Fan_Page_Fan_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_Fan_Page_Fan_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_argb32_t Usr_Fan_Page_ESD_Rectangle_Widget_Color__Property(void *context) { return 0xff171916UL; }
 
 static Ft_Esd_WidgetSlots s_Usr_Fan_Page__Slots = {
@@ -79,6 +83,7 @@ void Usr_Fan_Page__ESD_Label_Button_1__Initializer(Usr_Fan_Page *context)
 	object->Font = Usr_Fan_Page_ESD_Label_Button_1_Font__Property;
 	object->Text = Usr_Fan_Page_ESD_Label_Button_1_Text__Property;
 	object->AlignX = Usr_Fan_Page_ESD_Label_Button_1_AlignX__Property;
+	object->AutoResize = Usr_Fan_Page_ESD_Label_Button_1_AutoResize__Property;
 	object->Pushed = Usr_Fan_Page_ESD_Label_Button_1_Pushed__Signal;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
@@ -96,6 +101,7 @@ void Usr_Fan_Page__ESD_Label_Button__Initializer(Usr_Fan_Page *context)
 	object->Font = Usr_Fan_Page_ESD_Label_Button_Font__Property;
 	object->Text = Usr_Fan_Page_ESD_Label_Button_Text__Property;
 	object->AlignX = Usr_Fan_Page_ESD_Label_Button_AlignX__Property;
+	object->AutoResize = Usr_Fan_Page_ESD_Label_Button_AutoResize__Property;
 	object->Pushed = Usr_Fan_Page_ESD_Label_Button_Pushed__Signal;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
@@ -184,9 +190,11 @@ void Usr_Fan_Page__Mode_Selected_Label__Initializer(Usr_Fan_Page *context)
 	object->Widget.LocalY = 319;
 	object->Widget.LocalWidth = 200;
 	object->Widget.LocalHeight = 62;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_Fan_Page_Mode_Selected_Label_Font__Property;
 	object->Text = Usr_Fan_Page_Mode_Selected_Label_Text__Property;
 	object->AlignX = Usr_Fan_Page_Mode_Selected_Label_AlignX__Property;
+	object->AlignY = Usr_Fan_Page_Mode_Selected_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -200,9 +208,11 @@ void Usr_Fan_Page__Fan_Label__Initializer(Usr_Fan_Page *context)
 	object->Widget.LocalY = 43;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 76;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_Fan_Page_Fan_Label_Font__Property;
 	object->Text = Usr_Fan_Page_Fan_Label_Text__Property;
 	object->AlignX = Usr_Fan_Page_Fan_Label_AlignX__Property;
+	object->AlignY = Usr_Fan_Page_Fan_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -244,10 +254,10 @@ void Usr_Fan_Page__Initializer(Usr_Fan_Page *context)
 	context->Widget.LocalWidth = 400;
 	context->Widget.LocalHeight = 300;
 	context->BackPushed = Esd_Noop;
-	context->Local_Method__Value = 0;
+	context->Local_Method__Value = 0L;
 	context->NewValue = 0L;
 	context->PrevSpeed = 2L;
-	context->Local_Method_2__Value = 0;
+	context->Local_Method_2__Value = 0L;
 	Usr_Fan_Page__Fixed_Position__Initializer(context);
 	Usr_Fan_Page__ESD_Label_Button_1__Initializer(context);
 	Usr_Fan_Page__ESD_Label_Button__Initializer(context);

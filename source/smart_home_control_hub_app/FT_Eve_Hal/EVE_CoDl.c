@@ -1,32 +1,32 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * @file EVE_CoDl.c
+ * @brief EVE's co-processor command
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * @author Bridgetek
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * @date 2018
+ *
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #include "EVE_CoDl.h"
@@ -35,22 +35,28 @@
 #include <stdio.h> /* memset */
 #endif
 
+#define EVE_DL_STATE_BASE 0
+
 EVE_HAL_EXPORT void EVE_CoDlImpl_resetDlState(EVE_HalContext *phost)
 {
-	phost->DlStateIndex = 0;
+	phost->DlStateIndex = EVE_DL_STATE_BASE;
 #if defined(_MSC_VER) && (_MSC_VER < 1800)
 	/* Designated initializers not supported in older Visual Studio versions */
-	memset(&phost->DlState[0], 0, sizeof(EVE_HalDlState));
+	memset(&phost->DlState[EVE_DL_STATE_BASE], 0, sizeof(EVE_HalDlState));
 #if (EVE_DL_OPTIMIZE)
-	phost->DlState[0].LineWidth = 16;
-	phost->DlState[0].PointSize = 16;
-	phost->DlState[0].ColorRGB = 0xFFFFFF;
-	phost->DlState[0].ColorA = 0xFF;
-	phost->DlState[0].Handle = 0x3F; /* Invalid value */
+	phost->DlState[EVE_DL_STATE_BASE].LineWidth = 16;
+	phost->DlState[EVE_DL_STATE_BASE].PointSize = 16;
+	phost->DlState[EVE_DL_STATE_BASE].ColorRGB = 0xFFFFFF;
+	phost->DlState[EVE_DL_STATE_BASE].ColorA = 0xFF;
+	phost->DlState[EVE_DL_STATE_BASE].Handle = 0xFF; /* Invalid value */
 #endif
-	phost->DlState[0].VertexFormat = 4;
+#if (EVE_DL_CACHE_SCISSOR)
+	phost->DlState[EVE_DL_STATE_BASE].ScissorWidth = (uint16_t)phost->Width;
+	phost->DlState[EVE_DL_STATE_BASE].ScissorHeight = (uint16_t)phost->Height;
+#endif
+	phost->DlState[EVE_DL_STATE_BASE].VertexFormat = 4;
 #else
-	phost->DlState[0] = (EVE_HalDlState)
+	phost->DlState[EVE_DL_STATE_BASE] = (EVE_HalDlState)
 	{
 #if (EVE_DL_OPTIMIZE)
 		.LineWidth = 16,
@@ -63,7 +69,7 @@ EVE_HAL_EXPORT void EVE_CoDlImpl_resetDlState(EVE_HalContext *phost)
 #endif
 #if (EVE_DL_OPTIMIZE)
 		.ColorA = 0xFF,
-		.Handle = 0x3F, /* Invalid value */
+		.Handle = 0xFF, /* Invalid value */
 #endif
 		    .VertexFormat = 4,
 	};

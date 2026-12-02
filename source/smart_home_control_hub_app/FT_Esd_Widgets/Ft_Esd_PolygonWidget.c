@@ -7,6 +7,7 @@ C Source
 #include "Ft_Esd_Widget.h"
 #include "Ft_Esd_Primitives.h"
 #include "Ft_Esd_PolygonWidget.h"
+#include <math.h>
 
 #define WIDTH 800.00
 #define HEIGHT 480.00
@@ -87,8 +88,8 @@ ft_void_t Ft_Esd_PolygonWidget_DrawPolygon(Ft_Esd_PolygonWidget *context,
     ft_argb32_t fillColor)
 {
 	size_t sizeX = 0, sizeY = 0;
-	int* ArrayX = context->VertexsX(context, &sizeX);
-	int* ArrayY = context->VertexsY(context, &sizeY);
+	int* ArrayX = (int*)context->VertexsX(context, &sizeX);
+	int* ArrayY = (int*)context->VertexsY(context, &sizeY);
 	ft_uint32_t vertices = fmin(sizeX, sizeY);
 	if(vertices > 0 && ArrayX != NULL && ArrayY != NULL)
 	{

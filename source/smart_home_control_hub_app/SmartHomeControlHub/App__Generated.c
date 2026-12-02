@@ -51,7 +51,7 @@ void App_Start__Builtin(App *context)
 {
 	void *owner = context->Owner;
 	((Ft_Esd_Widget *)&context->App_Screen)->Slots->Start(&context->App_Screen);
-	Ft_Esd_Widget_SetActive(&context->App_Screen, 1);
+	Ft_Esd_Widget_SetActive((Ft_Esd_Widget *)&context->App_Screen, 1);
 }
 
 void App_Update__Builtin(App *context)
@@ -84,7 +84,7 @@ void App_Idle__Builtin(App *context)
 void App_End__Builtin(App *context)
 {
 	void *owner = context->Owner;
-	Ft_Esd_Widget_SetActive(&context->App_Screen, 0);
+	Ft_Esd_Widget_SetActive((Ft_Esd_Widget *)&context->App_Screen, 0);
 	((Ft_Esd_Widget *)&context->App_Screen)->Slots->End(&context->App_Screen);
 }
 
@@ -165,6 +165,8 @@ int main(int argc, char *argv[])
 		ep.IdealPoolMemory = ESD_MEMORYPOOL_IDEALMEM;
 #endif
 #endif
+		ep.EventDrivenRendering = true;
+		ep.RenderIntervalMs = ESD_RENDER_INTERVAL_MS;
 		if (!Esd_Open(&s_Esd, &ep))
 			return EXIT_FAILURE;
 	}

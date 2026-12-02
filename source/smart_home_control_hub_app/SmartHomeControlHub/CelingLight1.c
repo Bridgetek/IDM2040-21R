@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo CelingLight1__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 167, /* Padded to 168, REPEAT will not work as expected */
+	.Width = 168,
 	.Height = 21,
 	.Format = L4,
 	.Stride = 84,
 	.Size = 1764,
 	.ProgMem = CelingLight1_bin,
-	.StorageSize = ((862 + 3) >> 2),
+	.StorageSize = ((872 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,

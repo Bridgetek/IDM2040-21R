@@ -43,6 +43,9 @@ typedef struct
 	ft_argb32_t Color;
 	ESD_INPUT(BitmapCell, DisplayName = "Bitmap Cell", Type = Ft_Esd_BitmapCell)
 	Ft_Esd_BitmapCell(* BitmapCell)(void *context);
+	ESD_VARIABLE(Degree, Type = bool, Public)
+	bool Degree;
+	/* If Degree is true, the RotateAngle will be interpreted as degrees from 0 to 359. If false, it will be interpreted as a raw value from 0 to 65535 */
 	ESD_VARIABLE(RotateAngle, Type = ft_int32_t, Min = -65536, Max = 65535, SingleStep = 1, Public)
 	ft_int32_t RotateAngle;
 	ESD_VARIABLE(ScaleX, Type = ft_int32_f16_t, Default = 1, Public)

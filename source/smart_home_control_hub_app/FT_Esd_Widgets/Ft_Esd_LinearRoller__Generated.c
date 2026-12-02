@@ -42,6 +42,7 @@ static int Ft_Esd_LinearRoller_TouchScroll_Width__Property(void *context);
 static int Ft_Esd_LinearRoller_TouchScroll_Height__Property(void *context);
 static ft_bool_t Ft_Esd_LinearRoller_TouchScroll_EnableXScroll__Property(void *context);
 static ft_bool_t Ft_Esd_LinearRoller_TouchScroll_EnableYScroll__Property(void *context);
+static int Ft_Esd_LinearRoller_TouchScroll_OffsetThreshold__Property(void *context) { return 1L; }
 static int Ft_Esd_LinearRoller_TouchScroll_MinX__Property(void *context);
 static int Ft_Esd_LinearRoller_TouchScroll_DefaultX__Property(void *context);
 static int Ft_Esd_LinearRoller_TouchScroll_MaxX__Property(void *context) { return 0L; }
@@ -72,6 +73,7 @@ void Ft_Esd_LinearRoller__TouchScroll__Initializer(Ft_Esd_LinearRoller *context)
 	object->Height = Ft_Esd_LinearRoller_TouchScroll_Height__Property;
 	object->EnableXScroll = Ft_Esd_LinearRoller_TouchScroll_EnableXScroll__Property;
 	object->EnableYScroll = Ft_Esd_LinearRoller_TouchScroll_EnableYScroll__Property;
+	object->OffsetThreshold = Ft_Esd_LinearRoller_TouchScroll_OffsetThreshold__Property;
 	object->MinX = Ft_Esd_LinearRoller_TouchScroll_MinX__Property;
 	object->DefaultX = Ft_Esd_LinearRoller_TouchScroll_DefaultX__Property;
 	object->MaxX = Ft_Esd_LinearRoller_TouchScroll_MaxX__Property;
@@ -85,9 +87,9 @@ void Ft_Esd_LinearRoller__Initializer(Ft_Esd_LinearRoller *context)
 	Ft_Esd_Widget__Initializer((Ft_Esd_Widget *)context);
 	context->Widget.ClassId = Ft_Esd_LinearRoller_CLASSID;
 	context->Widget.Slots = &s_Ft_Esd_LinearRoller__Slots;
-	context->Widget.LocalX = 0;
-	context->Widget.LocalY = 0;
-	context->Widget.LocalWidth = 317;
+	context->Widget.LocalX = 324;
+	context->Widget.LocalY = 252;
+	context->Widget.LocalWidth = 981;
 	context->Widget.LocalHeight = 484;
 	context->Length = Ft_Esd_LinearRoller_Length__Default;
 	context->Major = 10L;
@@ -141,6 +143,13 @@ void Ft_Esd_LinearRoller_Update__Builtin(Ft_Esd_LinearRoller *context)
 	Ft_Esd_Widget_Update((Ft_Esd_Widget *)context);
 }
 
+void Ft_Esd_LinearRoller_Render(Ft_Esd_LinearRoller *context)
+{
+	void *owner = context->Owner;
+	Ft_Esd_LinearRoller_Draw(context);
+	Ft_Esd_Widget_Render((Ft_Esd_Widget *)context); 
+}
+
 void Ft_Esd_LinearRoller_Update(Ft_Esd_LinearRoller *context)
 {
 	void *owner = context->Owner;
@@ -155,13 +164,6 @@ void Ft_Esd_LinearRoller_Update(Ft_Esd_LinearRoller *context)
 	int MaxVariable_1 = context->MaxVariable;
 	context->Ft_Esd_LinearRoller_InitializeCenterValueWithMinMax = Ft_Esd_LinearRoller_InitializeCenterValueWithMinMax(context, MinInput, MinVariable_1, MaxInput, MaxVariable_1);
 	Ft_Esd_LinearRoller_Update__Builtin(context);
-}
-
-void Ft_Esd_LinearRoller_Render(Ft_Esd_LinearRoller *context)
-{
-	void *owner = context->Owner;
-	Ft_Esd_LinearRoller_Draw(context);
-	Ft_Esd_Widget_Render((Ft_Esd_Widget *)context); 
 }
 
 int Ft_Esd_LinearRoller_CenterValue(Ft_Esd_LinearRoller *context)
@@ -227,98 +229,106 @@ int Ft_Esd_LinearRoller_TouchScroll_MinX__Property(void *c)
 	int right = context->MaxValue(owner);
 	ft_float_t left_1 = left_2 - right;
 	ft_bool_t if_1 = context->Horizontal(owner);
-	int left_3;
+	int left_4;
 	if (if_1)
 	{
-		left_3 = context->Widget.LocalWidth;
+		left_4 = context->Widget.LocalWidth;
 	}
 	else
 	{
-		left_3 = context->Widget.LocalHeight;
+		left_4 = context->Widget.LocalHeight;
 	}
 	int right_2 = context->Length(owner);
-	ft_double_t right_1 = left_3 / right_2;
+	int left_3 = left_4 + right_2;
+	int right_3 = context->Length(owner);
+	ft_double_t right_1 = left_3 / right_3;
 	ft_double_t left = left_1 * right_1;
-	ft_double_t right_3 = 0.5;
-	return left - right_3;
+	ft_double_t right_4 = 0.5;
+	return left - right_4;
 }
 
 int Ft_Esd_LinearRoller_TouchScroll_DefaultX__Property(void *c)
 {
 	Ft_Esd_LinearRoller *context = (Ft_Esd_LinearRoller *)c;
 	void *owner = context->Owner;
-	int left_6 = context->MinValue(owner);
+	int left_7 = context->MinValue(owner);
 	int value_1 = context->Value(owner);
 	int min = context->MinValue(owner);
 	int max = context->MaxValue(owner);
-	ft_int32_t right_4 = Ft_Esd_Int32_ClampedValue(value_1, min, max);
-	int left_5 = left_6 - right_4;
+	ft_int32_t right_5 = Ft_Esd_Int32_ClampedValue(value_1, min, max);
+	int left_6 = left_7 - right_5;
 	ft_bool_t if_2 = context->Horizontal(owner);
-	int left_7;
+	int left_9;
 	if (if_2)
 	{
-		left_7 = context->Widget.LocalWidth;
+		left_9 = context->Widget.LocalWidth;
 	}
 	else
 	{
-		left_7 = context->Widget.LocalHeight;
+		left_9 = context->Widget.LocalHeight;
 	}
-	int right_6 = context->Length(owner);
-	ft_double_t right_5 = left_7 / right_6;
-	ft_double_t left_4 = left_5 * right_5;
-	ft_double_t right_7 = 0.5;
-	return left_4 - right_7;
+	int right_7 = context->Length(owner);
+	int left_8 = left_9 + right_7;
+	int right_8 = context->Length(owner);
+	ft_double_t right_6 = left_8 / right_8;
+	ft_double_t left_5 = left_6 * right_6;
+	ft_double_t right_9 = 0.5;
+	return left_5 - right_9;
 }
 
 int Ft_Esd_LinearRoller_TouchScroll_MinY__Property(void *c)
 {
 	Ft_Esd_LinearRoller *context = (Ft_Esd_LinearRoller *)c;
 	void *owner = context->Owner;
-	int left_10 = context->MinValue(owner);
-	int right_8 = context->MaxValue(owner);
-	ft_float_t left_9 = left_10 - right_8;
+	int left_12 = context->MinValue(owner);
+	int right_10 = context->MaxValue(owner);
+	ft_float_t left_11 = left_12 - right_10;
 	ft_bool_t if_3 = context->Horizontal(owner);
-	int left_11;
+	int left_14;
 	if (if_3)
 	{
-		left_11 = context->Widget.LocalWidth;
+		left_14 = context->Widget.LocalWidth;
 	}
 	else
 	{
-		left_11 = context->Widget.LocalHeight;
+		left_14 = context->Widget.LocalHeight;
 	}
-	int right_10 = context->Length(owner);
-	ft_double_t right_9 = left_11 / right_10;
-	ft_double_t left_8 = left_9 * right_9;
-	ft_double_t right_11 = 0.5;
-	return left_8 - right_11;
+	int right_12 = context->Length(owner);
+	int left_13 = left_14 + right_12;
+	int right_13 = context->Length(owner);
+	ft_double_t right_11 = left_13 / right_13;
+	ft_double_t left_10 = left_11 * right_11;
+	ft_double_t right_14 = 0.5;
+	return left_10 - right_14;
 }
 
 int Ft_Esd_LinearRoller_TouchScroll_DefaultY__Property(void *c)
 {
 	Ft_Esd_LinearRoller *context = (Ft_Esd_LinearRoller *)c;
 	void *owner = context->Owner;
-	int left_14 = context->MinValue(owner);
+	int left_17 = context->MinValue(owner);
 	int value_2 = context->Value(owner);
 	int min_1 = context->MinValue(owner);
 	int max_1 = context->MaxValue(owner);
-	ft_int32_t right_12 = Ft_Esd_Int32_ClampedValue(value_2, min_1, max_1);
-	int left_13 = left_14 - right_12;
+	ft_int32_t right_15 = Ft_Esd_Int32_ClampedValue(value_2, min_1, max_1);
+	int left_16 = left_17 - right_15;
 	ft_bool_t if_4 = context->Horizontal(owner);
-	int left_15;
+	int left_19;
 	if (if_4)
 	{
-		left_15 = context->Widget.LocalWidth;
+		left_19 = context->Widget.LocalWidth;
 	}
 	else
 	{
-		left_15 = context->Widget.LocalHeight;
+		left_19 = context->Widget.LocalHeight;
 	}
-	int right_14 = context->Length(owner);
-	ft_double_t right_13 = left_15 / right_14;
-	ft_double_t left_12 = left_13 * right_13;
-	ft_double_t right_15 = 0.5;
-	return left_12 - right_15;
+	int right_17 = context->Length(owner);
+	int left_18 = left_19 + right_17;
+	int right_18 = context->Length(owner);
+	ft_double_t right_16 = left_18 / right_18;
+	ft_double_t left_15 = left_16 * right_16;
+	ft_double_t right_19 = 0.5;
+	return left_15 - right_19;
 }
 
 

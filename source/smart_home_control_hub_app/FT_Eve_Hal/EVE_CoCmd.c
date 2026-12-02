@@ -1,32 +1,32 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * @file EVE_CoCmd.c
+ * @brief EVE's co-processor commmands
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * @author Bridgetek
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * @date 2018
+ *
+ * MIT License
+ *
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #include "EVE_Platform.h"
@@ -43,6 +43,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_d(EVE_HalContext *phost, uint32_t cmd)
 #endif
 
 	EVE_Cmd_wr32(phost, cmd);
+
+#if EVE_CMD_TRAP_FAULT
+	if (cmd >= 0xFFFFFF00UL && !EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dd(EVE_HalContext *phost, uint32_t cmd, uint32_t d0)
@@ -56,6 +61,13 @@ EVE_HAL_EXPORT void EVE_CoCmd_dd(EVE_HalContext *phost, uint32_t cmd, uint32_t d
 	EVE_Cmd_wr32(phost, cmd);
 	EVE_Cmd_wr32(phost, d0);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+#if EVE_SUPPORT_CHIPID_TO(EVE_BT820)
+	if (!(cmd == CMD_INFLATE_COMPATIBILITY && EVE_CHIPID < EVE_BT820) && !EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_ddd(EVE_HalContext *phost, uint32_t cmd, uint32_t d0, uint32_t d1)
@@ -70,6 +82,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_ddd(EVE_HalContext *phost, uint32_t cmd, uint32_t 
 	EVE_Cmd_wr32(phost, d0);
 	EVE_Cmd_wr32(phost, d1);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (cmd != CMD_MEMWRITE && cmd != CMD_FLASHWRITE && !(cmd == CMD_INFLATE2_COMPATIBILITY && EVE_CHIPID >= EVE_BT820 && d1 == 0) && !EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dddd(EVE_HalContext *phost, uint32_t cmd, uint32_t d0, uint32_t d1, uint32_t d2)
@@ -85,6 +102,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dddd(EVE_HalContext *phost, uint32_t cmd, uint32_t
 	EVE_Cmd_wr32(phost, d1);
 	EVE_Cmd_wr32(phost, d2);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (cmd != CMD_MEMWRITE && !EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_ddddd(EVE_HalContext *phost, uint32_t cmd, uint32_t d0, uint32_t d1, uint32_t d2, uint32_t d3)
@@ -101,6 +123,34 @@ EVE_HAL_EXPORT void EVE_CoCmd_ddddd(EVE_HalContext *phost, uint32_t cmd, uint32_
 	EVE_Cmd_wr32(phost, d2);
 	EVE_Cmd_wr32(phost, d3);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_dddddd(EVE_HalContext *phost, uint32_t cmd,
+    uint32_t d0, uint32_t d1, uint32_t d2, uint32_t d3, uint32_t d4)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, d0))
+		return;
+#endif
+
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr32(phost, d0);
+	EVE_Cmd_wr32(phost, d1);
+	EVE_Cmd_wr32(phost, d2);
+	EVE_Cmd_wr32(phost, d3);
+	EVE_Cmd_wr32(phost, d4);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_ddww(EVE_HalContext *phost, uint32_t cmd,
@@ -117,6 +167,33 @@ EVE_HAL_EXPORT void EVE_CoCmd_ddww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w1);
 	EVE_Cmd_wr16(phost, w2);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_ddwwd(EVE_HalContext *phost, uint32_t cmd,
+    uint32_t d0, uint16_t w1, uint16_t w2, uint32_t d3)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, d0))
+		return;
+#endif
+
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr32(phost, d0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_wr16(phost, w2);
+	EVE_Cmd_wr32(phost, d3);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_ddwww(EVE_HalContext *phost, uint32_t cmd,
@@ -135,6 +212,53 @@ EVE_HAL_EXPORT void EVE_CoCmd_ddwww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w3);
 	EVE_Cmd_wr16(phost, 0);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_ddwwz(EVE_HalContext *phost, uint32_t cmd,
+    uint32_t d0, uint16_t w1, uint16_t w2, const char *s)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, 0))
+		return;
+#endif
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr32(phost, d0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_wr16(phost, w2);
+	EVE_Cmd_wrString(phost, s, EVE_CMD_STRING_MAX);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_ddwwz_s(EVE_HalContext *phost, uint32_t cmd,
+    uint32_t d0, uint16_t w1, uint16_t w2, const char *s, uint32_t len)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, 0))
+		return;
+#endif
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr32(phost, d0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_wr16(phost, w2);
+	EVE_Cmd_wrString(phost, s, len);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dddwwww(EVE_HalContext *phost, uint32_t cmd,
@@ -155,6 +279,31 @@ EVE_HAL_EXPORT void EVE_CoCmd_dddwwww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w4);
 	EVE_Cmd_wr16(phost, w5);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_dww(EVE_HalContext *phost, uint32_t cmd,
+    uint16_t w0, uint16_t w1)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, 0))
+		return;
+#endif
+
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr16(phost, w0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwdd(EVE_HalContext *phost, uint32_t cmd,
@@ -172,6 +321,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwdd(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr32(phost, d2);
 	EVE_Cmd_wr32(phost, d3);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwdwwd(EVE_HalContext *phost, uint32_t cmd,
@@ -192,6 +346,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwdwwd(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w4);
 	EVE_Cmd_wr32(phost, d5);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwwdw(EVE_HalContext *phost, uint32_t cmd,
@@ -213,6 +372,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwwdw(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w5);
 	EVE_Cmd_wr16(phost, 0);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwwdww(EVE_HalContext *phost, uint32_t cmd,
@@ -234,6 +398,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwwdww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w5);
 	EVE_Cmd_wr16(phost, w6);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwww(EVE_HalContext *phost, uint32_t cmd,
@@ -251,6 +420,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w2);
 	EVE_Cmd_wr16(phost, w3);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwww(EVE_HalContext *phost, uint32_t cmd,
@@ -270,6 +444,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w4);
 	EVE_Cmd_wr16(phost, 0);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwwd(EVE_HalContext *phost, uint32_t cmd,
@@ -288,6 +467,61 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwwd(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w3);
 	EVE_Cmd_wr32(phost, d4);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_dwwwwww(EVE_HalContext *phost, uint32_t cmd,
+    uint16_t w0, uint16_t w1, uint16_t w2, uint16_t w3, uint16_t w4, uint16_t w5)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, 0))
+		return;
+#endif
+
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr16(phost, w0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_wr16(phost, w2);
+	EVE_Cmd_wr16(phost, w3);
+	EVE_Cmd_wr16(phost, w4);
+	EVE_Cmd_wr16(phost, w5);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwwd(EVE_HalContext *phost, uint32_t cmd,
+    uint16_t w0, uint16_t w1, uint16_t w2, uint16_t w3,
+    uint16_t w4, uint16_t w5, uint32_t d6)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, 0))
+		return;
+#endif
+
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr16(phost, w0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_wr16(phost, w2);
+	EVE_Cmd_wr16(phost, w3);
+	EVE_Cmd_wr16(phost, w4);
+	EVE_Cmd_wr16(phost, w5);
+	EVE_Cmd_wr32(phost, d6);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwww(EVE_HalContext *phost, uint32_t cmd,
@@ -310,6 +544,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w6);
 	EVE_Cmd_wr16(phost, 0);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwwww(EVE_HalContext *phost, uint32_t cmd,
@@ -332,6 +571,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwwww(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w6);
 	EVE_Cmd_wr16(phost, w7);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwwz(EVE_HalContext *phost, uint32_t cmd,
@@ -353,6 +597,11 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwwz(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w5);
 	EVE_Cmd_wrString(phost, s, EVE_CMD_STRING_MAX);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwwz_s(EVE_HalContext *phost, uint32_t cmd,
@@ -374,6 +623,62 @@ EVE_HAL_EXPORT void EVE_CoCmd_dwwwwwwz_s(EVE_HalContext *phost, uint32_t cmd,
 	EVE_Cmd_wr16(phost, w5);
 	EVE_Cmd_wrString(phost, s, len);
 	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_ddwwwwdd(EVE_HalContext *phost, uint32_t cmd,
+    uint32_t d0, uint16_t w1, uint16_t w2, uint16_t w3, uint16_t w4,
+    uint32_t d5, uint32_t d6)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, 0))
+		return;
+#endif
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr32(phost, d0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_wr16(phost, w2);
+	EVE_Cmd_wr16(phost, w3);
+	EVE_Cmd_wr16(phost, w4);
+	EVE_Cmd_wr32(phost, d5);
+	EVE_Cmd_wr32(phost, d6);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+}
+
+EVE_HAL_EXPORT void EVE_CoCmd_ddwwwwddd(EVE_HalContext *phost, uint32_t cmd,
+    uint32_t d0, uint16_t w1, uint16_t w2, uint16_t w3, uint16_t w4,
+    uint32_t d5, uint32_t d6, uint32_t d7)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, cmd, 0))
+		return;
+#endif
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, cmd);
+	EVE_Cmd_wr32(phost, d0);
+	EVE_Cmd_wr16(phost, w1);
+	EVE_Cmd_wr16(phost, w2);
+	EVE_Cmd_wr16(phost, w3);
+	EVE_Cmd_wr16(phost, w4);
+	EVE_Cmd_wr32(phost, d5);
+	EVE_Cmd_wr32(phost, d6);
+	EVE_Cmd_wr32(phost, d7);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
 }
 
 
@@ -396,6 +701,11 @@ EVE_HAL_EXPORT bool EVE_CoCmd_getMatrix(EVE_HalContext *phost, int32_t *m)
 	resAddr = EVE_Cmd_moveWp(phost, 6 * 4);
 	EVE_Cmd_endFunc(phost);
 
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+
 	/* Read result */
 	if (m)
 	{
@@ -407,6 +717,39 @@ EVE_HAL_EXPORT bool EVE_CoCmd_getMatrix(EVE_HalContext *phost, int32_t *m)
 		EVE_Hal_endTransfer(phost);
 	}
 	return true;
+}
+
+EVE_HAL_EXPORT EVE_GetMatrixPromise EVE_CoCmd_getMatrix_async(EVE_HalContext *phost)
+{
+	EVE_GetMatrixPromise promises;
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, CMD_GETMATRIX, 0))
+	{
+		promises.a = EVE_CMD_PROMISE_INVALID;
+		promises.b = EVE_CMD_PROMISE_INVALID;
+		promises.c = EVE_CMD_PROMISE_INVALID;
+		promises.d = EVE_CMD_PROMISE_INVALID;
+		promises.e = EVE_CMD_PROMISE_INVALID;
+		promises.f = EVE_CMD_PROMISE_INVALID;
+		return promises;
+	}
+#endif
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, CMD_GETMATRIX);
+	promises.a = EVE_Cmd_rdAsync(phost);
+	promises.b = EVE_Cmd_rdAsync(phost);
+	promises.c = EVE_Cmd_rdAsync(phost);
+	promises.d = EVE_Cmd_rdAsync(phost);
+	promises.e = EVE_Cmd_rdAsync(phost);
+	promises.f = EVE_Cmd_rdAsync(phost);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+
+	return promises;
 }
 
 EVE_HAL_EXPORT void EVE_CoCmd_setRotate(EVE_HalContext *phost, uint32_t r)
@@ -448,6 +791,11 @@ EVE_HAL_EXPORT uint32_t EVE_CoCmd_calibrate(EVE_HalContext *phost)
 	resAddr = EVE_Cmd_moveWp(phost, 4);
 	EVE_Cmd_endFunc(phost);
 
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+
 #if (EVE_DL_OPTIMIZE)
 	phost->DlPrimitive = 0;
 #endif
@@ -458,10 +806,35 @@ EVE_HAL_EXPORT uint32_t EVE_CoCmd_calibrate(EVE_HalContext *phost)
 	return EVE_Hal_rd32(phost, RAM_CMD + resAddr);
 }
 
+EVE_HAL_EXPORT EVE_CmdPromise EVE_CoCmd_calibrate_async(EVE_HalContext *phost)
+{
+#if EVE_CMD_HOOKS
+	if (phost->CoCmdHook && phost->CoCmdHook(phost, CMD_CALIBRATE, 0))
+		return EVE_CMD_PROMISE_INVALID;
+#endif
+
+	EVE_Cmd_startFunc(phost);
+	EVE_Cmd_wr32(phost, CMD_CALIBRATE);
+	EVE_CmdPromise promise = EVE_Cmd_rdAsync(phost);
+	EVE_Cmd_endFunc(phost);
+
+#if EVE_CMD_TRAP_FAULT
+	if (!EVE_Cmd_waitFlush(phost))
+		eve_debug_break();
+#endif
+
+#if (EVE_DL_OPTIMIZE)
+	phost->DlPrimitive = 0;
+#endif
+
+	return promise;
+}
+
 
 
 /**********************************************************************
 ***********************************************************************
 **********************************************************************/
+
 
 /* Nothing beyond this */

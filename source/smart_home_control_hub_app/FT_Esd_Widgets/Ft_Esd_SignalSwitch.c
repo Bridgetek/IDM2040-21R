@@ -69,7 +69,7 @@ void Esd_Switch_PreUpdate_Widget(Ft_Esd_SignalSwitch *context)
 	}
 
 	context->Widget.Recalculate = FT_TRUE;
-	Esd_CurrentContext->HW_updated = true;
+	Esd_RequestRender();
 	// context->ScrollXStart = context->ScrollX;
 	// context->State |= _Shifting;
 }
@@ -86,6 +86,46 @@ void Esd_SignalSwitch_Load_NewPage(Ft_Esd_SignalSwitch *context)
 		Esd_Switch_Update_Widget(context, newWidget);
 		context->State &= ~_Loading;
 		// printf("Done Loading %d\n", context->State);
+	}
+}
+
+int Esd_Switch_GetStart(int index, Ft_Esd_SignalSwitch *context)
+{
+	// int unit = Esd_Switch_GetUnit(context);
+	if (context->Looping)
+	{
+		index = Ft_Esd_Int16_ClampedValue(index, -1, context->Count + 1);
+		if (context->Direction == ESD_HORIZONTAL)
+		{
+			return (index + 1) * context->Widget.LocalWidth;
+		}
+		else if (context->Direction == ESD_VERTICAL)
+		{
+			return (index + 1) * context->Widget.LocalHeight;
+		}
+		else
+		{
+			eve_printf("direction wrong %d\n", (int)context->Direction);
+			return -1;
+		}
+	}
+	else
+	{
+		index = Ft_Esd_Int16_ClampedValue(index, 0, context->Count - 1);
+		// return context->Spacing + index * unit;
+		if (context->Direction == ESD_HORIZONTAL)
+		{
+			return index * context->Widget.LocalWidth;
+		}
+		else if (context->Direction == ESD_VERTICAL)
+		{
+			return index * context->Widget.LocalHeight;
+		}
+		else
+		{
+			eve_printf("direction wrong %d\n", (int)context->Direction);
+			return -1;
+		}
 	}
 }
 
@@ -148,7 +188,7 @@ void Esd_Switch_Update_Widget(Ft_Esd_SignalSwitch *context, Ft_Esd_Widget *newWi
 		}
 	}
 	context->Widget.Recalculate = FT_TRUE;
-	Esd_CurrentContext->HW_updated = true;
+	Esd_RequestRender();
 	context->State &= ~(_Changing | _Loading);
 }
 void Esd_Switch_NextPage(Ft_Esd_SignalSwitch *context)
@@ -414,45 +454,6 @@ int Esd_Switch_GetUnit(Ft_Esd_SignalSwitch *context)
 	}
 }
 
-int Esd_Switch_GetStart(int index, Ft_Esd_SignalSwitch *context)
-{
-	// int unit = Esd_Switch_GetUnit(context);
-	if (context->Looping)
-	{
-		index = Ft_Esd_Int16_ClampedValue(index, -1, context->Count + 1);
-		if (context->Direction == ESD_HORIZONTAL)
-		{
-			return (index + 1) * context->Widget.LocalWidth;
-		}
-		else if (context->Direction == ESD_VERTICAL)
-		{
-			return (index + 1) * context->Widget.LocalHeight;
-		}
-		else
-		{
-			eve_printf("direction wrong %d\n", (int)context->Direction);
-			return -1;
-		}
-	}
-	else
-	{
-		index = Ft_Esd_Int16_ClampedValue(index, 0, context->Count - 1);
-		// return context->Spacing + index * unit;
-		if (context->Direction == ESD_HORIZONTAL)
-		{
-			return index * context->Widget.LocalWidth;
-		}
-		else if (context->Direction == ESD_VERTICAL)
-		{
-			return index * context->Widget.LocalHeight;
-		}
-		else
-		{
-			eve_printf("direction wrong %d\n", (int)context->Direction);
-			return -1;
-		}
-	}
-}
 int Esd_Switch_GetSpeed(int dx, int scale)
 {
 	scale = Ft_Esd_Int16_ClampedValue(scale, 1, 16);

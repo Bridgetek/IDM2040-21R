@@ -53,11 +53,11 @@ typedef struct
 
 void Usr_Spin_Image__Initializer(Usr_Spin_Image *context);
 
-ESD_SLOT(Update)
-void Usr_Spin_Image_Update(Usr_Spin_Image *context);
-
 ESD_SLOT(End)
 void Usr_Spin_Image_End(Usr_Spin_Image *context);
+
+ESD_SLOT(Update)
+void Usr_Spin_Image_Update(Usr_Spin_Image *context);
 
 ESD_SLOT(Render)
 void Usr_Spin_Image_Render(Usr_Spin_Image *context);

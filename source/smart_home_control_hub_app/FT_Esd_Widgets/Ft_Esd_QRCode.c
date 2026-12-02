@@ -2,6 +2,7 @@
 #include "Ft_Esd_QRCode.h"
 #include "Ft_Esd_CoCmd.h"
 #include "qrcodegen.h"
+#include <string.h>
 
 extern ESD_CORE_EXPORT Esd_GpuAlloc *Esd_GAlloc;
 static uint8_t qrcode[qrcodegen_BUFFER_LEN_MAX];
@@ -73,7 +74,7 @@ static void PrepareQRcode(Ft_Esd_QRCode *context)
 		Ft_Esd_BitmapInfo *bitmapInfo = &context->BitmapInfo;
 
 		if (bitmapInfo->Size <= 0)
-			return ~0;
+			return;
 
 		ft_uint32_t addr = Ft_Esd_GpuAlloc_Get(Ft_Esd_GAlloc, context->BitmapInfo.GpuHandle);
 		if (addr == ~0)

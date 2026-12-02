@@ -14,35 +14,52 @@
 extern ESD_CORE_EXPORT EVE_HalContext *Esd_Host;
 extern ESD_CORE_EXPORT Esd_GpuAlloc *Esd_GAlloc;
 
-static Ft_Esd_GpuHandle pythagGpuHandle;
-static Ft_Esd_GpuHandle gaussGpuHandle;
+static uint8_t handle;
+static uint32_t addr = GA_INVALID;
 
-/* TODO: Use deflate compressed format for embedding */
-
-// clang-format off
-static eve_progmem_const uint8_t pythag_raw[] = {
-	/*('file properties: ', 'resolution ', 256, 'x', 1, 'format ', 'L8', 'stride ', 512, ' total size ', 256) (Symmetric data to be generated)*/
-	0,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,21,22,23,24,25,26,27,28,29,
-	29,30,31,32,33,34,35,35,36,37,38,39,40,40,41,42,43,44,45,45,46,47,48,48,49,50,51,52,52,53,54,55,
-	55,56,57,58,58,59,60,61,61,62,63,63,64,65,65,66,67,68,68,69,70,70,71,72,72,73,74,74,75,75,76,77,
-	77,78,79,79,80,80,81,82,82,83,83,84,85,85,86,86,87,87,88,88,89,90,90,91,91,92,92,93,93,94,94,95,
-	95,96,96,97,97,98,98,99,99,100,100,100,101,101,102,102,103,103,104,104,104,105,105,106,106,106,107,107,108,108,108,109,
-	109,110,110,110,111,111,111,112,112,112,113,113,113,114,114,114,115,115,115,116,116,116,116,117,117,117,118,118,118,118,119,119,
-	119,119,120,120,120,120,121,121,121,121,121,122,122,122,122,122,123,123,123,123,123,123,124,124,124,124,124,124,125,125,125,125,
-	125,125,125,125,126,126,126,126,126,126,126,126,126,126,126,126,127,127,127,127,127,127,127,127,127,127,127,127,127,127,127,127
+// Compressed data for pythag_raw_symmetric in decimal
+static eve_progmem_const uint8_t pythag_raw_symmetric_compressed[] = {
+	120,156,133,143,85,87,2,97,20,69,105,105,144,150,80,16,69,148,14,233,148,26,64,66,186,
+	187,134,14,177,227,175,251,13,232,90,188,185,159,239,61,103,31,20,10,141,193,226,240,
+	132,35,34,137,76,161,210,232,12,230,49,139,205,225,114,121,124,193,137,80,36,150,72,78,
+	207,164,178,115,185,252,226,82,113,165,84,94,223,168,212,26,141,86,167,215,27,140,38,179,
+	249,214,98,181,218,236,14,135,211,229,118,123,188,94,159,223,127,23,8,6,67,225,112,4,130,
+	162,177,88,60,126,159,72,36,83,169,116,250,33,147,201,102,115,249,124,161,80,44,150,74,229,
+	74,165,90,173,213,234,245,70,163,217,108,181,218,237,78,167,219,237,245,122,253,254,96,48,
+	28,142,70,35,24,30,143,199,147,201,116,58,157,205,230,243,249,98,177,88,46,151,171,213,106,
+	189,94,111,54,155,71,192,118,187,125,2,60,3,94,0,175,8,111,8,239,59,62,118,124,254,242,117,
+	192,247,63,28,222,254,253,239,211,246,201,187,146,93,29,210,139,244,35,30,64,7,177,2,114,64,
+	17,136,2,93,32,13,212,103,51,48,98,50,1,115,96,24,12,27,14,7,131,126,31,76,237,118,59,157,
+	118,187,213,106,54,27,141,122,189,86,171,86,43,149,114,169,84,44,22,10,249,124,46,155,205,
+	100,30,210,233,84,42,153,72,220,199,227,177,88,20,130,34,225,112,40,24,12,220,249,253,62,
+	175,215,227,118,187,156,14,135,221,102,181,90,110,205,102,147,209,160,215,235,180,26,141,
+	90,117,115,173,84,94,41,46,47,228,242,115,153,244,236,84,34,17,139,132,39,2,62,143,203,229,
+	176,89,199,76,6,157,70,165,144,73,196,35,2,30,135,197,160,81,168,31,12,61,168,173,
 };
 
-static eve_progmem_const uint8_t gauss_raw[] = {
-	/*('file properties: ', 'resolution ', 256, 'x', 1, 'format ', 'L8', 'stride ', 512, ' total size ', 256) (Symmetric data to be generated)*/
-	93,94,95,96,96,97,98,99,99,100,101,102,102,103,104,105,105,106,107,108,109,109,110,111,112,113,113,114,115,116,117,117,
-	118,119,120,121,121,122,123,124,125,126,126,127,128,129,130,131,131,132,133,134,135,136,136,137,138,139,140,141,141,142,143,144,
-	145,146,147,147,148,149,150,151,152,153,153,154,155,156,157,158,159,159,160,161,162,163,164,165,165,166,167,168,169,170,171,171,
-	172,173,174,175,176,176,177,178,179,180,181,181,182,183,184,185,186,186,187,188,189,190,190,191,192,193,194,194,195,196,197,198,
-	198,199,200,201,201,202,203,204,204,205,206,207,207,208,209,210,210,211,212,212,213,214,215,215,216,217,217,218,219,219,220,221,
-	221,222,223,223,224,224,225,226,226,227,227,228,229,229,230,230,231,232,232,233,233,234,234,235,235,236,236,237,237,238,238,239,
-	239,240,240,241,241,241,242,242,243,243,244,244,244,245,245,245,246,246,247,247,247,248,248,248,248,249,249,249,250,250,250,250,
-	251,251,251,251,252,252,252,252,252,253,253,253,253,253,253,253,254,254,254,254,254,254,254,254,254,254,254,254,254,254,254,255
+// Compressed data for pythag_raw_symmetric in decimal
+static eve_progmem_const uint8_t gauss_raw_symmetric_compressed[] = {
+	120,156,93,141,103,59,130,1,24,70,127,41,82,68,169,20,162,168,140,66,34,43,169,140,22,17,
+	161,68,40,132,16,81,34,37,73,91,123,111,217,111,248,194,249,248,92,207,125,78,69,101,21,8,
+	84,13,134,64,106,106,161,208,186,122,24,12,222,128,64,34,81,141,104,12,166,169,185,5,139,
+	109,109,195,225,241,237,29,4,34,137,212,217,213,221,67,38,83,122,251,250,169,212,1,218,224,
+	16,157,62,60,50,58,54,206,96,76,48,39,89,108,14,103,106,122,102,150,203,227,241,5,194,185,
+	121,145,104,97,81,188,180,44,145,172,172,174,73,101,178,117,249,198,166,66,177,181,189,163,
+	84,169,118,247,246,213,234,131,195,35,141,230,248,228,84,171,61,59,215,233,46,46,245,122,195,
+	149,209,120,125,99,50,221,154,205,150,59,171,245,222,102,123,176,219,31,29,14,167,203,229,
+	118,123,188,94,159,239,201,239,15,4,130,161,80,56,28,137,68,163,177,88,60,158,72,36,147,169,
+	84,58,157,206,100,178,217,92,46,151,207,231,11,133,98,177,248,12,80,42,149,94,0,94,1,222,202,
+	188,255,240,241,151,207,207,127,135,223,183,239,73,121,91,118,0,170,178,17,16,23,10,64,2,8,101,
+	179,153,12,144,77,165,146,201,68,34,30,143,197,162,209,72,36,28,14,133,130,129,128,223,255,228,
+	243,121,189,30,183,219,229,114,58,28,143,118,251,131,205,118,111,181,222,89,204,230,91,147,233,
+	230,218,104,188,50,232,245,151,23,58,221,249,153,86,123,122,114,172,209,28,29,30,168,213,251,123,
+	187,42,149,114,103,123,75,161,216,220,144,175,203,100,210,181,213,21,137,100,121,73,188,184,32,
+	18,205,207,9,5,124,30,143,59,59,51,61,197,225,176,89,147,204,9,6,99,124,108,116,100,152,78,31,26,
+	164,13,80,169,253,125,189,20,50,185,167,187,171,147,68,34,18,58,218,241,120,92,91,43,22,219,210,
+	220,132,193,160,27,81,72,36,162,1,14,131,213,215,65,161,181,53,16,8,184,26,4,170,170,172,248,2,
+	92,7,123,150,0,
 };
+
 // clang-format on
 
 static void CircularGradient_BitmapTransform(int dir, int w, int h)
@@ -59,50 +76,22 @@ static void CircularGradient_BitmapTransform(int dir, int w, int h)
 	}
 }
 
-void writeBitmapIntoGPUMemory(uint8_t gradientType)
+uint32_t writeBitmapIntoGPUMemory(uint8_t gradientType)
 {
+	Ft_Esd_GpuHandle gpuHandle;
+
 	EVE_HalContext *phost = Esd_GetHost();
-
+	gpuHandle = Ft_Esd_GpuAlloc_Alloc(Ft_Esd_GAlloc, BITMAP_TOTAL_SIZE, GA_GC_FLAG);
+	uint32_t addr = Ft_Esd_GpuAlloc_Get(Ft_Esd_GAlloc, gpuHandle);
+	if (addr == GA_INVALID)
+	{
+		return GA_INVALID;
+	}
 	if (gradientType == ESD_PYTHAGOREAN)
-	{
-		uint8_t pythag_raw_symmetric[sizeof(pythag_raw) << 1];
-		uint32_t size = sizeof(pythag_raw), count = size;
-		while (count)
-		{
-			pythag_raw_symmetric[size + count - 1] = pythag_raw_symmetric[size - count] = pythag_raw[size - count];
-			count--;
-		}
-
-		pythagGpuHandle = Ft_Esd_GpuAlloc_Alloc(Ft_Esd_GAlloc, BITMAP_TOTAL_SIZE, GA_GC_FLAG);
-		uint32_t addr = Ft_Esd_GpuAlloc_Get(Ft_Esd_GAlloc, pythagGpuHandle);
-
-		EVE_Cmd_startFunc(phost);
-		EVE_Cmd_wr32(phost, CMD_MEMWRITE);
-		EVE_Cmd_wr32(phost, addr);
-		EVE_Cmd_wr32(phost, sizeof(pythag_raw_symmetric));
-		EVE_Cmd_wrMem(phost, pythag_raw_symmetric, sizeof(pythag_raw_symmetric));
-		EVE_Cmd_endFunc(phost);
-	}
+		EVE_CoCmd_inflate_progMem(phost, addr, pythag_raw_symmetric_compressed, sizeof(pythag_raw_symmetric_compressed));
 	else
-	{
-		uint8_t gauss_raw_symmetric[sizeof(gauss_raw) << 1];
-		uint32_t size = sizeof(gauss_raw), count = size;
-		while (count)
-		{
-			gauss_raw_symmetric[size + count - 1] = gauss_raw_symmetric[size - count] = gauss_raw[size - count];
-			count--;
-		}
-
-		gaussGpuHandle = Ft_Esd_GpuAlloc_Alloc(Ft_Esd_GAlloc, BITMAP_TOTAL_SIZE, GA_GC_FLAG);
-		uint32_t addr = Ft_Esd_GpuAlloc_Get(Ft_Esd_GAlloc, gaussGpuHandle);
-
-		EVE_Cmd_startFunc(phost);
-		EVE_Cmd_wr32(phost, CMD_MEMWRITE);
-		EVE_Cmd_wr32(phost, addr);
-		EVE_Cmd_wr32(phost, sizeof(gauss_raw_symmetric));
-		EVE_Cmd_wrMem(phost, gauss_raw_symmetric, sizeof(gauss_raw_symmetric));
-		EVE_Cmd_endFunc(phost);
-	}
+		EVE_CoCmd_inflate_progMem(phost, addr, gauss_raw_symmetric_compressed, sizeof(gauss_raw_symmetric_compressed));
+	return addr;
 }
 
 ESD_METHOD(Circular_Gradient_Widget_Render_Circular, Context = Ft_Esd_CircularGradient)
@@ -119,39 +108,22 @@ ft_void_t Circular_Gradient_Widget_Render_Circular(Ft_Esd_CircularGradient *cont
     ft_argb32_t color1, ft_argb32_t color2,
     uint8_t gradientType)
 {
+	if (addr == GA_INVALID)
+		return;
 	EVE_HalContext *phost = Esd_GetHost();
-
-	uint8_t handle = ESD_CO_SCRATCH_HANDLE;
+	
 	int32_t w = x1 - x0;
 	int32_t h = y1 - y0;
 	int32_t X0 = x0 * 8;
 	int32_t X1 = x1 * 8;
 	int32_t Y0 = y0 * 8;
 	int32_t Y1 = y1 * 8;
-
+	
 	EVE_CoDl_bitmapHandle(phost, handle);
-
-	if (gradientType == ESD_PYTHAGOREAN)
+	if (EVE_CHIPID < EVE_FT810)
 	{
-		uint32_t addr = Esd_GpuAlloc_Get(Esd_GAlloc, pythagGpuHandle);
-		if (addr == GA_INVALID)
-			writeBitmapIntoGPUMemory(gradientType);
-		if (EVE_CHIPID < EVE_FT810)
-		{
-			EVE_CoDl_bitmapSource(phost, addr);
-			EVE_CoDl_bitmapLayout(phost, L8, BITMAP_WIDTH, BITMAP_HEIGHT);
-		}
-	}
-	else
-	{
-		uint32_t addr = Esd_GpuAlloc_Get(Esd_GAlloc, gaussGpuHandle);
-		if (addr == GA_INVALID)
-			writeBitmapIntoGPUMemory(gradientType);
-		if (EVE_CHIPID < EVE_FT810)
-		{
-			EVE_CoDl_bitmapSource(phost, addr);
-			EVE_CoDl_bitmapLayout(phost, L8, BITMAP_WIDTH, BITMAP_HEIGHT);
-		}
+		EVE_CoDl_bitmapSource(phost, addr);
+		EVE_CoDl_bitmapLayout(phost, L8, BITMAP_WIDTH, BITMAP_HEIGHT);
 	}
 	EVE_CoDl_bitmapSize(phost, BILINEAR, REPEAT, REPEAT, w, h);
 
@@ -194,4 +166,12 @@ ft_void_t Circular_Gradient_Widget_Render_Circular(Ft_Esd_CircularGradient *cont
 	EVE_CoDl_vertex2f(phost, X0, Y0);
 	EVE_CoDl_vertex2f(phost, X1, Y1);
 	EVE_CoDl_restoreContext(phost);
+}
+ESD_METHOD(Ft_Esd_CircularGradient_Update_Signal, Context = Ft_Esd_CircularGradient)
+ESD_PARAMETER(gradientType, Type = Esd_CircularGradientType, DisplayName = "gradient type", Default = ESD_PYTHAGOREAN)
+void Ft_Esd_CircularGradient_Update_Signal(Ft_Esd_CircularGradient *context, uint8_t gradientType)
+{
+	EVE_HalContext *phost = Esd_GetHost();
+	handle = ESD_CO_SCRATCH_HANDLE;
+	addr = writeBitmapIntoGPUMemory(gradientType);
 }

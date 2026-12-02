@@ -12,23 +12,24 @@ C Source
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
-static int Usr_LivingroomLightPage_ESD_Line_Widget_2_linewidth__Property(void *context) { return 14L; }
 static ft_argb32_t Usr_LivingroomLightPage_ESD_Line_Widget_2_color__Property(void *context) { return 0xff5b5b5bUL; }
+static int Usr_LivingroomLightPage_ESD_Line_Widget_2_linewidth__Property(void *context) { return 14L; }
 static Ft_Esd_Theme * Usr_LivingroomLightPage_ESD_RangeSlider_Theme__Property(void *context) { return Ft_Esd_Theme_DarkOrange(); }
 static ft_int16_t Usr_LivingroomLightPage_ESD_RangeSlider_Min__Property(void *context) { return 75; }
 static ft_int16_t Usr_LivingroomLightPage_ESD_RangeSlider_Max__Property(void *context) { return 255; }
 static ft_int16_t Usr_LivingroomLightPage_ESD_RangeSlider_Step__Property(void *context) { return 10; }
 static ft_int16_t Usr_LivingroomLightPage_ESD_RangeSlider_Value__Property(void *context);
-static uint8_t Usr_LivingroomLightPage_ESD_Label_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_LivingroomLightPage_ESD_Label_Font__Property(void *context) { return 29L; }
 static const char * Usr_LivingroomLightPage_ESD_Label_Text__Property(void *context) { return "Livingroom Light"; }
 static ft_uint16_t Usr_LivingroomLightPage_ESD_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_LivingroomLightPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_uint8_t Usr_LivingroomLightPage_ESD_Image_Button_2_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_LivingroomLightPage_ESD_Image_Button_2_BitmapNormal__Property(void *context) { return power_circle_64_0(); }
 static ft_uint8_t Usr_LivingroomLightPage_ESD_Image_Button_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_LivingroomLightPage_ESD_Image_Button_BitmapNormal__Property(void *context) { return return_circle_64_0(); }
 static Ft_Esd_BitmapCell Usr_LivingroomLightPage_ESD_Image_2_BitmapCell__Property(void *context) { return livingroom_light_case_0(); }
-static int Usr_LivingroomLightPage_ESD_Line_Widget_linewidth__Property(void *context) { return 11L; }
 static ft_argb32_t Usr_LivingroomLightPage_ESD_Line_Widget_color__Property(void *context) { return 0xff5b5b5bUL; }
+static int Usr_LivingroomLightPage_ESD_Line_Widget_linewidth__Property(void *context) { return 11L; }
 static ft_int32_t Usr_LivingroomLightPage_ESD_Rectangle_Widget_4_Radius__Property(void *context) { return 24L; }
 static ft_argb32_t Usr_LivingroomLightPage_ESD_Rectangle_Widget_4_Color__Property(void *context) { return 0x59000000UL; }
 static ft_argb32_t Usr_LivingroomLightPage_ESD_Gradient_Widget_color1__Property(void *context) { return 0xff414141UL; }
@@ -72,8 +73,8 @@ void Usr_LivingroomLightPage__ESD_Line_Widget_2__Initializer(Usr_LivingroomLight
 	object->Widget.LocalY = 181;
 	object->Widget.LocalWidth = 164;
 	object->Widget.LocalHeight = 0;
-	object->linewidth = Usr_LivingroomLightPage_ESD_Line_Widget_2_linewidth__Property;
 	object->color = Usr_LivingroomLightPage_ESD_Line_Widget_2_color__Property;
+	object->linewidth = Usr_LivingroomLightPage_ESD_Line_Widget_2_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -105,9 +106,11 @@ void Usr_LivingroomLightPage__ESD_Label__Initializer(Usr_LivingroomLightPage *co
 	object->Widget.LocalY = 404;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_LivingroomLightPage_ESD_Label_Font__Property;
 	object->Text = Usr_LivingroomLightPage_ESD_Label_Text__Property;
 	object->AlignX = Usr_LivingroomLightPage_ESD_Label_AlignX__Property;
+	object->AlignY = Usr_LivingroomLightPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -181,8 +184,8 @@ void Usr_LivingroomLightPage__ESD_Line_Widget__Initializer(Usr_LivingroomLightPa
 	object->Widget.LocalY = 48;
 	object->Widget.LocalWidth = 0;
 	object->Widget.LocalHeight = 20;
-	object->linewidth = Usr_LivingroomLightPage_ESD_Line_Widget_linewidth__Property;
 	object->color = Usr_LivingroomLightPage_ESD_Line_Widget_color__Property;
+	object->linewidth = Usr_LivingroomLightPage_ESD_Line_Widget_linewidth__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

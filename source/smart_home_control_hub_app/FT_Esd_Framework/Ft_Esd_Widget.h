@@ -315,9 +315,21 @@ ESD_ENUM(Esd_CircularGradientType, Type = ft_uint8_t)
 #define ESD_GAUSSIAN (1)
 ESD_END()
 
+ESD_ENUM(Esd_CGradientType, Type = ft_uint8_t)
+#define ESD_CORNER_ZERO (0)
+#define ESD_EDGE_ZERO (1)
+ESD_END()
+
 ESD_ENUM(Esd_LayoutDirection, Type = ft_uint8_t)
 #define ESD_HORIZONTAL (0)
 #define ESD_VERTICAL (1)
+ESD_END()
+
+ESD_ENUM(Esd_LineDirection, Type = ft_uint8_t)
+#define ESD_LINE_HORIZONTAL (0)
+#define ESD_LINE_VERTICAL (1)
+#define ESD_LINE_SLANT_LEFT_RIGHT (2)
+#define ESD_LINE_SLANT_RIGHT_LEFT (3)
 ESD_END()
 
 ESD_ENUM(Esd_DisplayStyle, Type = ft_uint8_t)

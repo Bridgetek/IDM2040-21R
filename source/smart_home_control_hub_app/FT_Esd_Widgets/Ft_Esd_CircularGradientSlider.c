@@ -1,5 +1,6 @@
 #include "Ft_Esd.h"
 #include "Ft_Esd_CircularGradientSlider.h"
+#include <math.h>
 
 ESD_METHOD(Ft_Esd_CircularGradientSlider_Function, Context = Ft_Esd_CircularGradientSlider)
 ESD_PARAMETER(x, Type = int)

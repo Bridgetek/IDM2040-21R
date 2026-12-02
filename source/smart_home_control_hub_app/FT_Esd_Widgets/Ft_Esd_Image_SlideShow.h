@@ -63,8 +63,7 @@ typedef struct
 	ESD_VARIABLE(totalNum, Type = int, Default = 0, Private)
 	int totalNum;
 	ESD_ARRAY_INPUT(Array_Input, Type = Esd_BitmapCell, Array = true, Static = false)
-	const Esd_BitmapCell* (* Array_Input)(void *context, size_t *size);
-	int Array_Input_ArraySize;
+	Esd_BitmapCell *(* Array_Input)(void *context, size_t *size);
 	ESD_VARIABLE(Variable_2, Type = int, Private)
 	int Variable_2;
 	ESD_VARIABLE(BitmapVar, Type = Esd_BitmapCell, Private)

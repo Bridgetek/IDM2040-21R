@@ -1,32 +1,25 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * MIT License
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #include "Esd_Context.h"
@@ -79,6 +72,7 @@ ESD_CORE_EXPORT void Esd_SetCurrent(Esd_Context *ec)
 ESD_CORE_EXPORT void Esd_Defaults(Esd_Parameters *ep)
 {
 	memset(ep, 0, sizeof(Esd_Parameters));
+	ep->RenderIntervalMs = 100;
 #ifdef ESD_FLASH_FILES
 #ifdef _WIN32
 	wcscpy_s(ep->FlashFilePaths[ESD_FLASH_BT815], _countof(ep->FlashFilePaths[ESD_FLASH_BT815]), L"__Flash.bin");
@@ -117,6 +111,7 @@ ESD_CORE_EXPORT void Esd_Initialize()
 }
 
 
+
 ESD_CORE_EXPORT bool Esd_Open(Esd_Context *ec, Esd_Parameters *ep)
 {
 	EVE_HalContext *phost;
@@ -131,6 +126,8 @@ ESD_CORE_EXPORT bool Esd_Open(Esd_Context *ec, Esd_Parameters *ep)
 	ec->Idle = ep->Idle;
 	ec->End = ep->End;
 	ec->UserContext = ep->UserContext;
+	ec->EventDrivenRendering = ep->EventDrivenRendering;
+	ec->RenderIntervalMs = ep->RenderIntervalMs;
 
 	Esd_SetCurrent(ec);
 
@@ -175,8 +172,8 @@ ESD_CORE_EXPORT bool Esd_Open(Esd_Context *ec, Esd_Parameters *ep)
 		return false;
 	}
 
+	// TODO: Load and store calibration somewhere in persistent storage (LittleFS, SD card, or other reserved area)
 	{
-		// TODO: Store calibration somewhere
 	}
 
 	esd_scope()
@@ -184,7 +181,7 @@ ESD_CORE_EXPORT bool Esd_Open(Esd_Context *ec, Esd_Parameters *ep)
 		/* Show spinner at startup */
 		EVE_CoCmd_dlStart(phost);
 		EVE_CoDl_clearColorRgb_ex(phost, ec->ClearColor); // Set CLEAR_COLOR_RGB from user var
-		EVE_CoDl_clearTag(phost, 255); // Always default to 255, so no touch = 0, touch non-tag = 255
+		EVE_CoDl_clearTag(phost, EVE_TAG_NONE); // Always default to 255, so no touch = 0, touch non-tag = 255
 		EVE_CoDl_clear(phost, true, true, true);
 		EVE_CoDl_colorRgb_ex(phost, ~(ec->ClearColor));
 		Esd_CoWidget_Spinner(Esd_Update, phost->Width >> 1, phost->Height >> 1, 0, 0);
@@ -192,7 +189,9 @@ ESD_CORE_EXPORT bool Esd_Open(Esd_Context *ec, Esd_Parameters *ep)
 		ec->SpinnerPopped = true;
 	}
 
-	ec->GpuAlloc.RamGSize = RAM_G_SIZE;
+	ec->GpuAlloc.TotalMemorySize = RAM_G_SIZE;
+	ec->GpuAlloc.TotalReserved = RAM_G_SIZE - RAM_G_AVAILABLE;
+	Esd_GpuAlloc_SetGen(&ec->GpuAlloc, EVE_GEN);
 	Esd_GpuAlloc_Reset(&ec->GpuAlloc);
 
 #ifdef ESD_MEMORYPOOL_ALLOCATOR
@@ -207,8 +206,21 @@ ESD_CORE_EXPORT bool Esd_Open(Esd_Context *ec, Esd_Parameters *ep)
 	return true;
 }
 
+ESD_CORE_EXPORT uint32_t Esd_Loader_setupMediaFifo(uint32_t extraOptions)
+{
+	return extraOptions;
+}
+
+static void Esd_Loader_releaseMediaFifo(Esd_Context *ec)
+{
+	(void)ec;
+}
+
 ESD_CORE_EXPORT void Esd_Close(Esd_Context *ec)
 {
+	/* Close the loader-owned media fifo registers if our buffer is still active,
+	 * then release the RAM_G allocation. (No-op on invalid handle.) */
+	Esd_Loader_releaseMediaFifo(ec);
 	Esd_ProcessFree();
 #ifdef ESD_LITTLEFS_FLASH
 	Esd_LittleFS_Unmount();
@@ -216,8 +228,9 @@ ESD_CORE_EXPORT void Esd_Close(Esd_Context *ec)
 	EVE_Hal_close(&ec->HalContext);
 
 #ifdef ESD_MEMORYPOOL_ALLOCATOR
+	eve_printf_debug("[Esd MemoryPool] esd close, memory usage is %d\n", (int)Esd_MemoryPool_GetTotalUsed(Esd_MP));
 	Esd_MemoryPool_Destroy(Esd_MP);
-	eve_printf_debug("[Esd MemoryPool] esd close, memory usage is %d\n", Esd_MemoryPool_GetTotalUsed(Esd_MP));
+	Esd_MP = NULL;
 #endif
 
 	memset(ec, 0, sizeof(Esd_Context));
@@ -241,12 +254,37 @@ ESD_CORE_EXPORT void Esd_Loop(Esd_Context *ec)
 		return;
 
 	Esd_Start(ec);
+	ec->RenderRequested = true; // Always draw the first application frame
+	uint32_t lastRenderMs = ec->Millis;
 
 	while (Esd_IsRunning__ESD() && !ec->RequestStop)
 	{
 		Esd_Update(ec);
-		Esd_Render(ec);
-		Esd_WaitSwap(ec);
+		if (ec->EventDrivenRendering && ec->RenderIntervalMs && (uint32_t)(ec->Millis - lastRenderMs) >= ec->RenderIntervalMs)
+		{
+			ec->RenderRequested = true;
+		}
+
+		bool render = !ec->EventDrivenRendering || ec->RenderRequested || ec->ShowLogo || ec->ShowingLogo
+		    || ec->SpinnerPopup || ec->SpinnerPopped;
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT815)
+		render = render || (EVE_CHIPID >= EVE_BT815 && ec->AnimationChannelsActive);
+#endif
+		if (render)
+		{
+			// Consume the request before rendering so a later callback can
+			// request another frame without losing it at the swap wait.
+			ec->RenderRequested = false;
+			Esd_Render(ec); // Build display list and issue CMD_SWAP
+		}
+		bool swapped = render && !ec->SpinnerPopped;
+		if (!Esd_WaitSwap(ec))
+			ec->RenderRequested = true;
+		else if (swapped)
+		{
+			Esd_GpuAlloc_Update(Esd_GAlloc); // Reclaim assets absent from the completed display list
+			lastRenderMs = EVE_millis();
+		}
 	}
 
 	Esd_Stop(ec);
@@ -258,10 +296,15 @@ ESD_CORE_EXPORT void Esd_Start(Esd_Context *ec)
 
 	// Initialize framework
 	ec->Frame = 0;
+	ec->UpdateCount = 0;
 	ec->Millis = EVE_millis();
-
+	EVE_HalContext *phost = &ec->HalContext;
 	// Initialize storage
-	EVE_Util_loadSdCard(&ec->HalContext);
+	EVE_Util_loadSdCard(phost);
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820)
+	if (EVE_CHIPID >= EVE_BT820)
+		EVE_CoCmd_sdAttach(phost, 0);
+#endif
 
 	// Initialize application
 	if (ec->Start)
@@ -272,15 +315,17 @@ ESD_CORE_EXPORT void Esd_Start(Esd_Context *ec)
 
 ESD_CORE_EXPORT void Esd_Update(Esd_Context *ec)
 {
+	//printf("==============Esd_Update====================\n");
 	uint32_t ms;
 
 	EVE_HalContext *phost = &ec->HalContext;
 	Esd_SetCurrent(ec);
+	++ec->UpdateCount;
 
 	// Restore initial frame values
 	// EVE_CoCmd_loadIdentity(phost); // ?
 	Esd_ProcessFree();
-	Esd_BitmapHandle_FrameStart(&ec->HandleState);
+	phost->SuppressErrorOverlay = false; // Re-enable the debug error overlay each frame; managed loads re-suppress it before each load
 
 	if (ec->ShowLogo)
 		return;
@@ -301,26 +346,20 @@ ESD_CORE_EXPORT void Esd_Update(Esd_Context *ec)
 
 	// Update GUI state before render
 	ec->LoopState = ESD_LOOPSTATE_UPDATE;
-	ec->HW_updated = false;
-	do {
-		ms = EVE_millis(); // Calculate frame time delta
-		ec->DeltaMs = ms - ec->Millis;
-		ec->Millis = ms;
-		Esd_GpuAlloc_Update(Esd_GAlloc); // Run GC
-		Esd_TouchTag_Update(NULL); // Update touch
-		if (ec->AnimationChannelsSetup)
-			ec->AnimationChannelsActive = EVE_Hal_rd32(phost, REG_ANIM_ACTIVE);
-		else
-			ec->AnimationChannelsActive = 0;
-		if (ec->Update)
-			ec->Update(ec->UserContext);
-		// Advance frame count
-		++ec->Frame;
+	ms = EVE_millis(); // Calculate frame time delta
+	ec->DeltaMs = ms - ec->Millis;
+	ec->Millis = ms;
+	Esd_TouchTag_Update(NULL); // Update touch
+	if (ec->AnimationChannelsSetup)
+		ec->AnimationChannelsActive = EVE_Hal_rd32(phost, REG_ANIM_ACTIVE);
+	else
+		ec->AnimationChannelsActive = 0;
+	if (ec->Update)
+		ec->Update(ec->UserContext);
 		// Esd_Timer_UpdateGlobal(); // TODO
-	} while (ec->HW_updated == false);
 
 #ifdef ESD_MEMORYPOOL_ALLOCATOR
-	eve_printf_debug_once("[Esd MemoryPool] esd update, memory usage is %d\n", Esd_MemoryPool_GetTotalUsed(Esd_MP));
+	eve_printf_debug_once("[Esd MemoryPool] esd update, memory usage is %d\n", (int)Esd_MemoryPool_GetTotalUsed(Esd_MP));
 #endif
 
 	// Return to idle state inbetween
@@ -329,6 +368,7 @@ ESD_CORE_EXPORT void Esd_Update(Esd_Context *ec)
 
 ESD_CORE_EXPORT void Esd_Render(Esd_Context *ec)
 {
+	printf("----------- Esd_Render ---------------\n\n");
 	EVE_HalContext *phost = &ec->HalContext;
 	Esd_SetCurrent(ec);
 
@@ -352,23 +392,33 @@ ESD_CORE_EXPORT void Esd_Render(Esd_Context *ec)
 		return;
 	}
 
-	// DEBUG: Reset bitmap handles to always setup bitmap handles on every frame
-	// Esd_BitmapHandle_Reset(&ec->HandleState);
+	// Age bitmap handles only when building a replacement display list.
+	Esd_BitmapHandle_FrameStart(&ec->HandleState);
 
 	// Process all coprocessor commands
 	ec->LoopState = ESD_LOOPSTATE_RENDER;
 #if defined(_DEBUG)
-	// This will cause a dark red screen in case background video incorrectly swaps the display
-	EVE_Hal_startTransfer(phost, EVE_TRANSFER_WRITE, RAM_DL);
-	EVE_Hal_transfer32(phost, CLEAR_COLOR_RGB(0x40, 0x00, 0x20));
-	EVE_Hal_transfer32(phost, CLEAR(1, 1, 1));
-	EVE_Hal_transfer32(phost, DISPLAY());
-	EVE_Hal_endTransfer(phost);
+	{
+		// This will cause a dark red screen in case background video incorrectly swaps the display
+		EVE_Hal_startTransfer(phost, EVE_TRANSFER_WRITE, RAM_DL);
+		EVE_Hal_transfer32(phost, CLEAR_COLOR_RGB(0x40, 0x00, 0x20));
+		EVE_Hal_transfer32(phost, CLEAR(1, 1, 1));
+		EVE_Hal_transfer32(phost, DISPLAY());
+		EVE_Hal_endTransfer(phost);
+	}
 #endif
+	// Open the allocator epoch scope for the main frame DL segment. Assets
+	// resolved while building the frame stay pinned against pressure
+	// eviction until the frame's close sync completes. Render target
+	// widgets nest their own scopes inside this one; this outer scope is
+	// what keeps assets referenced before a render target stash pinned
+	// while nested targets complete.
+	Esd_GpuAlloc_OpenScope(Esd_GAlloc);
+
 	EVE_CoCmd_dlStart(phost);
 	Esd_CoWidget_Render();
 	EVE_CoDl_clearColorRgb_ex(phost, ec->ClearColor); // Set CLEAR_COLOR_RGB from user var
-	EVE_CoDl_clearTag(phost, 255); // Always default to 255, so no touch = 0, touch non-tag = 255
+	EVE_CoDl_clearTag(phost, EVE_TAG_NONE); // Always default to 255, so no touch = 0, touch non-tag = 255
 	EVE_CoDl_clear(phost, true, true, true);
 	if (ec->Render)
 		ec->Render(ec->UserContext);
@@ -377,7 +427,7 @@ ESD_CORE_EXPORT void Esd_Render(Esd_Context *ec)
 	{
 		// Spinner used for switching longer loading pages with bitmaps etc
 		EVE_CoDl_colorRgb_ex(phost, ~(ec->ClearColor));
-		Esd_CoWidget_Spinner(Esd_Update, phost->Width >> 1, phost->Height >> 1, 0, 0);
+		Esd_CoWidget_Spinner(Esd_Update, ec->SpinnerX, ec->SpinnerY, ec->SpinnerStyle, ec->SpinnerScale);
 		ec->SpinnerPopup = false;
 		ec->SpinnerPopped = true;
 	}
@@ -387,18 +437,89 @@ ESD_CORE_EXPORT void Esd_Render(Esd_Context *ec)
 		ec->SpinnerPopped = false;
 	}
 
-	if (!ec->SpinnerPopped)
+	if (!ec->SpinnerPopped) // FIXME: On BT820, don't swap here if the spinner was just stopped, the DL was not actually written
 	{
 		EVE_CoDl_display(phost);
-		EVE_CoDl_display(phost); //Issue 1100, appending one extra DISPLAY instruction to avoid potential bitmap corruption issue on BT81x
+		EVE_CoDl_display(phost);//#215, append one extra Display instruction to avoid bitmap corruption issue caused by BT81x IC bug
 		EVE_CoCmd_swap(phost);
+		Esd_BitmapHandle_OnSwap(NULL, NULL); /* Call after swap, since this doesn't write any DL */
+	}
+
+	// Close the allocator epoch scope for the main frame DL segment
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820)
+	if (EVE_CHIPID >= EVE_BT820)
+	{
+		if (!ec->SpinnerPopped)
+		{
+			// The close sync must land after the render engine finished
+			// sampling the frame's assets, hence the graphics finish. On a
+			// coprocessor fault the sync is invalid and the epoch stays
+			// pinned until Esd_WaitSwap's recovery barrier resolves it.
+			EVE_CoCmd_graphicsFinish(phost);
+			Esd_GpuAlloc_CloseScope(Esd_GAlloc, EVE_Cmd_sync(phost));
+		}
+		else
+		{
+			// Spinner takeover: CMD_SPINNER keeps re-rendering this DL
+			// (render-to-texture needs a re-render + swap per animation
+			// tick), so the frame's assets stay sampled until CMD_STOP. A
+			// sync placed here would complete while the takeover is still
+			// sampling them. Hold the scope open instead (open scopes pin
+			// their assets against ScopedFree release, pressure eviction,
+			// and SyncBarrier) and close it from the stop branch in the
+			// next Esd_Render, after the takeover ends.
+			ec->SpinnerScopeHeld = true;
+		}
+	}
+	else
+#endif
+	{
+		// Pre-BT820: scope tracking is a no-op (GA3 uses the Update sweep)
+		Esd_GpuAlloc_CloseScope(Esd_GAlloc, EVE_CMD_SYNC_INVALID);
 	}
 
 	// Replacement for Ft_Gpu_Hal_WaitCmdfifo_empty(phost); with idle function
 	ec->LoopState = ESD_LOOPSTATE_IDLE;
 
 	// Advance frame count
-	//++ec->Frame;
+	++ec->Frame;
+}
+
+ESD_CORE_EXPORT void Esd_ResetCoprocessor(Esd_Context *ec)
+{
+	EVE_HalContext *phost = &ec->HalContext;
+	(void)phost; /* Unused on single-target builds where EVE_CHIPID collapses to a constant. */
+	/* Reset the coprocessor and all cached ESD state after a fault. Caller must ensure the
+	 * fault is isolated (command FIFO flushed clean before the faulting operation). */
+#if defined(_DEBUG)
+	/* The HAL shows a coprocessor-fault error overlay at fault detection; keep it on screen
+	 * briefly before EVE_Util_resetCoprocessor restores RAM_G and clears it */
+	if (phost->DebugMessageVisible)
+		EVE_sleep(1000);
+#endif
+	EVE_Util_resetCoprocessor(phost);
+	Esd_BitmapHandle_Reset(&ec->HandleState);
+	ec->AnimationChannelsSetup = 0;
+#ifdef ESD_LITTLEFS_FLASH
+	if (ec->LittleFs.Unflushed)
+	{
+		ec->LittleFs.CmdFault = true;
+		Esd_GpuAlloc_Free(Esd_GAlloc, ec->LittleFs.EraseHandle);
+	}
+#endif
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820)
+	/* Re-attach the SD card: the reset cleared the chip's FS state too, and
+	 * the next CMD_FS* would silently fail otherwise. Idempotent if no card. */
+	if (EVE_CHIPID >= EVE_BT820)
+		EVE_CoCmd_sdAttach(phost, 0);
+#endif
+	ec->HasReset = true;
+	ec->RenderRequested = true; // The active display list was lost in the reset
+
+	// Post-reset recovery: nothing queued before the reset is in flight
+	// anymore. Unsticks the deferred free queue and resolves any epochs
+	// whose close sync never landed due to the fault.
+	Esd_GpuAlloc_SyncBarrier(Esd_GAlloc);
 }
 
 ESD_CORE_EXPORT bool Esd_WaitSwap(Esd_Context *ec)
@@ -408,35 +529,37 @@ ESD_CORE_EXPORT bool Esd_WaitSwap(Esd_Context *ec)
 	(void)phost;
 
 	ec->SwapIdled = false;
+#if EVE_SUPPORT_CHIPID_FROM(EVE_BT820)
+	if (EVE_CHIPID >= EVE_BT820 && !ec->SpinnerPopped)
+		EVE_CoCmd_graphicsFinish(phost);
+#endif
 	EVE_Cmd_waitFlush(&ec->HalContext);
 	ec->HasReset = false;
 
 	/* Reset the coprocessor in case of fault */
 	if (ec->HalContext.CmdFault)
 	{
-#if defined(_DEBUG)
-		/* Show error for a while */
-		EVE_sleep(1000);
-#endif
-
-		/* TODO: Create a utility function that resets the coprocessor and all cached state */
-		EVE_Util_resetCoprocessor(&ec->HalContext);
-		Esd_BitmapHandle_Reset(&ec->HandleState);
-		ec->AnimationChannelsSetup = 0;
-#ifdef ESD_LITTLEFS_FLASH
-		if (ec->LfsUnflushed)
-		{
-			ec->LfsCmdFault = true;
-			Esd_GpuAlloc_Free(Esd_GAlloc, ec->LfsEraseHandle);
-		}
-#endif
-		ec->HasReset = true;
+		Esd_ResetCoprocessor(ec);
 
 		return false;
 	}
 
 	while (EVE_Hal_rd8(phost, REG_DLSWAP) != 0)
 		; // TODO: Handle wait abort
+
+	// Every placed sync has completed: the wait flush drained the FIFO, and
+	// outside a spinner takeover the graphics finish covers the render
+	// engine too. During a takeover the engine is still re-rendering the
+	// held frame's DL, but that frame's scope is still open
+	// (SpinnerScopeHeld: no close sync was placed), so the barrier leaves
+	// its assets pinned. Retire epochs and deferred frees in one
+	// declaration. (ESD's loop is stop-and-wait per frame; a future
+	// pipelined loop would instead feed UpdateFree(EVE_Cmd_syncCompleted())
+	// incrementally and drop this barrier.)
+	Esd_GpuAlloc_SyncBarrier(Esd_GAlloc);
+	// The loader's media FIFO is temporary and no coprocessor command is
+	// using it after the flush. Release it even if no new frame was rendered.
+	Esd_Loader_releaseMediaFifo(ec);
 
 	return true;
 }

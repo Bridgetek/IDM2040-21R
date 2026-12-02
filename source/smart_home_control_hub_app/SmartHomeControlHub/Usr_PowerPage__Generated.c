@@ -12,27 +12,34 @@ C Source
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
-static uint8_t Usr_PowerPage_ESD_Label_3_1_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_PowerPage_ESD_Label_3_1_Font__Property(void *context) { return 29L; }
 static const char * Usr_PowerPage_ESD_Label_3_1_Text__Property(void *context) { return "Power"; }
-static uint8_t Usr_PowerPage_ESD_Label_3_Font__Property(void *context) { return 29; }
+static ft_uint16_t Usr_PowerPage_ESD_Label_3_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_PowerPage_ESD_Label_3_Font__Property(void *context) { return 29L; }
 static const char * Usr_PowerPage_ESD_Label_3_Text__Property(void *context) { return "Consumption"; }
-static uint8_t Usr_PowerPage_ESD_Numeric_Label_1_Font__Property(void *context) { return 29; }
+static ft_uint16_t Usr_PowerPage_ESD_Label_3_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_PowerPage_ESD_Numeric_Label_1_Font__Property(void *context) { return 29L; }
+static ft_uint8_t Usr_PowerPage_ESD_Numeric_Label_1_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 static ft_int32_t Usr_PowerPage_ESD_Numeric_Label_1_Value__Property(void *context);
 static ft_int32_t Usr_PowerPage_ESD_Numeric_Label_1_NoOfDigits__Property(void *context) { return 6L; }
-static uint8_t Usr_PowerPage_ESD_Numeric_Label_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_PowerPage_ESD_Numeric_Label_Font__Property(void *context) { return 29L; }
+static ft_uint8_t Usr_PowerPage_ESD_Numeric_Label_AutoResize__Property(void *context) { return ESD_AUTORESIZE_HEIGHT; }
 static ft_int32_t Usr_PowerPage_ESD_Numeric_Label_Value__Property(void *context) { return 237L; }
 static ft_int32_t Usr_PowerPage_ESD_Numeric_Label_NoOfDigits__Property(void *context) { return 6L; }
-static uint8_t Usr_PowerPage_ESD_Label_2_1_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_PowerPage_ESD_Label_2_1_Font__Property(void *context) { return 29L; }
 static const char * Usr_PowerPage_ESD_Label_2_1_Text__Property(void *context) { return "kW.h"; }
-static uint8_t Usr_PowerPage_ESD_Label_2_Font__Property(void *context) { return 29; }
+static ft_uint16_t Usr_PowerPage_ESD_Label_2_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_PowerPage_ESD_Label_2_Font__Property(void *context) { return 29L; }
 static const char * Usr_PowerPage_ESD_Label_2_Text__Property(void *context) { return "kW"; }
+static ft_uint16_t Usr_PowerPage_ESD_Label_2_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static Ft_Esd_Theme * Usr_PowerPage_ESD_RangeSlider_Theme__Property(void *context) { return Ft_Esd_Theme_DarkOrange(); }
 static ft_int16_t Usr_PowerPage_ESD_RangeSlider_Min__Property(void *context) { return 125; }
 static ft_int16_t Usr_PowerPage_ESD_RangeSlider_Max__Property(void *context) { return 255; }
 static ft_int16_t Usr_PowerPage_ESD_RangeSlider_Value__Property(void *context);
-static uint8_t Usr_PowerPage_ESD_Label_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_PowerPage_ESD_Label_Font__Property(void *context) { return 29L; }
 static const char * Usr_PowerPage_ESD_Label_Text__Property(void *context) { return "Power"; }
 static ft_uint16_t Usr_PowerPage_ESD_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_PowerPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_uint8_t Usr_PowerPage_ESD_Image_Button_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_PowerPage_ESD_Image_Button_BitmapNormal__Property(void *context) { return return_circle_64_0(); }
 static Ft_Esd_BitmapCell Usr_PowerPage_ESD_Image_2_BitmapCell__Property(void *context) { return FloorHeatOn_0(); }
@@ -75,8 +82,10 @@ void Usr_PowerPage__ESD_Label_3_1__Initializer(Usr_PowerPage *context)
 	object->Widget.LocalY = 287;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_PowerPage_ESD_Label_3_1_Font__Property;
 	object->Text = Usr_PowerPage_ESD_Label_3_1_Text__Property;
+	object->AlignY = Usr_PowerPage_ESD_Label_3_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -90,8 +99,10 @@ void Usr_PowerPage__ESD_Label_3__Initializer(Usr_PowerPage *context)
 	object->Widget.LocalY = 320;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_PowerPage_ESD_Label_3_Font__Property;
 	object->Text = Usr_PowerPage_ESD_Label_3_Text__Property;
+	object->AlignY = Usr_PowerPage_ESD_Label_3_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -106,6 +117,7 @@ void Usr_PowerPage__ESD_Numeric_Label_1__Initializer(Usr_PowerPage *context)
 	object->Widget.LocalWidth = 49;
 	object->Widget.LocalHeight = 36;
 	object->Font = Usr_PowerPage_ESD_Numeric_Label_1_Font__Property;
+	object->AutoResize = Usr_PowerPage_ESD_Numeric_Label_1_AutoResize__Property;
 	object->Value = Usr_PowerPage_ESD_Numeric_Label_1_Value__Property;
 	object->NoOfDigits = Usr_PowerPage_ESD_Numeric_Label_1_NoOfDigits__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
@@ -122,6 +134,7 @@ void Usr_PowerPage__ESD_Numeric_Label__Initializer(Usr_PowerPage *context)
 	object->Widget.LocalWidth = 49;
 	object->Widget.LocalHeight = 36;
 	object->Font = Usr_PowerPage_ESD_Numeric_Label_Font__Property;
+	object->AutoResize = Usr_PowerPage_ESD_Numeric_Label_AutoResize__Property;
 	object->Value = Usr_PowerPage_ESD_Numeric_Label_Value__Property;
 	object->NoOfDigits = Usr_PowerPage_ESD_Numeric_Label_NoOfDigits__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
@@ -137,8 +150,10 @@ void Usr_PowerPage__ESD_Label_2_1__Initializer(Usr_PowerPage *context)
 	object->Widget.LocalY = 287;
 	object->Widget.LocalWidth = 47;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_PowerPage_ESD_Label_2_1_Font__Property;
 	object->Text = Usr_PowerPage_ESD_Label_2_1_Text__Property;
+	object->AlignY = Usr_PowerPage_ESD_Label_2_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -152,8 +167,10 @@ void Usr_PowerPage__ESD_Label_2__Initializer(Usr_PowerPage *context)
 	object->Widget.LocalY = 320;
 	object->Widget.LocalWidth = 47;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_PowerPage_ESD_Label_2_Font__Property;
 	object->Text = Usr_PowerPage_ESD_Label_2_Text__Property;
+	object->AlignY = Usr_PowerPage_ESD_Label_2_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -184,9 +201,11 @@ void Usr_PowerPage__ESD_Label__Initializer(Usr_PowerPage *context)
 	object->Widget.LocalY = 39;
 	object->Widget.LocalWidth = 180;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_PowerPage_ESD_Label_Font__Property;
 	object->Text = Usr_PowerPage_ESD_Label_Text__Property;
 	object->AlignX = Usr_PowerPage_ESD_Label_AlignX__Property;
+	object->AlignY = Usr_PowerPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

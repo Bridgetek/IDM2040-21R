@@ -90,7 +90,7 @@ int Ft_Esd_LinearRoller_UpdateCenterValue(Ft_Esd_LinearRoller *context, ft_bool_
 	static int prev = 0;
 	static int diff = 0;
 	static int cv = 0;
-	if (isTouched)
+	if (prev != scroll)
 	{
 		if (touchentrybool)
 		{

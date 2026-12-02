@@ -87,7 +87,7 @@ typedef struct
 	ft_bool_t TouchScroll;
 	ESD_VARIABLE(PreviousTouchY, Type = ft_int16_t, Private)
 	ft_int16_t PreviousTouchY;
-	ESD_INPUT(Radius, Type = int, Min = 0, Default = 4)
+	ESD_INPUT(Radius, Type = int, Min = 0, Max = 255, Default = 4)
 	int(* Radius)(void *context);
 	ESD_VARIABLE(PreviousScrollY, Type = ft_int16_t, Private)
 	ft_int16_t PreviousScrollY;

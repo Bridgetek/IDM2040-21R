@@ -31,7 +31,7 @@ Header
 #define Ft_Esd_PolygonWidget_CLASSID 0x3F3CCC4B
 ESD_SYMBOL(Ft_Esd_PolygonWidget_CLASSID, Type = esd_classid_t)
 
-ESD_WIDGET(Ft_Esd_PolygonWidget, Include = "Ft_Esd_PolygonWidget.h", Callback, DisplayName = "ESD Polygon Widget", Category = EsdBasicWidgets, Icon = ":/icons/layer-shape-polygon.png", X = 202, Y = 105, Width = 250, Height = 250)
+ESD_WIDGET(Ft_Esd_PolygonWidget, Include = "Ft_Esd_PolygonWidget.h", Callback, DisplayName = "ESD Polygon Widget", Category = EsdBasicWidgets, Icon = ":/icons/layer-shape-polygon.png", X = 428, Y = 311, Width = 250, Height = 250)
 typedef struct
 {
 	union
@@ -41,12 +41,10 @@ typedef struct
 	};
 	/* Offset from the top-left pixel in the x-direction */
 	ESD_ARRAY_INPUT(VertexsX, DisplayName = "Vertices", Type = int, Array = true, Static = false, Pair = VertexsY, SubDisplayName = x)
-	const int* (* VertexsX)(void *context, size_t *size);
-	int VertexsX_ArraySize;
+	int *(* VertexsX)(void *context, size_t *size);
 	/* Offset from the top-left pixel in the y-direction */
 	ESD_ARRAY_INPUT(VertexsY, Type = int, Array = true, Static = true, Pair = VertexsX, SubDisplayName = y)
-	const int* (* VertexsY)(void *context, size_t *size);
-	int VertexsY_ArraySize;
+	int *(* VertexsY)(void *context, size_t *size);
 	ESD_INPUT(Border_Width, Type = ft_uint8_t, Min = 0, Max = 255, SingleStep = 1, Default = 10)
 	ft_uint8_t(* Border_Width)(void *context);
 	ESD_INPUT(Border_Color, Type = ft_argb32_t, Default = #00007f)
@@ -56,6 +54,9 @@ typedef struct
 } Ft_Esd_PolygonWidget;
 
 void Ft_Esd_PolygonWidget__Initializer(Ft_Esd_PolygonWidget *context);
+
+ESD_SLOT(End)
+void Ft_Esd_PolygonWidget_End(Ft_Esd_PolygonWidget *context);
 
 ESD_SLOT(Start)
 void Ft_Esd_PolygonWidget_Start(Ft_Esd_PolygonWidget *context);

@@ -1,32 +1,25 @@
 /**
- * This source code ("the Software") is provided by Bridgetek Pte Ltd
- * ("Bridgetek") subject to the licence terms set out
- *   http://brtchip.com/BRTSourceCodeLicenseAgreement/ ("the Licence Terms").
- * You must read the Licence Terms before downloading or using the Software.
- * By installing or using the Software you agree to the Licence Terms. If you
- * do not agree to the Licence Terms then do not download or use the Software.
+ * MIT License
  *
- * Without prejudice to the Licence Terms, here is a summary of some of the key
- * terms of the Licence Terms (and in the event of any conflict between this
- * summary and the Licence Terms then the text of the Licence Terms will
- * prevail).
+ * Copyright (c) 2019-2026 Bridgetek Pte Ltd (BRTChip)
  *
- * The Software is provided "as is".
- * There are no warranties (or similar) in relation to the quality of the
- * Software. You use it at your own risk.
- * The Software should not be used in, or for, any medical device, system or
- * appliance. There are exclusions of Bridgetek liability for certain types of loss
- * such as: special loss or damage; incidental loss or damage; indirect or
- * consequential loss or damage; loss of income; loss of business; loss of
- * profits; loss of revenue; loss of contracts; business interruption; loss of
- * the use of money or anticipated savings; loss of information; loss of
- * opportunity; loss of goodwill or reputation; and/or loss of, damage to or
- * corruption of data.
- * There is a monetary cap on Bridgetek's liability.
- * The Software may have subsequently been amended by another user and then
- * distributed by that other user ("Adapted Software").  If so that user may
- * have additional licence terms that apply to those amendments. However, Bridgetek
- * has no liability in relation to those amendments.
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 #ifndef ESD_CONTEXT___H
@@ -34,25 +27,13 @@
 
 #include "Esd_Base.h"
 #include "Esd_GpuAlloc.h"
+#include "Esd_LittleFS.h"
 #include "Esd_Scissor.h"
 #include "Esd_BitmapHandle.h"
 #include "Esd_TouchTag.h"
 
 #ifdef ESD_MEMORYPOOL_ALLOCATOR
 #include "Esd_MemoryPool.h"
-#endif
-
-#ifdef ESD_LITTLEFS_FLASH
-#define ESD_LITTLEFS_READCACHE
-#define ESD_LITTLEFS_READPENDING
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4146) //< Unary minus on unsigned type
-#endif
-#include <lfs.h>
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
 #endif
 
 #define ESD_MULTIGRADIENT_CACHE
@@ -69,6 +50,10 @@ typedef struct
 	uint32_t Millis; //< Time in milliseconds for current frame
 	uint32_t DeltaMs; //< Delta time in milliseconds between frames
 	uint32_t Frame; //< Number of times Render has been called
+	uint32_t UpdateCount; //< Number of times Update has been called, including skipped render cycles
+	bool RenderRequested; //< A visible change requires a new display list
+	bool EventDrivenRendering; //< Enabled by ESD_EVENT_DRIVEN_RENDERING in generated project startup
+	uint32_t RenderIntervalMs; //< Event-driven mode: periodic render interval; zero is infinite (default 100 ms)
 	esd_rgb32_t ClearColor; //< Screen clear color (default is 0x212121)
 	uint8_t LoopState; //< Current state of loop
 
@@ -76,12 +61,18 @@ typedef struct
 
 	bool ShowLogo; //< True to pop up logo during next render
 	bool SpinnerPopup;
+	uint16_t SpinnerX;
+	uint16_t SpinnerY;
+	uint16_t SpinnerStyle;
+	uint16_t SpinnerScale;
 
 	bool HasReset; //< True if the coprocessor reset during in the previous frame
 	bool SwapIdled; //< True if idled during swap
-	bool SpinnerPopped; //< Spinner is currently visible
+	bool SpinnerPopped; //< Spinner launched through SpinnerPopup is currently visible
+	bool SpinnerScopeHeld; //< BT820: frame allocator scope held open across the spinner takeover; closed by the stop branch in Esd_Render
 	bool ShowingLogo; //< Logo is currently showing (animation already finished)
 	void *CmdOwner; //< Owner of currently long-running coprocessor function (sketch, spinner, etc.)
+	bool CmdIsSpinner; //< Whether the current running function is the spinner
 
 	void *DeferredFree;
 
@@ -91,8 +82,13 @@ typedef struct
 	uint16_t MultiGradientCell; //< Next available cell in the bitmap
 #ifdef ESD_MULTIGRADIENT_CACHE
 	int16_t MultiGradientCacheIdx;
-	uint64_t MultiGradientCache[8];
+	struct
+	{
+		uint16_t Values[16];
+		bool Alpha;
+	} MultiGradientCache[8];
 #endif
+
 
 	uint32_t AnimationChannelsReserved; //< Reserved animation channels, bitfield
 	uint32_t AnimationChannelsSetup; //< Channels which have been set up, may be reset due to coprocessor fault
@@ -100,25 +96,9 @@ typedef struct
 
 
 
+
 #ifdef ESD_LITTLEFS_FLASH
-	bool LfsMounted;
-	struct lfs_config LfsConfig;
-	lfs_t Lfs; //< LittleFS Context
-	lfs_block_t LfsEraseBlock;
-	Esd_GpuHandle LfsEraseHandle; //< Handle to 4kB EVE memory for erasing and programming a sector
-	bool LfsUnflushed;
-	bool LfsCmdFault;
-#ifdef ESD_LITTLEFS_READPENDING
-	bool LfsEraseFlushed;
-#endif
-#ifdef ESD_LITTLEFS_READCACHE
-	lfs_block_t LfsReadBlock;
-	Esd_GpuHandle LfsReadHandle; //< Handle to 4kB EVE memory for reading a sector, may be dropped by GC
-	uint32_t LfsLastProg;
-#endif
-	uint8_t LfsReadBuffer[EVE_FLASH_WRITE_ALIGN]; //< Size of cache matches write align (not read align)
-	uint8_t LfsProgBuffer[EVE_FLASH_WRITE_ALIGN]; //< Both caches have the same size
-	uint8_t LfsLookaheadBuffer[32]; //< Allocation lookahead
+	EVE_LittleFs LittleFs; //< Self-contained LittleFS state (moved out of Esd_Context)
 #endif
 
 	/* Callbacks called by Esd_Loop */
@@ -129,10 +109,21 @@ typedef struct
 	Esd_Callback End;
 	void *UserContext;
 
-	bool HW_updated;
-
 } Esd_Context;
 
+
+/* Size of the RAM_G ring buffer that ESD Core's resource loader uses as the
+ * staging area for MEDIAFIFO-backed asset loads (INFLATE / LOADIMAGE / LOADASSET
+ * from FILE and PROGMEM sources). Routing the asset payload through a RAM_G
+ * fifo instead of the cocmd FIFO isolates trailing bytes from the command
+ * stream, defending against malformed/malicious JPEG/PNG/deflate inputs that
+ * could otherwise hide coprocessor commands past the decoder's end-of-stream
+ * marker. 32 KB is enough to keep the decoder fed across the round-trip
+ * latency of a USB-to-SPI host bridge; can be overridden by the build system
+ * for tighter RAM_G budgets or to amortize larger reads. */
+#ifndef ESD_LOADER_MEDIAFIFO_SIZE
+#define ESD_LOADER_MEDIAFIFO_SIZE (32u * 1024u)
+#endif
 
 #ifdef ESD_FLASH_FILES
 #define ESD_FLASH_BT815 (EVE3 - EVE3)
@@ -150,6 +141,14 @@ typedef struct
 	Esd_Callback Idle;
 	Esd_Callback End;
 	void *UserContext;
+	bool EventDrivenRendering; //< Use event-driven rendering; false renders every loop iteration
+	uint32_t RenderIntervalMs; //< Event-driven mode: periodic redraw interval; zero renders every loop (default 100 ms)
+
+	/* Run the emulator (BT8XXEMU) without creating a graphics window, and
+	 * without audio. Ignored on real-hardware platforms. Intended for
+	 * headless/CI runs (e.g. the LittleFS test suite) where no display or
+	 * audio device is available and window/audio init would stall. */
+	bool Headless;
 
 #ifdef ESD_FLASH_FILES
 	/* Flash file path */
@@ -191,6 +190,21 @@ ESD_CORE_EXPORT void Esd_Render(Esd_Context *ec);
 ESD_CORE_EXPORT bool Esd_WaitSwap(Esd_Context *ec);
 ESD_CORE_EXPORT void Esd_Stop(Esd_Context *ec);
 
+/// Reset the coprocessor and all cached ESD state after a fault, and set HasReset.
+/// Only safe to call when the fault is isolated (the command FIFO was flushed clean beforehand).
+ESD_CORE_EXPORT void Esd_ResetCoprocessor(Esd_Context *ec);
+
+/// Ensure the loader-owned media fifo (ESD_LOADER_MEDIAFIFO_SIZE bytes in RAM_G,
+/// allocated at Esd_Open) is configured as the active media fifo and OR OPT_MEDIAFIFO
+/// into `extraOptions` for the caller to pass to an EVE_HAL *_ex loader. Returns
+/// `extraOptions` unchanged if the loader fifo isn't available (unsupported chip,
+/// allocation failed, EVE_SUPPORT_MEDIAFIFO not defined, or media fifo set failed).
+///
+/// Re-issues EVE_MediaFifo_set every call so the loader's buffer is re-established
+/// after background video temporarily took over the media fifo registers. The
+/// underlying EVE_MediaFifo_set is a no-op when address/size are already current.
+ESD_CORE_EXPORT uint32_t Esd_Loader_setupMediaFifo(uint32_t extraOptions);
+
 /// A function to get milliseconds for current frame
 ESD_FUNCTION(Esd_GetMillis, Type = uint32_t, DisplayName = "Get Milliseconds", Category = EsdUtilities, Inline, Include = "Esd_Core.h")
 static inline uint32_t Esd_GetMillis() { return Esd_CurrentContext->Millis; }
@@ -202,6 +216,16 @@ static inline uint32_t Esd_GetDeltaMs() { return Esd_CurrentContext->DeltaMs; }
 /// A function to get the current HAL context data structure
 ESD_FUNCTION(Esd_GetHost, Type = EVE_HalContext *, DisplayName = "Get EVE Host", Category = EsdUtilities, Inline, Include = "Esd_Core.h")
 static inline EVE_HalContext *Esd_GetHost() { return Esd_Host; }
+
+ESD_FUNCTION(Esd_RequestRender, Type = void, DisplayName = "Request Render", Category = EsdUtilities, Inline, Include = "Esd_Core.h")
+static inline void Esd_RequestRender(void)
+{
+	if (Esd_CurrentContext)
+	{
+		//printf("%s:%d: RenderRequested = true\n", __FUNCTION__, __LINE__);
+		Esd_CurrentContext->RenderRequested = true;
+	}
+}
 
 #ifdef ESD_MEMORYPOOL_ALLOCATOR
 // ESD_FUNCTION(Esd_GetMemoryPool, Type = Esd_MemoryPool *, DisplayName = "Get EVE Memory Pool", Category = EsdUtilities, Inline, Include = "Esd_Core.h")

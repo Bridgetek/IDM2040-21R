@@ -12,41 +12,48 @@ C Source
 
 ESD_CORE_EXPORT void Esd_Noop(void *context);
 
-static uint8_t Usr_CurtainTimingPage_ESD_Label_2_1_1_Font__Property(void *context) { return 28; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Label_2_1_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_CurtainTimingPage_ESD_Label_2_1_1_Text__Property(void *context) { return "Close curtains"; }
-static uint8_t Usr_CurtainTimingPage_ESD_Label_2_1_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_2_1_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Label_2_1_Font__Property(void *context) { return 28L; }
 static const char * Usr_CurtainTimingPage_ESD_Label_2_1_Text__Property(void *context) { return "Open curtains"; }
-static uint8_t Usr_CurtainTimingPage_ESD_Label_2_Font__Property(void *context) { return 28; }
+static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_2_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Label_2_Font__Property(void *context) { return 28L; }
 static const char * Usr_CurtainTimingPage_ESD_Label_2_Text__Property(void *context) { return "Open curtains"; }
+static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_2_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_uint8_t Usr_CurtainTimingPage_ESD_Image_Button_MinAlpha__Property(void *context) { return 0; }
 static Ft_Esd_BitmapCell Usr_CurtainTimingPage_ESD_Image_Button_BitmapNormal__Property(void *context) { return return_circle_64_0(); }
 static Ft_Esd_Theme * Usr_CurtainTimingPage_ESD_Toggle_1_1_1_Theme__Property(void *context) { return Usr_Toogle_Theme(); }
 static const char * Usr_CurtainTimingPage_ESD_Toggle_1_1_1_Text__Property(void *context) { return ""; }
-static uint8_t Usr_CurtainTimingPage_ESD_Toggle_1_1_1_Font__Property(void *context) { return 22; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Toggle_1_1_1_Font__Property(void *context) { return 22L; }
 static Ft_Esd_Theme * Usr_CurtainTimingPage_ESD_Toggle_1_1_Theme__Property(void *context) { return Usr_Toogle_Theme(); }
 static const char * Usr_CurtainTimingPage_ESD_Toggle_1_1_Text__Property(void *context) { return ""; }
-static uint8_t Usr_CurtainTimingPage_ESD_Toggle_1_1_Font__Property(void *context) { return 22; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Toggle_1_1_Font__Property(void *context) { return 22L; }
 static Ft_Esd_Theme * Usr_CurtainTimingPage_ESD_Toggle_1_Theme__Property(void *context) { return Usr_Toogle_Theme(); }
 static const char * Usr_CurtainTimingPage_ESD_Toggle_1_Text__Property(void *context) { return ""; }
-static uint8_t Usr_CurtainTimingPage_ESD_Toggle_1_Font__Property(void *context) { return 22; }
-static uint8_t Usr_CurtainTimingPage_ESD_Label_1_2_1_Font__Property(void *context) { return 30; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Toggle_1_Font__Property(void *context) { return 22L; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Label_1_2_1_Font__Property(void *context) { return 30L; }
 static const char * Usr_CurtainTimingPage_ESD_Label_1_2_1_Text__Property(void *context) { return "15:30"; }
 static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_1_2_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_CurtainTimingPage_ESD_Label_1_2_Font__Property(void *context) { return 30; }
+static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_1_2_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Label_1_2_Font__Property(void *context) { return 30L; }
 static const char * Usr_CurtainTimingPage_ESD_Label_1_2_Text__Property(void *context) { return "21:20"; }
 static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_1_2_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
-static uint8_t Usr_CurtainTimingPage_ESD_Label_1_Font__Property(void *context) { return 30; }
+static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_1_2_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Label_1_Font__Property(void *context) { return 30L; }
 static const char * Usr_CurtainTimingPage_ESD_Label_1_Text__Property(void *context) { return "08:30"; }
 static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_1_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_1_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_int32_t Usr_CurtainTimingPage_Rectangle_Light_2_Radius__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_CurtainTimingPage_Rectangle_Light_2_Color__Property(void *context) { return 0x3ae8f1f9UL; }
 static ft_int32_t Usr_CurtainTimingPage_Rectangle_Light_1_Radius__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_CurtainTimingPage_Rectangle_Light_1_Color__Property(void *context) { return 0x3ae8f1f9UL; }
 static ft_int32_t Usr_CurtainTimingPage_Rectangle_Light_Radius__Property(void *context) { return 10L; }
 static ft_argb32_t Usr_CurtainTimingPage_Rectangle_Light_Color__Property(void *context) { return 0x3ae8f1f9UL; }
-static uint8_t Usr_CurtainTimingPage_ESD_Label_Font__Property(void *context) { return 29; }
+static Esd_FontHandle Usr_CurtainTimingPage_ESD_Label_Font__Property(void *context) { return 29L; }
 static const char * Usr_CurtainTimingPage_ESD_Label_Text__Property(void *context) { return "Curtain timing"; }
 static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_AlignX__Property(void *context) { return OPT_ALIGN_CENTER; }
+static ft_uint16_t Usr_CurtainTimingPage_ESD_Label_AlignY__Property(void *context) { return OPT_ALIGN_TOP; }
 static ft_int32_t Usr_CurtainTimingPage_ESD_Rectangle_Widget_4_Radius__Property(void *context) { return 24L; }
 static ft_argb32_t Usr_CurtainTimingPage_ESD_Rectangle_Widget_4_Color__Property(void *context) { return 0x59000000UL; }
 
@@ -89,8 +96,10 @@ void Usr_CurtainTimingPage__ESD_Label_2_1_1__Initializer(Usr_CurtainTimingPage *
 	object->Widget.LocalY = 230;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainTimingPage_ESD_Label_2_1_1_Font__Property;
 	object->Text = Usr_CurtainTimingPage_ESD_Label_2_1_1_Text__Property;
+	object->AlignY = Usr_CurtainTimingPage_ESD_Label_2_1_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -104,8 +113,10 @@ void Usr_CurtainTimingPage__ESD_Label_2_1__Initializer(Usr_CurtainTimingPage *co
 	object->Widget.LocalY = 312;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainTimingPage_ESD_Label_2_1_Font__Property;
 	object->Text = Usr_CurtainTimingPage_ESD_Label_2_1_Text__Property;
+	object->AlignY = Usr_CurtainTimingPage_ESD_Label_2_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -119,8 +130,10 @@ void Usr_CurtainTimingPage__ESD_Label_2__Initializer(Usr_CurtainTimingPage *cont
 	object->Widget.LocalY = 151;
 	object->Widget.LocalWidth = 120;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainTimingPage_ESD_Label_2_Font__Property;
 	object->Text = Usr_CurtainTimingPage_ESD_Label_2_Text__Property;
+	object->AlignY = Usr_CurtainTimingPage_ESD_Label_2_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -207,9 +220,11 @@ void Usr_CurtainTimingPage__ESD_Label_1_2_1__Initializer(Usr_CurtainTimingPage *
 	object->Widget.LocalY = 308;
 	object->Widget.LocalWidth = 84;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainTimingPage_ESD_Label_1_2_1_Font__Property;
 	object->Text = Usr_CurtainTimingPage_ESD_Label_1_2_1_Text__Property;
 	object->AlignX = Usr_CurtainTimingPage_ESD_Label_1_2_1_AlignX__Property;
+	object->AlignY = Usr_CurtainTimingPage_ESD_Label_1_2_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -223,9 +238,11 @@ void Usr_CurtainTimingPage__ESD_Label_1_2__Initializer(Usr_CurtainTimingPage *co
 	object->Widget.LocalY = 225;
 	object->Widget.LocalWidth = 84;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainTimingPage_ESD_Label_1_2_Font__Property;
 	object->Text = Usr_CurtainTimingPage_ESD_Label_1_2_Text__Property;
 	object->AlignX = Usr_CurtainTimingPage_ESD_Label_1_2_AlignX__Property;
+	object->AlignY = Usr_CurtainTimingPage_ESD_Label_1_2_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -239,9 +256,11 @@ void Usr_CurtainTimingPage__ESD_Label_1__Initializer(Usr_CurtainTimingPage *cont
 	object->Widget.LocalY = 148;
 	object->Widget.LocalWidth = 84;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainTimingPage_ESD_Label_1_Font__Property;
 	object->Text = Usr_CurtainTimingPage_ESD_Label_1_Text__Property;
 	object->AlignX = Usr_CurtainTimingPage_ESD_Label_1_AlignX__Property;
+	object->AlignY = Usr_CurtainTimingPage_ESD_Label_1_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 
@@ -300,9 +319,11 @@ void Usr_CurtainTimingPage__ESD_Label__Initializer(Usr_CurtainTimingPage *contex
 	object->Widget.LocalY = 69;
 	object->Widget.LocalWidth = 230;
 	object->Widget.LocalHeight = 36;
+	object->AutoResize = ESD_AUTORESIZE_HEIGHT;
 	object->Font = Usr_CurtainTimingPage_ESD_Label_Font__Property;
 	object->Text = Usr_CurtainTimingPage_ESD_Label_Text__Property;
 	object->AlignX = Usr_CurtainTimingPage_ESD_Label_AlignX__Property;
+	object->AlignY = Usr_CurtainTimingPage_ESD_Label_AlignY__Property;
 	Ft_Esd_Widget_InsertBottom((Ft_Esd_Widget *)object, (Ft_Esd_Widget *)&context->Fixed_Position);
 }
 

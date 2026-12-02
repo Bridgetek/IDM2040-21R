@@ -46,7 +46,7 @@ typedef struct
 		Ft_Esd_Widget Widget;
 	};
 	/* Automatically resize the height of the label to the text height (only for single-line labels) */
-	ESD_VARIABLE(AutoResize, DisplayName = "Auto Resize", Type = Esd_AutoResize, Default = ESD_AUTORESIZE_HEIGHT, Public)
+	ESD_VARIABLE(AutoResize, DisplayName = "Auto Resize", Type = Esd_AutoResize, Default = ESD_AUTORESIZE_BOTH, Public)
 	ft_uint8_t AutoResize;
 	ESD_VARIABLE(BackGroundAlpha, Type = ft_uint8_t, Min = 0, Max = 255, SingleStep = 1, Public)
 	ft_uint8_t BackGroundAlpha;
@@ -54,15 +54,17 @@ typedef struct
 	ft_uint8_t(* Alpha)(void *context);
 	ESD_INPUT(Theme, Type = Ft_Esd_Theme *, EditRole = Library, Default = Ft_Esd_Theme_GetCurrent)
 	Ft_Esd_Theme *(* Theme)(void *context);
-	ESD_INPUT(Font, Type = uint8_t, Min = 16, Max = 34, Default = 27)
-	uint8_t(* Font)(void *context);
-	ESD_INPUT(FontResource, DisplayName = "Font Resource", Type = Esd_FontInfo *)
+	ESD_INPUT(FontResourceType, DisplayName = "Font Resource", Type = Esd_FontResource, EditRole = Reload, Default = BUILT_IN_FONT)
+	bool(* FontResourceType)(void *context);
+	ESD_INPUT(Font, DisplayName = "Font Handle", Type = Esd_FontHandle, Min = 16, Max = 34, Default = 27)
+	Esd_FontHandle(* Font)(void *context);
+	ESD_INPUT(FontResource, DisplayName = "Custom Font", Type = Esd_FontInfo *)
 	Esd_FontInfo *(* FontResource)(void *context);
 	ESD_INPUT(Text, Type = const char *, Default = "Label")
 	const char *(* Text)(void *context);
 	ESD_INPUT(AlignX, Type = Ft_AlignX_Opt, Min = 0, Max = 2, SingleStep = 1, Default = OPT_ALIGN_LEFT)
 	ft_uint16_t(* AlignX)(void *context);
-	ESD_INPUT(AlignY, Type = Ft_AlignY_Opt, Min = 0, Max = 2, SingleStep = 1, Default = OPT_ALIGN_TOP)
+	ESD_INPUT(AlignY, Type = Ft_AlignY_Opt, Min = 0, Max = 2, SingleStep = 1, Default = OPT_ALIGN_CENTER)
 	ft_uint16_t(* AlignY)(void *context);
 } Ft_Esd_Label;
 

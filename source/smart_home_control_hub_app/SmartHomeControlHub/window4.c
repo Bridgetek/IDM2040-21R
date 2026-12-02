@@ -11,13 +11,13 @@ C Source
 
 Ft_Esd_BitmapInfo window4__Info = {
 	ESD_BITMAP_DEFAULTS,
-	.Width = 227, /* Padded to 228, REPEAT will not work as expected */
+	.Width = 228,
 	.Height = 137,
 	.Format = L4,
 	.Stride = 114,
 	.Size = 15618,
 	.ProgMem = window4_bin,
-	.StorageSize = ((440 + 3) >> 2),
+	.StorageSize = ((406 + 3) >> 2),
 	.Cells = 1,
 	.Compressed = 1,
 	.Persistent = 0,
